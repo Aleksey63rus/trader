@@ -8,12 +8,18 @@ core.data_loader — загрузка OHLCV данных.
 """
 from __future__ import annotations
 
+import logging
 import time
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+from config import ISS_MAX_RETRIES, ISS_TIMEOUT_SEC
+from core.market_data import compare_candle_border, validate_ohlcv
+
+log = logging.getLogger("investor.data")
 
 
 # ── CSV loader ────────────────────────────────────────────────────────────────
@@ -51,7 +57,10 @@ def load_csv(path: str | Path) -> pd.DataFrame:
             [["open", "high", "low", "close", "volume"]]
             .astype(float)
             .dropna())
-    return df
+    clean, warnings = validate_ohlcv(df)
+    for message in warnings:
+        log.warning("%s: %s", path.name, message)
+    return clean
 
 
 # ── MOEX ISS downloader ───────────────────────────────────────────────────────
@@ -90,8 +99,7 @@ def fetch_moex(ticker: str,
             "till":     to_date.strftime("%Y-%m-%d"),
             "start":    start,
         }
-        resp = requests.get(url, params=params, headers=_HEADERS, timeout=20)
-        resp.raise_for_status()
+        resp = _iss_get(url, params)
         payload = resp.json()["candles"]
         rows    = payload["data"]
         cols    = payload["columns"]
@@ -112,7 +120,56 @@ def fetch_moex(ticker: str,
             .sort_index()
             [["open", "high", "low", "close", "volume"]]
             .astype(float))
-    return df
+    borders = fetch_candle_borders(ticker)
+    for message in compare_candle_border(ticker, borders.get("from"), borders.get("till")):
+        log.warning(message)
+    clean, warnings = validate_ohlcv(df)
+    for message in warnings:
+        log.warning("%s: %s", ticker, message)
+    return clean
+
+
+def _iss_get(url: str, params: dict) -> requests.Response:
+    delay = 1.0
+    last_error: Exception | None = None
+    for attempt in range(ISS_MAX_RETRIES):
+        try:
+            resp = requests.get(url, params=params, headers=_HEADERS, timeout=ISS_TIMEOUT_SEC)
+            if resp.status_code in (429, 503) and attempt + 1 < ISS_MAX_RETRIES:
+                log.warning("ISS %s для %s, повтор %s", resp.status_code, url, attempt + 1)
+                time.sleep(delay)
+                delay *= 2
+                continue
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            last_error = exc
+            log.warning("ISS ошибка %s, попытка %s", exc, attempt + 1)
+            if attempt + 1 == ISS_MAX_RETRIES:
+                break
+            time.sleep(delay)
+            delay *= 2
+    raise requests.RequestException(f"ISS не ответил: {url}") from last_error
+
+
+def fetch_candle_borders(ticker: str) -> dict[str, str | None]:
+    """Границы свечей ISS. Ошибка сети не останавливает уже скачанный ряд."""
+    url = (
+        "https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/"
+        f"securities/{ticker}/candleborders.json"
+    )
+    try:
+        resp = _iss_get(url, {"iss.only": "borders"})
+    except requests.RequestException as exc:
+        log.warning("candleborders %s: %s", ticker, exc)
+        return {"from": None, "till": None}
+    payload = resp.json().get("borders", {})
+    columns = payload.get("columns") or []
+    rows = payload.get("data") or []
+    if not rows or not columns:
+        return {"from": None, "till": None}
+    record = dict(zip(columns, rows[0], strict=False))
+    return {"from": record.get("begin") or record.get("from"), "till": record.get("end") or record.get("till")}
 
 
 def save_csv(df: pd.DataFrame, path: str | Path) -> Path:

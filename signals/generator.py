@@ -30,7 +30,7 @@ class Signal:
             "take_profit": self.take_profit,
             "reason": self.reason,
             "confidence": self.confidence,
-            "wave": self.wave.to_dict() if self.wave else None,
+            "wave": self.wave.to_dict() if self.wave and hasattr(self.wave, "to_dict") else None,
         }
 
 
@@ -43,6 +43,17 @@ def _rsi_divergence_bearish(rsi: pd.Series, p3_idx: int, p5_idx: int) -> bool:
     if pd.isna(r3) or pd.isna(r5):
         return False
     return r5 < r3
+
+
+def evaluate_signal_eligibility(wave: ImpulseWave) -> tuple[bool, str]:
+    """Чеклист первой поставки. Пока структура не подтверждена, сигнал не выпускается."""
+    if getattr(wave, "overlap_exception", False):
+        return False, "overlap_exception"
+    if getattr(wave, "status", "complete") == "unlabeled":
+        return False, "unlabeled"
+    if not getattr(wave, "structure_confirmed", False):
+        return False, "structure_confirmed=False"
+    return True, "ok"
 
 
 def generate_signal(
@@ -63,7 +74,10 @@ def generate_signal(
     last_idx = len(df) - 1
     p0, p1, p2, p3, p4, p5 = wave.points
 
-    if last_idx < p5.index:
+    if p5.idx is None or last_idx < p5.idx:
+        return None
+    allowed, reason_skip = evaluate_signal_eligibility(wave)
+    if not allowed:
         return None
 
     atr = float(df["atr14"].iloc[-1]) if "atr14" in df.columns and pd.notna(df["atr14"].iloc[-1]) else 0.0
@@ -78,7 +92,7 @@ def generate_signal(
         impulse_len = p5.price - p0.price
         tp = last_close + C.FIB_LEVELS["tp_extension"] * max(impulse_len, 1e-9)
         reason = f"UP импульс, подтверждение close>{p3.price:.4f}, стоп за W4"
-        if C.RSI_DIVERGENCE_ENABLED and rsi_series is not None and _rsi_divergence_bearish(rsi_series, p3.index, p5.index):
+        if C.RSI_DIVERGENCE_ENABLED and rsi_series is not None and _rsi_divergence_bearish(rsi_series, p3.idx, p5.idx):
             reason += "; RSI медвежья дивергенция на W5"
         return Signal(
             symbol=symbol,
@@ -87,7 +101,7 @@ def generate_signal(
             stop_loss=stop,
             take_profit=tp,
             reason=reason,
-            confidence=wave.confidence,
+            confidence=wave.confidence_score,
             wave=wave,
         )
 
@@ -107,7 +121,7 @@ def generate_signal(
             stop_loss=stop,
             take_profit=tp,
             reason=reason,
-            confidence=wave.confidence,
+            confidence=wave.confidence_score,
             wave=wave,
         )
 

@@ -85,7 +85,7 @@ SBER;60;03/01/22;100000;100;101;99;100.5;5000
 
     def test_real_file_if_exists(self):
         """Integration test: load one of the real CSV files if present."""
-        p = Path("SBER_220103_260320_1H.csv")
+        p = Path("data/SBER_220103_260320_1H.csv")
         if not p.exists():
             pytest.skip("Real data file not present")
         df = load_csv(p)

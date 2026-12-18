@@ -39,8 +39,10 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from core.data_loader import fetch_moex, load_csv, save_csv
 from core.strategy   import SCHEMES, BacktestEngine, BacktestResult
+from web.routers.charts import router as chart_router
 
 app = FastAPI(title="Momentum Filter Trader", version="2.0")
+app.include_router(chart_router)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

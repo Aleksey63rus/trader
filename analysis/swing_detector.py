@@ -38,13 +38,17 @@ def _find_local_extrema(series: pd.Series, lookback: int, is_high: bool) -> list
 
 @dataclass
 class SwingPoint:
-    idx: int            # позиция в DataFrame (iloc-индекс)
+    idx: int            # позиция экстремума в DataFrame
     timestamp: object   # datetime
     price: float
     kind: Literal["HIGH", "LOW"]
+    confirmed_idx: int | None = None  # бар, с которого точку можно использовать
 
     def __repr__(self) -> str:
-        return f"SwingPoint({self.kind} @ {self.price:.4f}, idx={self.idx})"
+        return (
+            f"SwingPoint({self.kind} @ {self.price:.4f}, "
+            f"idx={self.idx}, confirmed={self.confirmed_idx})"
+        )
 
 
 def find_swings(
@@ -67,32 +71,32 @@ def find_swings(
     ----------
     list[SwingPoint] — чередующиеся HIGH/LOW точки в хронологическом порядке.
     """
-    df = df.reset_index(drop=True)
-    atr = calc_atr(df, atr_period).bfill()
+    source = df
+    if "datetime" not in source.columns:
+        source = source.reset_index(names="datetime")
+    df = source.reset_index(drop=True)
+    atr = calc_atr(df, atr_period)
 
     highs = _find_local_extrema(df["high"], lookback, is_high=True)
     lows = _find_local_extrema(df["low"], lookback, is_high=False)
 
     # Объединяем и сортируем по индексу
     candidates: list[SwingPoint] = []
+    def _point(i: int, kind: Literal["HIGH", "LOW"]) -> SwingPoint:
+        column = "high" if kind == "HIGH" else "low"
+        stamp = df["datetime"].iloc[i] if "datetime" in df.columns else i
+        return SwingPoint(
+            idx=i,
+            timestamp=stamp,
+            price=float(df[column].iloc[i]),
+            kind=kind,
+            confirmed_idx=i + lookback,
+        )
+
     for i in highs:
-        candidates.append(
-            SwingPoint(
-                idx=i,
-                timestamp=df.index[i] if hasattr(df.index, "__iter__") else i,
-                price=float(df["high"].iloc[i]),
-                kind="HIGH",
-            )
-        )
+        candidates.append(_point(i, "HIGH"))
     for i in lows:
-        candidates.append(
-            SwingPoint(
-                idx=i,
-                timestamp=df.index[i] if hasattr(df.index, "__iter__") else i,
-                price=float(df["low"].iloc[i]),
-                kind="LOW",
-            )
-        )
+        candidates.append(_point(i, "LOW"))
 
     candidates.sort(key=lambda p: p.idx)
 
@@ -113,10 +117,10 @@ def find_swings(
                 swings[-1] = point
             continue
 
-        # ATR-фильтр: размах между соседними свингами
-        avg_atr = float(atr.iloc[last.idx : point.idx + 1].mean())
+        # ATR на баре подтверждения. Будущие значения и пустой ATR фильтр не включают.
+        atr_at = atr.iloc[point.confirmed_idx] if point.confirmed_idx < len(atr) else float("nan")
         swing_range = abs(point.price - last.price)
-        if avg_atr > 0 and swing_range < atr_multiplier * avg_atr:
+        if pd.notna(atr_at) and float(atr_at) > 0 and swing_range < atr_multiplier * float(atr_at):
             # Слишком мелкий размах — игнорируем новую точку
             continue
 

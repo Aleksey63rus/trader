@@ -20,8 +20,9 @@
 from dataclasses import dataclass, field
 from typing import Optional
 
+from analysis.rules_te import pct_length, wave3_not_shortest
 from analysis.swing_detector import SwingPoint
-from config import FIB_TOLERANCE
+from config import FIB_TOLERANCE, RULES_VERSION
 
 # Ключевые уровни Фибоначчи
 FIB_236 = 0.236
@@ -60,6 +61,23 @@ class ImpulseWave:
             "W5": abs(p[5].price - p[4].price),
         }
 
+    def to_dict(self) -> dict:
+        return {
+            "direction": self.direction,
+            "confidence_score": self.confidence_score,
+            "rules_version": RULES_VERSION,
+            "points": [
+                {
+                    "idx": p.idx,
+                    "confirmed_idx": p.confirmed_idx,
+                    "price": p.price,
+                    "kind": p.kind,
+                }
+                for p in self.points
+            ],
+            "violations": list(self.violations),
+        }
+
     def __repr__(self) -> str:
         return (
             f"ImpulseWave({self.direction}, score={self.confidence_score:.2f}, "
@@ -92,6 +110,9 @@ def find_impulse(
 
     results.sort(key=lambda w: w.confidence_score, reverse=True)
     return results
+
+
+find_impulses = find_impulse
 
 
 def _check_window(
@@ -144,8 +165,11 @@ def _check_window(
         if p4.price >= p1.price:
             return None
 
-    # Правило 2: волна 3 не самая короткая
-    if w3 < w1 and w3 < w5:
+    # Правило 2: волна 3 не самая короткая в процентах. Рубли на решение не влияют.
+    l1 = pct_length(p0.price, p1.price)
+    l3 = pct_length(p2.price, p3.price)
+    l5 = pct_length(p4.price, p5.price)
+    if wave3_not_shortest(l1, l3, l5) != "PASS":
         return None
 
     # --- Правила Фибоначчи (влияют на confidence_score) ---
