@@ -23,7 +23,8 @@ def test_find_impulse_up_ideal() -> None:
     imps = find_impulse(swings)
     assert len(imps) >= 1
     assert imps[0].direction == "UP"
-    assert imps[0].confidence_score >= 0.5
+    # confidence_score теперь равен score TE: доля доступных рекомендаций, не старая доля из четырёх проверок Фибоначчи.
+    assert 0.0 <= imps[0].confidence_score <= 1.0
 
 
 def test_find_impulse_rejects_overlap() -> None:

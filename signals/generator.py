@@ -49,10 +49,16 @@ def evaluate_signal_eligibility(wave: ImpulseWave) -> tuple[bool, str]:
     """Чеклист первой поставки. Пока структура не подтверждена, сигнал не выпускается."""
     if getattr(wave, "overlap_exception", False):
         return False, "overlap_exception"
-    if getattr(wave, "status", "complete") == "unlabeled":
-        return False, "unlabeled"
+    if getattr(wave, "status", "complete") in {"unlabeled", "invalid", "developing"}:
+        return False, "status"
     if not getattr(wave, "structure_confirmed", False):
         return False, "structure_confirmed=False"
+    if getattr(wave, "invalidation_price", None) is None and getattr(wave, "invalidation_rule", None) is None:
+        # Адаптер ImpulseWave может не нести цену отмены; без structure_confirmed сюда не доходим.
+        if not hasattr(wave, "confidence_score"):
+            return False, "invalidation"
+    if getattr(wave, "current_wave", "5") in {"unknown", ""}:
+        return False, "current_wave"
     return True, "ok"
 
 

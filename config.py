@@ -34,6 +34,23 @@ FIB_MIN_WAVE_TICKS = 10
 FIB_ATR_TOLERANCE = 0.5
 CLUSTER_WIDTH_ATR = 1.0
 CLUSTER_MIN_HITS = 2
+TICK_SIZE = 0.01
+FINE_LOOKBACK = 3
+# Параметры вычислительного поиска, не правила TE. Калибровать на этапе E.
+MAX_SEARCH_SWINGS = 32
+MAX_SKIP_PIVOTS = 5
+MAX_HYPOTHESES = 3
+PATTERN_PRIORITY = {
+    "impulse": 0,
+    "leading_diagonal": 1,
+    "ending_diagonal": 2,
+    "zigzag": 3,
+    "double_zigzag": 4,
+    "expanded_flat": 5,
+    "running_flat": 6,
+    "triangle": 7,
+    "combination": 8,
+}
 ISS_TIMEOUT_SEC = 30
 ISS_MAX_RETRIES = 3
 

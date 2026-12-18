@@ -16,6 +16,7 @@ class WaveCount:
     role: str = "primary"
     structure_confirmed: bool = False
     truncated: bool = False
+    truncation_confirmed: bool = False
     overlap_exception: bool = False
     points: list[dict[str, Any]] = field(default_factory=list)
     wave_ranges: list[dict[str, float]] = field(default_factory=list)
@@ -31,6 +32,9 @@ class WaveCount:
     rules_version: str = "TE-2026-12"
     current_wave: str = "unknown"
     current_wave_status: str = "developing"
+    subwaves: list[dict[str, Any]] = field(default_factory=list)
+    position_evidence: list[str] = field(default_factory=list)
+    source_rules: str = "TE"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -10,8 +10,8 @@ import plotly.graph_objects as go
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from analysis.count_engine import analyze
 from analysis.swing_detector import find_swings
-from analysis.wave_analyzer import find_impulses
 from core.data_loader import load_csv
 
 log = logging.getLogger("investor.web")
@@ -59,7 +59,7 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
             raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
         data = frame.reset_index(names="datetime")
     swings = find_swings(data)
-    impulses = find_impulses(swings)
+    counts = analyze(data, symbol=symbol, timeframe="D")
 
     fig = go.Figure(
         data=[
@@ -87,21 +87,56 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
             )
         )
 
-    for imp in impulses[-3:]:
-        xs = [data["datetime"].iloc[p.idx] for p in imp.points]
-        ys = [p.price for p in imp.points]
+    primary = counts[0] if counts else None
+    for count in counts:
+        if count.status == "unlabeled" or len(count.points) < 2:
+            continue
+        xs = [data["datetime"].iloc[int(p["idx"])] for p in count.points]
+        ys = [float(p["price"]) for p in count.points]
+        labels = [str(i) for i in range(len(count.points))]
+        score_txt = "score нет" if count.score is None else f"score {count.score:.2f}"
+        if count.score_coverage is None:
+            score_txt += ", покрытие нет"
+        else:
+            score_txt += f", покрытие {count.score_coverage:.0%}"
         fig.add_trace(
             go.Scatter(
                 x=xs,
                 y=ys,
-                mode="lines+markers",
-                line={"width": 2, "dash": "solid"},
-                name=f"impulse {imp.direction} ({imp.confidence_score:.0%})",
+                mode="lines+markers+text",
+                text=labels,
+                textposition="top center",
+                line={"width": 2, "dash": "solid" if count.role == "primary" else "dot"},
+                name=(
+                    f"{count.role} {count.direction} волна {count.current_wave} "
+                    f"{count.current_wave_status} {count.status} ({score_txt})"
+                ),
             )
         )
+        if count.invalidation_price is not None:
+            fig.add_hline(
+                y=count.invalidation_price,
+                line_dash="dash",
+                annotation_text=f"отмена {count.invalidation_price:.2f}",
+            )
+        for target in count.targets:
+            if target.get("kind") != "cluster":
+                continue
+            fig.add_hrect(
+                y0=float(target["low"]),
+                y1=float(target["high"]),
+                fillcolor="rgba(37, 99, 235, 0.12)",
+                line_width=0,
+            )
 
+    title = f"{symbol} — {source}"
+    if primary is not None:
+        title += (
+            f" · волна {primary.current_wave} {primary.current_wave_status}"
+            f" · {primary.status}"
+        )
     fig.update_layout(
-        title=f"{symbol} — {source}",
+        title=title,
         xaxis_title="Время",
         yaxis_title="Цена",
         template="plotly_white",
