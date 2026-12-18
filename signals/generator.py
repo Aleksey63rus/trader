@@ -47,6 +47,8 @@ def _rsi_divergence_bearish(rsi: pd.Series, p3_idx: int, p5_idx: int) -> bool:
 
 def evaluate_signal_eligibility(wave: ImpulseWave) -> tuple[bool, str]:
     """Чеклист первой поставки. Пока структура не подтверждена, сигнал не выпускается."""
+    if getattr(wave, "pattern", "") in {"combination_candidate", "complex_zigzag"}:
+        return False, "unclassified"
     if getattr(wave, "overlap_exception", False):
         return False, "overlap_exception"
     if getattr(wave, "status", "complete") in {"unlabeled", "invalid", "developing"}:

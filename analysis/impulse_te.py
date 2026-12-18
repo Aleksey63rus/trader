@@ -136,6 +136,7 @@ def evaluate_impulse(
     fine_swings: list[SwingPoint] | None = None,
     atr: float | None = None,
     developing_tail: bool = True,
+    depth: int = 0,
 ) -> WaveCount | None:
     """Проверяет префикс ортодоксальных точек. None — это не кандидат импульса."""
     if not points:
@@ -252,7 +253,7 @@ def evaluate_impulse(
     else:
         add("truncation_only_after_w5", "UNKNOWN")
 
-    internals = _internal_structure(points, fine_swings, df, direction)
+    internals = _internal_structure(points, fine_swings, df, direction, depth)
     for item in internals:
         add(item["rule"], item["result"])
     w5_internal = next((item["result"] for item in internals if item["rule"] == "w5_internal"), "UNKNOWN")
@@ -287,16 +288,8 @@ def evaluate_impulse(
     targets = _targets(points, direction, atr)
     guidelines, score, coverage = _guidelines(points, direction, targets, df, atr)
 
-    if df is not None and invalidation_price is not None and status != "invalid":
-        last_low = float(df["low"].iloc[-1])
-        last_high = float(df["high"].iloc[-1])
-        if current_wave == "2":
-            broken = last_low < invalidation_price if direction == "UP" else last_high > invalidation_price
-        elif current_wave == "4":
-            broken = last_low <= invalidation_price if direction == "UP" else last_high >= invalidation_price
-        else:
-            broken = False
-        if broken:
+    if developing_tail and not complete and df is not None and invalidation_price is not None and status != "invalid":
+        if _tail_breaks_invalidation(df, points[-1].idx, direction, current_wave, invalidation_price):
             status = "invalid"
             structure_confirmed = False
             invalidation_reason = (invalidation_reason or "") + "; закрытая свеча нарушила цену отмены"
@@ -334,8 +327,9 @@ def _internal_structure(
     fine_swings: list[SwingPoint] | None,
     df: pd.DataFrame | None,
     direction: str,
+    depth: int = 0,
 ) -> list[dict[str, str]]:
-    """Один уровень вниз. Коррекции и диагонали ещё не валидируются — UNKNOWN."""
+    """Один уровень вниз. depth>0 не вызывает коррекции, чтобы не зациклить импульс и коррекцию."""
     results = []
     labels = [("w1_internal", 0, 1, "motive"), ("w2_internal", 1, 2, "corrective"),
               ("w3_internal", 2, 3, "impulse"), ("w4_internal", 3, 4, "corrective"),
@@ -344,7 +338,17 @@ def _internal_structure(
         if len(points) <= b:
             results.append(_rule(name, "UNKNOWN"))
             continue
-        if kind == "corrective" or fine_swings is None:
+        if kind == "corrective":
+            if depth > 0 or fine_swings is None:
+                results.append(_rule(name, "UNKNOWN"))
+                continue
+            from analysis.corrections_te import corrective_probe
+
+            results.append(_rule(name, corrective_probe(
+                points[a], points[b], fine_swings, allow_triangle=(name != "w2_internal"),
+            )))
+            continue
+        if fine_swings is None:
             results.append(_rule(name, "UNKNOWN"))
             continue
         inside = [p for p in fine_swings if points[a].idx <= p.idx <= points[b].idx]
@@ -369,7 +373,7 @@ def _child_impulse(points: list[SwingPoint], df: pd.DataFrame | None, direction:
     window = points[:6] if points[0].kind == ("LOW" if direction == "UP" else "HIGH") else points[1:7]
     if len(window) < 6:
         return "UNKNOWN"
-    checked = evaluate_impulse(window, window, df, fine_swings=None, developing_tail=False)
+    checked = evaluate_impulse(window, window, df, fine_swings=None, developing_tail=False, depth=1)
     if checked is None:
         return "UNKNOWN"
     hard = [r for r in checked.rule_results if not r["rule"].endswith("_internal")]
@@ -396,6 +400,27 @@ def _current_wave(points: list[SwingPoint], complete: bool) -> tuple[str, str, l
     if complete:
         return "5", "complete", evidence + ["пять волн завершены"]
     return "unknown", "developing", evidence
+
+
+def _tail_breaks_invalidation(
+    df: pd.DataFrame,
+    after_idx: int,
+    direction: str,
+    current_wave: str,
+    invalidation_price: float,
+) -> bool:
+    """Все закрытые бары после ортодоксальной точки. Возврат цены гипотезу не восстанавливает."""
+    start = after_idx + 1
+    if start >= len(df):
+        return False
+    tail = df.iloc[start:]
+    high = float(tail["high"].max())
+    low = float(tail["low"].min())
+    if current_wave == "4":
+        return low <= invalidation_price if direction == "UP" else high >= invalidation_price
+    if current_wave in {"2", "3", "5"}:
+        return low < invalidation_price if direction == "UP" else high > invalidation_price
+    return False
 
 
 def _invalidation(
@@ -630,7 +655,11 @@ def rank_counts(counts: list[WaveCount], last_price: float | None) -> list[WaveC
 
 def select_hypotheses(counts: list[WaveCount], limit: int = MAX_HYPOTHESES) -> list[WaveCount]:
     """Не больше трёх гипотез. Смена primary не делает прежний допустимый счёт invalid."""
-    live = dedupe_counts([c for c in counts if c.status in {"complete", "developing"} and not c.overlap_exception])
+    blocked = {"combination_candidate", "complex_zigzag"}
+    live = dedupe_counts([
+        c for c in counts
+        if c.status in {"complete", "developing"} and not c.overlap_exception and c.pattern not in blocked
+    ])
     chosen = live[:limit]
     for i, count in enumerate(chosen):
         count.role = "primary" if i == 0 else "alternate"

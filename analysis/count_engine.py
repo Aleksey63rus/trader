@@ -5,11 +5,12 @@ import pandas as pd
 
 import time
 
-from analysis.impulse_te import search_impulses, select_hypotheses
+from analysis.corrections_te import search_corrections
+from analysis.impulse_te import rank_counts, search_impulses, select_hypotheses
 from analysis.indicators import calc_atr
 from analysis.models import WaveCount
 from analysis.swing_detector import find_swings
-from config import ATR_MULTIPLIER, ATR_PERIOD, FINE_LOOKBACK, LOOKBACK, RULES_VERSION
+from config import ATR_MULTIPLIER, ATR_PERIOD, FINE_LOOKBACK, LOOKBACK, MAX_HYPOTHESES, RULES_VERSION
 
 
 def analyze(
@@ -40,8 +41,34 @@ def analyze(
         atr=atr,
         report=report,
     )
+    found.extend(search_corrections(
+        coarse,
+        frame,
+        fine_swings=fine,
+        atr=atr,
+        symbol=symbol,
+        timeframe=timeframe,
+        degree=degree,
+        check_children=False,
+        report=report,
+    ))
+    ranked = rank_counts(found, last_price=float(frame["close"].iloc[-1]))
+    chosen = publish_hypotheses(
+        ranked, fine, frame, atr, last_price=float(frame["close"].iloc[-1]), report=report,
+    )
     report["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 3)
-    chosen = select_hypotheses(found)
+    LAST_BEST_CORRECTION.clear()
+    shown = {id(item) for item in chosen}
+    best_correction = next(
+        (
+            item for item in ranked
+            if item.pattern not in {"impulse", "combination_candidate", "complex_zigzag"} and id(item) not in shown
+        ),
+        None,
+    )
+    if best_correction is not None:
+        _refresh_structure(best_correction, fine, frame, atr)
+        LAST_BEST_CORRECTION.update(best_correction.to_dict())
     LAST_SEARCH.clear()
     LAST_SEARCH.update(report)
     if not chosen:
@@ -52,6 +79,122 @@ def analyze(
 
 
 LAST_SEARCH: dict = {}
+LAST_BEST_CORRECTION: dict = {}
+
+
+# Сколько следующих гипотез можно добрать, если верхние получили структурный FAIL.
+# Это предел перебора, не правило TE.
+_INSPECT_CAP = 12
+
+
+def publish_hypotheses(
+    ranked: list[WaveCount],
+    fine: list,
+    frame: pd.DataFrame | None,
+    atr: float | None,
+    *,
+    last_price: float | None,
+    limit: int = MAX_HYPOTHESES,
+    inspect_cap: int = _INSPECT_CAP,
+    report: dict | None = None,
+) -> list[WaveCount]:
+    """Идём по предварительному рейтингу. FAIL исключаем и берём следующую гипотезу."""
+    accepted: list[WaveCount] = []
+    inspected = 0
+    inspect_limit_hit = False
+    blocked = {"combination_candidate", "complex_zigzag"}
+    live = [
+        count for count in ranked
+        if count.pattern not in blocked and not count.overlap_exception and count.status in {"complete", "developing"}
+    ]
+    for count in live:
+        if inspected >= inspect_cap:
+            inspect_limit_hit = True
+            break
+        inspected += 1
+        _refresh_structure(count, fine, frame, atr)
+        if count.status == "invalid":
+            continue
+        accepted.append(count)
+        if len(accepted) >= limit:
+            break
+    if report is not None:
+        report["inspected"] = inspected
+        report["inspect_cap"] = inspect_cap
+        report["inspect_limit_hit"] = inspect_limit_hit
+    ordered = rank_counts(accepted, last_price=last_price)
+    return select_hypotheses(ordered, limit)
+
+
+def _confirm_selected(chosen: list[WaveCount], fine: list, frame: pd.DataFrame, atr: float | None) -> None:
+    """Совместимый вызов: проверка уже отобранного списка без добора."""
+    for count in chosen:
+        _refresh_structure(count, fine, frame, atr)
+
+
+def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None, atr: float | None) -> None:
+    from analysis.corrections_te import (
+        correction_slot,
+        evaluate_double_zigzag,
+        evaluate_flat,
+        evaluate_triangle,
+        evaluate_zigzag,
+    )
+    from analysis.swing_detector import SwingPoint
+
+    def as_point(raw: dict) -> SwingPoint:
+        return SwingPoint(int(raw["idx"]), raw.get("timestamp"), float(raw["price"]), raw["kind"], raw.get("confirmed_idx"))
+
+    if count.pattern == "impulse":
+        by_rule = {item["rule"]: item for item in count.rule_results}
+        pairs = (("w2_internal", 1, 2, False), ("w4_internal", 3, 4, True))
+        for rule_name, left, right, allow_triangle in pairs:
+            if rule_name not in by_rule or len(count.points) <= right:
+                continue
+            by_rule[rule_name]["result"] = correction_slot(
+                as_point(count.points[left]),
+                as_point(count.points[right]),
+                fine,
+                frame,
+                allow_triangle=allow_triangle,
+                atr=atr,
+            )
+        if any(item["result"] == "FAIL" for item in count.rule_results):
+            count.status = "invalid"
+            count.structure_confirmed = False
+        else:
+            count.structure_confirmed = all(
+                item["result"] == "PASS" for item in count.rule_results if item["rule"] != "truncation_only_after_w5"
+            )
+        return
+
+    points = [as_point(raw) for raw in count.points]
+    common = {"fine_swings": fine, "atr": atr, "symbol": count.symbol, "timeframe": count.timeframe, "degree": count.degree}
+    updated = None
+    if count.pattern == "zigzag":
+        updated = evaluate_zigzag(points, points, frame, check_children=True, **common)
+    elif count.pattern in {"expanded_flat", "running_flat"}:
+        updated = evaluate_flat(points, points, frame, check_children=True, **common)
+    elif count.pattern == "double_zigzag":
+        updated = evaluate_double_zigzag(points, points, frame, check_children=True, **common)
+    elif count.pattern == "triangle":
+        updated = evaluate_triangle(
+            points, points, frame, fine_swings=fine, atr=atr, check_children=True,
+            symbol=count.symbol, timeframe=count.timeframe, degree=count.degree,
+        )
+    if updated is None:
+        count.status = "invalid"
+        count.structure_confirmed = False
+        return
+    count.rule_results = updated.rule_results
+    count.structure_confirmed = updated.structure_confirmed
+    count.status = updated.status
+    count.score = updated.score
+    count.score_coverage = updated.score_coverage
+    count.targets = updated.targets
+    count.invalidation_price = updated.invalidation_price
+    count.invalidation_rule = updated.invalidation_rule
+    count.invalidation_reason = updated.invalidation_reason
 
 
 def _unlabeled(symbol: str, timeframe: str, degree: str, quality: str) -> WaveCount:

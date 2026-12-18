@@ -332,6 +332,68 @@ def test_closed_bar_invalidates_without_new_swing() -> None:
     assert broken is not None and broken.status == "invalid"
 
 
+def _tail_frame(points: list[SwingPoint], last_idx: int, high: float, low: float) -> pd.DataFrame:
+    frame = pd.DataFrame(
+        {
+            "open": [low] * (last_idx + 1),
+            "high": [high] * (last_idx + 1),
+            "low": [low] * (last_idx + 1),
+            "close": [(high + low) / 2] * (last_idx + 1),
+            "volume": [1.0] * (last_idx + 1),
+        }
+    )
+    for point in points:
+        frame.loc[point.idx, "high"] = max(high, point.price)
+        frame.loc[point.idx, "low"] = min(low, point.price)
+        frame.loc[point.idx, "close"] = point.price
+    return frame
+
+
+def test_developing_wave3_breaks_on_later_closed_bar_and_stays_broken() -> None:
+    down = _down()[:3]
+    frame = _tail_frame(down, 28, high=149.0, low=141.0)
+    live = evaluate_impulse(down, down, frame, developing_tail=True)
+    assert live is not None and live.status == "developing" and live.invalidation_price == 150.0
+    frame.loc[24, "high"] = 150.0
+    touch = evaluate_impulse(down, down, frame, developing_tail=True)
+    assert touch is not None and touch.status == "developing"
+    frame.loc[24, "high"] = 151.0
+    broken = evaluate_impulse(down, down, frame, developing_tail=True)
+    assert broken is not None and broken.status == "invalid"
+    frame.loc[28, "high"] = 148.0
+    frame.loc[28, "close"] = 145.0
+    stayed = evaluate_impulse(down, down, frame, developing_tail=True)
+    assert stayed is not None and stayed.status == "invalid"
+    found = search_impulses(down, frame)
+    assert all(tuple(point["idx"] for point in item.points) != (0, 10, 20) for item in found)
+
+    up = _up()[:3]
+    up_frame = _tail_frame(up, 28, high=119.0, low=111.0)
+    up_live = evaluate_impulse(up, up, up_frame, developing_tail=True)
+    assert up_live is not None and up_live.status == "developing" and up_live.invalidation_price == 110.0
+    up_frame.loc[24, "low"] = 109.0
+    up_broken = evaluate_impulse(up, up, up_frame, developing_tail=True)
+    assert up_broken is not None and up_broken.status == "invalid"
+
+
+def test_completed_impulse_is_not_rewritten_by_later_bars() -> None:
+    points = _down()
+    frame = _path_frame(points)
+    extra = pd.DataFrame(
+        {
+            "open": [110.0] * 10,
+            "high": [112.0] * 10,
+            "low": [108.0] * 10,
+            "close": [110.0] * 10,
+            "volume": [1.0] * 10,
+        }
+    )
+    frame = pd.concat([frame, extra], ignore_index=True)
+    frame.loc[55, "high"] = 140.0
+    count = evaluate_impulse(points, points, frame, developing_tail=True)
+    assert count is not None and count.status == "complete"
+
+
 def test_exact_duplicate_hypotheses_are_removed() -> None:
     first = _eval(_up())
     second = _eval(_up())

@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from analysis.count_engine import analyze
+from analysis.count_engine import LAST_BEST_CORRECTION, analyze
 from analysis.swing_detector import find_swings
 from core.data_loader import load_csv
 
@@ -87,6 +87,21 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
             )
         )
 
+    if LAST_BEST_CORRECTION and LAST_BEST_CORRECTION.get("pattern") not in {item.pattern for item in counts}:
+        extra = LAST_BEST_CORRECTION
+        if len(extra.get("points") or []) >= 2:
+            fig.add_trace(
+                go.Scatter(
+                    x=[data["datetime"].iloc[int(p["idx"])] for p in extra["points"]],
+                    y=[float(p["price"]) for p in extra["points"]],
+                    mode="lines+markers+text",
+                    text=[str(i) for i in range(len(extra["points"]))],
+                    textposition="bottom center",
+                    line={"width": 2, "dash": "dot", "color": "#0f766e"},
+                    name=f"коррекция вне тройки {extra.get('pattern')} {extra.get('status')}",
+                )
+            )
+
     primary = counts[0] if counts else None
     for count in counts:
         if count.status == "unlabeled" or len(count.points) < 2:
@@ -108,7 +123,7 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
                 textposition="top center",
                 line={"width": 2, "dash": "solid" if count.role == "primary" else "dot"},
                 name=(
-                    f"{count.role} {count.direction} волна {count.current_wave} "
+                    f"{count.role} {count.pattern} {count.direction} волна {count.current_wave} "
                     f"{count.current_wave_status} {count.status} ({score_txt})"
                 ),
             )
