@@ -51,6 +51,8 @@ python -m pytest tests -v
 
 Ожидается **27** успешных тестов. Итоговый отчёт: **[REPORT.md](REPORT.md)**.
 
+Аналитический бэктест гипотез этапа E: **[docs/STAGE_E_REPORT.md](docs/STAGE_E_REPORT.md)**.
+
 ## Структура проекта
 
 ```

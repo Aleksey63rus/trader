@@ -11,9 +11,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from analysis.count_engine import LAST_BEST_CORRECTION, analyze
+from analysis.history import DISPLAY_BARS, display_tail, load_history, snapshot_id, snapshot_path
 from analysis.mtf import weekly_from_daily
 from analysis.swing_detector import find_swings
-from core.data_loader import load_csv
 
 log = logging.getLogger("investor.web")
 
@@ -22,18 +22,22 @@ DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 def load_symbol_frame(symbol: str, bars: int) -> tuple[pd.DataFrame, str]:
-    code = symbol.upper()
+    """Хвост для совместимости старых вызовов. Расчёт графика этот хвост не использует."""
+    frame, name, _source = load_history(symbol)
+    return display_tail(frame, bars), name
 
-    def _owned(path: Path) -> bool:
-        return path.name.split("_", 1)[0] == code
 
-    daily = sorted(path for path in DATA_DIR.glob(f"{code}_*_D.csv") if _owned(path))
-    any_file = daily or sorted(path for path in DATA_DIR.glob(f"{code}_*.csv") if _owned(path))
-    if not any_file:
-        raise FileNotFoundError(code)
-    path = any_file[-1]
-    frame = load_csv(path).tail(max(80, min(bars, 2000)))
-    return frame, path.name
+def analyze_history(symbol: str, history: pd.DataFrame) -> tuple[list, pd.DataFrame | None]:
+    weekly = weekly_from_daily(history) if isinstance(history.index, pd.DatetimeIndex) else None
+    counts = analyze(history, symbol=symbol, timeframe="D", htf_df=weekly)
+    return counts, weekly
+
+
+def _point_x(point: dict, history: pd.DataFrame):
+    stamp = point.get("timestamp")
+    if stamp not in (None, ""):
+        return pd.Timestamp(stamp)
+    return history.index[int(point["idx"])]
 
 
 @router.get("/{symbol}/data")
@@ -55,14 +59,25 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
         source = "демо-свечи, не рыночные данные"
     else:
         try:
-            frame, source = load_symbol_frame(symbol, bars)
+            history, source, _origin = load_history(symbol)
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
-        data = frame.reset_index(names="datetime")
-    swings = find_swings(data)
-    indexed = data.set_index("datetime") if "datetime" in data.columns else data
-    weekly = weekly_from_daily(indexed) if isinstance(indexed.index, pd.DatetimeIndex) and demo != 1 else None
-    counts = analyze(indexed, symbol=symbol, timeframe="D", htf_df=weekly)
+        display = display_tail(history, bars)
+        data = display.reset_index(names="datetime")
+        indexed = history
+    if demo == 1:
+        swings = find_swings(data)
+        indexed = data.set_index("datetime") if "datetime" in data.columns else data
+        counts = analyze(indexed, symbol=symbol, timeframe="D", htf_df=None)
+        plot_index = indexed
+    else:
+        counts, _weekly = analyze_history(symbol, indexed)
+        plot_index = indexed
+        display_from = data["datetime"].iloc[0]
+        swings = [
+            point for point in find_swings(indexed.reset_index(names="datetime"))
+            if pd.Timestamp(point.timestamp) >= pd.Timestamp(display_from)
+        ]
 
     fig = go.Figure(
         data=[
@@ -79,9 +94,10 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
 
     for s in swings:
         color = "#2563eb" if s.kind == "HIGH" else "#dc2626"
+        stamp = s.timestamp if demo != 1 else data["datetime"].iloc[s.idx]
         fig.add_trace(
             go.Scatter(
-                x=[data["datetime"].iloc[s.idx]],
+                x=[stamp],
                 y=[s.price],
                 mode="markers",
                 marker={"size": 9, "color": color, "symbol": "circle"},
@@ -95,7 +111,7 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
         if len(extra.get("points") or []) >= 2:
             fig.add_trace(
                 go.Scatter(
-                    x=[data["datetime"].iloc[int(p["idx"])] for p in extra["points"]],
+                    x=[_point_x(p, plot_index) for p in extra["points"]],
                     y=[float(p["price"]) for p in extra["points"]],
                     mode="lines+markers+text",
                     text=[str(i) for i in range(len(extra["points"]))],
@@ -109,7 +125,7 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
     for count in counts:
         if count.status == "unlabeled" or len(count.points) < 2:
             continue
-        xs = [data["datetime"].iloc[int(p["idx"])] for p in count.points]
+        xs = [_point_x(p, plot_index) for p in count.points]
         ys = [float(p["price"]) for p in count.points]
         labels = [str(i) for i in range(len(count.points))]
         score_txt = "score нет" if count.score is None else f"score {count.score:.2f}"
@@ -160,9 +176,36 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
         template="plotly_white",
         height=640,
         xaxis_rangeslider_visible=False,
+        xaxis_range=[data["datetime"].iloc[0], data["datetime"].iloc[-1]],
     )
     # to_json() даёт сериализуемый JSON (в т.ч. numpy → list)
     return JSONResponse(content=json.loads(fig.to_json()))
+
+
+@router.get("/{symbol}/analysis")
+async def chart_analysis(symbol: str, bars: int = DISPLAY_BARS, demo: int = 0) -> JSONResponse:
+    """Те же гипотезы, что у графика: полная история, bars только для окна показа."""
+    if demo == 1:
+        raise HTTPException(status_code=400, detail="демо-ряд не используется в аналитическом срезе")
+    try:
+        history, source, origin = load_history(symbol)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
+    counts, weekly = analyze_history(symbol, history)
+    path, _ = snapshot_path(symbol)
+    return JSONResponse(
+        content={
+            "symbol": symbol.upper(),
+            "source": source,
+            "origin": origin,
+            "data_snapshot_id": snapshot_id(path),
+            "analysis_bars": int(len(history)),
+            "display_bars": int(len(display_tail(history, bars))),
+            "weekly_bars": 0 if weekly is None else int(len(weekly)),
+            "analysis_end": str(history.index[-1]),
+            "hypotheses": [item.to_dict() for item in counts],
+        }
+    )
 
 
 @router.get("/{symbol}/view", response_class=HTMLResponse)

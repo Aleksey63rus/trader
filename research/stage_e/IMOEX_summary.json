@@ -1,0 +1,729 @@
+{
+  "symbol": "IMOEX",
+  "snapshot": "IMOEX_ISS_D:a2eb9b4f04c00a58:TE-2026-12",
+  "quality": {
+    "symbol": "IMOEX",
+    "bars": 1265,
+    "start": "2022-01-03",
+    "end": "2026-12-18",
+    "duplicate_timestamps": 0,
+    "long_gaps": 2,
+    "bad_ohlc": 0,
+    "close_jumps_over_20pct": 2,
+    "volume_zero_bars": 1265,
+    "volume_usable": false,
+    "adjusted_close": false,
+    "notes": [
+      "календарных разрывов больше 5 дней: 2",
+      "сопоставимый объём отсутствует, объёмный признак недоступен",
+      "цены нескорректированные, отдельного adjusted close нет"
+    ]
+  },
+  "e1_distances": {
+    "target": 217.3843599999998,
+    "stop": 230.4799999999998
+  },
+  "summary": {
+    "E2": {
+      "observations": 1185,
+      "episodes": 492,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 0,
+      "completed_structure_episodes": 464,
+      "already_reached": 12,
+      "target_first": {
+        "count": 0,
+        "denominator": 16,
+        "rate": 0.0
+      },
+      "invalidated": {
+        "count": 5,
+        "denominator": 16,
+        "rate": 0.3125
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 16,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 11,
+        "denominator": 16,
+        "rate": 0.6875
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 16,
+        "rate": 0.0
+      },
+      "median_bars_to_target": null,
+      "median_bars_to_invalidation": 8.0,
+      "primary": {
+        "episodes": 7,
+        "target_first": {
+          "count": 0,
+          "denominator": 2,
+          "rate": 0.0
+        }
+      },
+      "alternate": {
+        "episodes": 21,
+        "target_first": {
+          "count": 0,
+          "denominator": 14,
+          "rate": 0.0
+        }
+      },
+      "score_median": 0.2916666666666667,
+      "coverage_median": 0.3333333333333333,
+      "by_pattern": {
+        "impulse": {
+          "episodes": 20,
+          "resolved": 13,
+          "target_first": {
+            "count": 0,
+            "denominator": 13,
+            "rate": 0.0
+          }
+        },
+        "leading_diagonal": {
+          "episodes": 8,
+          "resolved": 3,
+          "target_first": {
+            "count": 0,
+            "denominator": 3,
+            "rate": 0.0
+          }
+        }
+      },
+      "by_wave": {
+        "3": {
+          "episodes": 13,
+          "resolved": 12,
+          "target_first": {
+            "count": 0,
+            "denominator": 12,
+            "rate": 0.0
+          }
+        },
+        "4": {
+          "episodes": 6,
+          "resolved": 3,
+          "target_first": {
+            "count": 0,
+            "denominator": 3,
+            "rate": 0.0
+          }
+        },
+        "5": {
+          "episodes": 9,
+          "resolved": 1,
+          "target_first": {
+            "count": 0,
+            "denominator": 1,
+            "rate": 0.0
+          }
+        }
+      },
+      "by_direction": {
+        "DOWN": {
+          "episodes": 24,
+          "resolved": 13,
+          "target_first": {
+            "count": 0,
+            "denominator": 13,
+            "rate": 0.0
+          }
+        },
+        "UP": {
+          "episodes": 4,
+          "resolved": 3,
+          "target_first": {
+            "count": 0,
+            "denominator": 3,
+            "rate": 0.0
+          }
+        }
+      }
+    },
+    "E3": {
+      "observations": 1185,
+      "episodes": 337,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 38,
+      "completed_structure_episodes": 83,
+      "already_reached": 82,
+      "target_first": {
+        "count": 27,
+        "denominator": 134,
+        "rate": 0.20149253731343283
+      },
+      "invalidated": {
+        "count": 27,
+        "denominator": 134,
+        "rate": 0.20149253731343283
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 134,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 80,
+        "denominator": 134,
+        "rate": 0.5970149253731343
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 134,
+        "rate": 0.0
+      },
+      "median_bars_to_target": 9.0,
+      "median_bars_to_invalidation": 7.0,
+      "primary": {
+        "episodes": 79,
+        "target_first": {
+          "count": 7,
+          "denominator": 42,
+          "rate": 0.16666666666666666
+        }
+      },
+      "alternate": {
+        "episodes": 175,
+        "target_first": {
+          "count": 20,
+          "denominator": 92,
+          "rate": 0.21739130434782608
+        }
+      },
+      "score_median": 1.0,
+      "coverage_median": 0.3333333333333333,
+      "by_pattern": {
+        "impulse": {
+          "episodes": 254,
+          "resolved": 134,
+          "target_first": {
+            "count": 27,
+            "denominator": 134,
+            "rate": 0.20149253731343283
+          }
+        }
+      },
+      "by_wave": {
+        "3": {
+          "episodes": 224,
+          "resolved": 118,
+          "target_first": {
+            "count": 18,
+            "denominator": 118,
+            "rate": 0.15254237288135594
+          }
+        },
+        "5": {
+          "episodes": 24,
+          "resolved": 12,
+          "target_first": {
+            "count": 9,
+            "denominator": 12,
+            "rate": 0.75
+          }
+        },
+        "4": {
+          "episodes": 6,
+          "resolved": 4,
+          "target_first": {
+            "count": 0,
+            "denominator": 4,
+            "rate": 0.0
+          }
+        }
+      },
+      "by_direction": {
+        "DOWN": {
+          "episodes": 156,
+          "resolved": 79,
+          "target_first": {
+            "count": 17,
+            "denominator": 79,
+            "rate": 0.21518987341772153
+          }
+        },
+        "UP": {
+          "episodes": 98,
+          "resolved": 55,
+          "target_first": {
+            "count": 10,
+            "denominator": 55,
+            "rate": 0.18181818181818182
+          }
+        }
+      }
+    },
+    "E4": {
+      "observations": 1185,
+      "episodes": 625,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 10,
+      "completed_structure_episodes": 560,
+      "already_reached": 18,
+      "target_first": {
+        "count": 12,
+        "denominator": 37,
+        "rate": 0.32432432432432434
+      },
+      "invalidated": {
+        "count": 5,
+        "denominator": 37,
+        "rate": 0.13513513513513514
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 37,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 20,
+        "denominator": 37,
+        "rate": 0.5405405405405406
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 37,
+        "rate": 0.0
+      },
+      "median_bars_to_target": 12.5,
+      "median_bars_to_invalidation": 13.0,
+      "primary": {
+        "episodes": 22,
+        "target_first": {
+          "count": 3,
+          "denominator": 10,
+          "rate": 0.3
+        }
+      },
+      "alternate": {
+        "episodes": 43,
+        "target_first": {
+          "count": 9,
+          "denominator": 27,
+          "rate": 0.3333333333333333
+        }
+      },
+      "score_median": 0.75,
+      "coverage_median": 0.6666666666666666,
+      "by_pattern": {
+        "impulse": {
+          "episodes": 65,
+          "resolved": 37,
+          "target_first": {
+            "count": 12,
+            "denominator": 37,
+            "rate": 0.32432432432432434
+          }
+        }
+      },
+      "by_wave": {
+        "3": {
+          "episodes": 29,
+          "resolved": 19,
+          "target_first": {
+            "count": 0,
+            "denominator": 19,
+            "rate": 0.0
+          }
+        },
+        "5": {
+          "episodes": 36,
+          "resolved": 18,
+          "target_first": {
+            "count": 12,
+            "denominator": 18,
+            "rate": 0.6666666666666666
+          }
+        }
+      },
+      "by_direction": {
+        "DOWN": {
+          "episodes": 22,
+          "resolved": 16,
+          "target_first": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          }
+        },
+        "UP": {
+          "episodes": 43,
+          "resolved": 21,
+          "target_first": {
+            "count": 12,
+            "denominator": 21,
+            "rate": 0.5714285714285714
+          }
+        }
+      }
+    },
+    "E5": {
+      "observations": 1185,
+      "episodes": 337,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 38,
+      "completed_structure_episodes": 83,
+      "already_reached": 82,
+      "target_first": {
+        "count": 27,
+        "denominator": 134,
+        "rate": 0.20149253731343283
+      },
+      "invalidated": {
+        "count": 27,
+        "denominator": 134,
+        "rate": 0.20149253731343283
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 134,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 80,
+        "denominator": 134,
+        "rate": 0.5970149253731343
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 134,
+        "rate": 0.0
+      },
+      "median_bars_to_target": 9.0,
+      "median_bars_to_invalidation": 7.0,
+      "primary": {
+        "episodes": 80,
+        "target_first": {
+          "count": 6,
+          "denominator": 41,
+          "rate": 0.14634146341463414
+        }
+      },
+      "alternate": {
+        "episodes": 174,
+        "target_first": {
+          "count": 21,
+          "denominator": 93,
+          "rate": 0.22580645161290322
+        }
+      },
+      "score_median": 0.7499999999999999,
+      "coverage_median": 0.4,
+      "by_pattern": {
+        "impulse": {
+          "episodes": 254,
+          "resolved": 134,
+          "target_first": {
+            "count": 27,
+            "denominator": 134,
+            "rate": 0.20149253731343283
+          }
+        }
+      },
+      "by_wave": {
+        "3": {
+          "episodes": 224,
+          "resolved": 118,
+          "target_first": {
+            "count": 18,
+            "denominator": 118,
+            "rate": 0.15254237288135594
+          }
+        },
+        "5": {
+          "episodes": 24,
+          "resolved": 12,
+          "target_first": {
+            "count": 9,
+            "denominator": 12,
+            "rate": 0.75
+          }
+        },
+        "4": {
+          "episodes": 6,
+          "resolved": 4,
+          "target_first": {
+            "count": 0,
+            "denominator": 4,
+            "rate": 0.0
+          }
+        }
+      },
+      "by_direction": {
+        "DOWN": {
+          "episodes": 156,
+          "resolved": 79,
+          "target_first": {
+            "count": 17,
+            "denominator": 79,
+            "rate": 0.21518987341772153
+          }
+        },
+        "UP": {
+          "episodes": 98,
+          "resolved": 55,
+          "target_first": {
+            "count": 10,
+            "denominator": 55,
+            "rate": 0.18181818181818182
+          }
+        }
+      }
+    },
+    "E6": {
+      "observations": 1185,
+      "episodes": 625,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 10,
+      "completed_structure_episodes": 560,
+      "already_reached": 18,
+      "target_first": {
+        "count": 12,
+        "denominator": 37,
+        "rate": 0.32432432432432434
+      },
+      "invalidated": {
+        "count": 5,
+        "denominator": 37,
+        "rate": 0.13513513513513514
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 37,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 20,
+        "denominator": 37,
+        "rate": 0.5405405405405406
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 37,
+        "rate": 0.0
+      },
+      "median_bars_to_target": 12.5,
+      "median_bars_to_invalidation": 13.0,
+      "primary": {
+        "episodes": 22,
+        "target_first": {
+          "count": 3,
+          "denominator": 10,
+          "rate": 0.3
+        }
+      },
+      "alternate": {
+        "episodes": 43,
+        "target_first": {
+          "count": 9,
+          "denominator": 27,
+          "rate": 0.3333333333333333
+        }
+      },
+      "score_median": 0.6428571428571428,
+      "coverage_median": 0.7,
+      "by_pattern": {
+        "impulse": {
+          "episodes": 65,
+          "resolved": 37,
+          "target_first": {
+            "count": 12,
+            "denominator": 37,
+            "rate": 0.32432432432432434
+          }
+        }
+      },
+      "by_wave": {
+        "3": {
+          "episodes": 29,
+          "resolved": 19,
+          "target_first": {
+            "count": 0,
+            "denominator": 19,
+            "rate": 0.0
+          }
+        },
+        "5": {
+          "episodes": 36,
+          "resolved": 18,
+          "target_first": {
+            "count": 12,
+            "denominator": 18,
+            "rate": 0.6666666666666666
+          }
+        }
+      },
+      "by_direction": {
+        "DOWN": {
+          "episodes": 22,
+          "resolved": 16,
+          "target_first": {
+            "count": 0,
+            "denominator": 16,
+            "rate": 0.0
+          }
+        },
+        "UP": {
+          "episodes": 43,
+          "resolved": 21,
+          "target_first": {
+            "count": 12,
+            "denominator": 21,
+            "rate": 0.5714285714285714
+          }
+        }
+      }
+    },
+    "E1": {
+      "observations": 1185,
+      "episodes": 90,
+      "unlabeled_observations": 0,
+      "unlabeled_rate": {
+        "count": 0,
+        "denominator": 1185,
+        "rate": 0.0
+      },
+      "unlabeled_episodes": 0,
+      "no_target_episodes": 0,
+      "completed_structure_episodes": 0,
+      "already_reached": 0,
+      "target_first": {
+        "count": 21,
+        "denominator": 90,
+        "rate": 0.23333333333333334
+      },
+      "invalidated": {
+        "count": 15,
+        "denominator": 90,
+        "rate": 0.16666666666666666
+      },
+      "ambiguous": {
+        "count": 0,
+        "denominator": 90,
+        "rate": 0.0
+      },
+      "expired": {
+        "count": 54,
+        "denominator": 90,
+        "rate": 0.6
+      },
+      "pending": {
+        "count": 0,
+        "denominator": 90,
+        "rate": 0.0
+      },
+      "median_bars_to_target": 12.0,
+      "median_bars_to_invalidation": 10.0,
+      "primary": {
+        "episodes": 90,
+        "target_first": {
+          "count": 21,
+          "denominator": 90,
+          "rate": 0.23333333333333334
+        }
+      },
+      "alternate": {
+        "episodes": 0,
+        "target_first": {
+          "count": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "score_median": null,
+      "coverage_median": null,
+      "by_pattern": {
+        "trend": {
+          "episodes": 90,
+          "resolved": 90,
+          "target_first": {
+            "count": 21,
+            "denominator": 90,
+            "rate": 0.23333333333333334
+          }
+        }
+      },
+      "by_wave": {
+        "trend": {
+          "episodes": 90,
+          "resolved": 90,
+          "target_first": {
+            "count": 21,
+            "denominator": 90,
+            "rate": 0.23333333333333334
+          }
+        }
+      },
+      "by_direction": {
+        "UP": {
+          "episodes": 45,
+          "resolved": 45,
+          "target_first": {
+            "count": 7,
+            "denominator": 45,
+            "rate": 0.15555555555555556
+          }
+        },
+        "DOWN": {
+          "episodes": 45,
+          "resolved": 45,
+          "target_first": {
+            "count": 14,
+            "denominator": 45,
+            "rate": 0.3111111111111111
+          }
+        }
+      }
+    }
+  },
+  "settings": {
+    "horizon_bars": 20,
+    "warmup_bars": 80,
+    "timeframe": "D",
+    "rules_version": "TE-2026-12",
+    "rank_working": "score",
+    "protocol": "docs/STAGE_E_PROTOCOL.md",
+    "source": "MOEX ISS candles",
+    "retrieved": "2026-12-19"
+  },
+  "elapsed_sec": 4169.33,
+  "bars": 1265,
+  "analyzed_bars": 1185,
+  "reevaluated": true
+}

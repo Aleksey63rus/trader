@@ -656,10 +656,18 @@ def dedupe_counts(counts: list[WaveCount]) -> list[WaveCount]:
     return unique
 
 
-def rank_counts(counts: list[WaveCount], last_price: float | None) -> list[WaveCount]:
+def rank_counts(counts: list[WaveCount], last_price: float | None, mode: str = "score") -> list[WaveCount]:
     def key(count: WaveCount) -> tuple:
-        score_missing = 1 if count.score is None else 0
-        score_value = 0.0 if count.score is None else -count.score
+        if mode == "rules":
+            score_missing = 0
+            score_value = 0.0
+        elif mode == "score_coverage":
+            product = None if count.score is None or count.score_coverage is None else count.score * count.score_coverage
+            score_missing = 1 if product is None else 0
+            score_value = 0.0 if product is None else -product
+        else:
+            score_missing = 1 if count.score is None else 0
+            score_value = 0.0 if count.score is None else -count.score
         passed = -sum(1 for rule in count.rule_results if rule["result"] == "PASS")
         priority = PATTERN_PRIORITY.get(count.pattern, 99)
         if count.invalidation_price is None or last_price is None:

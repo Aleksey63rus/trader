@@ -1,6 +1,8 @@
 """Сборка гипотез импульса: свинги, ранжирование, primary и alternate."""
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pandas as pd
 
 import time
@@ -23,10 +25,39 @@ def analyze(
     lookback: int = LOOKBACK,
     htf_df: pd.DataFrame | None = None,
     nested: bool = False,
+    rank_mode: str = "score",
+    use_cache: bool = True,
 ) -> list[WaveCount]:
     """Один расчёт на закрытом ряде. Будущие бары в df передавать нельзя."""
-    if df is None or len(df) == 0:
+    prepared = prepare_search(
+        df,
+        symbol=symbol,
+        timeframe=timeframe,
+        degree=degree,
+        lookback=lookback,
+        htf_df=htf_df,
+        nested=nested,
+        use_cache=use_cache,
+    )
+    if prepared is None:
         return [_unlabeled(symbol, timeframe, degree, "insufficient_bars")]
+    return publish_from_search(prepared, rank_mode=rank_mode)
+
+
+def prepare_search(
+    df: pd.DataFrame,
+    *,
+    symbol: str = "",
+    timeframe: str = "D",
+    degree: str = "intermediate",
+    lookback: int = LOOKBACK,
+    htf_df: pd.DataFrame | None = None,
+    nested: bool = False,
+    use_cache: bool = True,
+) -> dict | None:
+    """Ищет кандидатов один раз. Ранжирование сюда не входит."""
+    if df is None or len(df) == 0:
+        return None
     asof = df.index[-1] if isinstance(df.index, pd.DatetimeIndex) else None
     if isinstance(df.index, pd.DatetimeIndex):
         frame = df.reset_index()
@@ -71,22 +102,49 @@ def analyze(
         report=report,
     ))
     htf_count = None
+    parent_confirmed = None
     if htf_df is not None and not nested and asof is not None:
         from analysis.mtf import closed_htf_prefix
 
         prefix = closed_htf_prefix(htf_df, asof)
         if prefix is not None and len(prefix):
-            htf_counts = analyze(prefix, symbol=symbol, timeframe="W", degree="primary", nested=True)
-            htf_count = next((item for item in htf_counts if item.status != "unlabeled"), None)
+            htf_count = _htf_primary(prefix, symbol, use_cache=use_cache)
+            parent_confirmed = None if htf_count is None else bool(htf_count.structure_confirmed)
             report["htf_bars"] = len(prefix)
-    ranked = rank_counts(found, last_price=float(frame["close"].iloc[-1]))
+            report["htf_structure_confirmed"] = parent_confirmed
+    report["search_ms"] = round((time.perf_counter() - started) * 1000, 3)
+    return {
+        "found": found,
+        "frame": frame,
+        "fine": fine,
+        "atr": atr,
+        "htf_count": htf_count,
+        "report": report,
+        "symbol": symbol,
+        "timeframe": timeframe,
+        "degree": degree,
+        "started": started,
+    }
+
+
+def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[WaveCount]:
+    """Публикует гипотезы выбранным режимом ранжирования. Рабочий режим — score."""
+    found = deepcopy(prepared["found"])
+    frame = prepared["frame"]
+    fine = prepared["fine"]
+    atr = prepared["atr"]
+    htf_count = prepared["htf_count"]
+    report = dict(prepared["report"])
+    last_price = float(frame["close"].iloc[-1])
+    ranked = rank_counts(found, last_price=last_price, mode=rank_mode)
     chosen = publish_hypotheses(
-        ranked, fine, frame, atr, last_price=float(frame["close"].iloc[-1]), report=report,
+        ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode,
     )
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
-    chosen = select_hypotheses(rank_counts(chosen, last_price=float(frame["close"].iloc[-1])))
-    report["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 3)
+    chosen = select_hypotheses(rank_counts(chosen, last_price=last_price, mode=rank_mode))
+    report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
+    report["rank_mode"] = rank_mode
     LAST_BEST_CORRECTION.clear()
     shown = {id(item) for item in chosen}
     best_correction = next(
@@ -102,7 +160,7 @@ def analyze(
     LAST_SEARCH.clear()
     LAST_SEARCH.update(report)
     if not chosen:
-        unlabeled = _unlabeled(symbol, timeframe, degree, "ok")
+        unlabeled = _unlabeled(prepared["symbol"], prepared["timeframe"], prepared["degree"], "ok")
         unlabeled.position_evidence.append(str(report.get("outcome", "no_valid_model")))
         return [unlabeled]
     return chosen
@@ -110,6 +168,28 @@ def analyze(
 
 LAST_SEARCH: dict = {}
 LAST_BEST_CORRECTION: dict = {}
+_HTF_CACHE: dict[tuple, WaveCount | None] = {}
+
+
+def clear_htf_cache() -> None:
+    _HTF_CACHE.clear()
+
+
+def _htf_key(prefix: pd.DataFrame, symbol: str) -> tuple:
+    closes = tuple(round(float(value), 6) for value in prefix["close"].tolist())
+    return (symbol, "W", str(prefix.index[0]), str(prefix.index[-1]), len(prefix), RULES_VERSION, closes)
+
+
+def _htf_primary(prefix: pd.DataFrame, symbol: str, *, use_cache: bool) -> WaveCount | None:
+    key = _htf_key(prefix, symbol)
+    if use_cache and key in _HTF_CACHE:
+        cached = _HTF_CACHE[key]
+        return None if cached is None else deepcopy(cached)
+    counts = analyze(prefix, symbol=symbol, timeframe="W", degree="primary", nested=True, use_cache=use_cache)
+    primary = next((item for item in counts if item.status != "unlabeled"), None)
+    if use_cache:
+        _HTF_CACHE[key] = None if primary is None else deepcopy(primary)
+    return primary
 
 
 # Сколько следующих гипотез можно добрать, если верхние получили структурный FAIL.
@@ -127,6 +207,7 @@ def publish_hypotheses(
     limit: int = MAX_HYPOTHESES,
     inspect_cap: int = _INSPECT_CAP,
     report: dict | None = None,
+    rank_mode: str = "score",
 ) -> list[WaveCount]:
     """Идём по предварительному рейтингу. FAIL исключаем и берём следующую гипотезу."""
     accepted: list[WaveCount] = []
@@ -152,7 +233,7 @@ def publish_hypotheses(
         report["inspected"] = inspected
         report["inspect_cap"] = inspect_cap
         report["inspect_limit_hit"] = inspect_limit_hit
-    ordered = rank_counts(accepted, last_price=last_price)
+    ordered = rank_counts(accepted, last_price=last_price, mode=rank_mode)
     return select_hypotheses(ordered, limit)
 
 

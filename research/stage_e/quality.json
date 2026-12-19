@@ -1,0 +1,47 @@
+{
+  "SBER": {
+    "symbol": "SBER",
+    "bars": 1387,
+    "start": "2022-01-03",
+    "end": "2026-12-18",
+    "duplicate_timestamps": 0,
+    "long_gaps": 2,
+    "bad_ohlc": 0,
+    "close_jumps_over_20pct": 1,
+    "volume_zero_bars": 0,
+    "volume_usable": true,
+    "adjusted_close": false,
+    "notes": [
+      "календарных разрывов больше 5 дней: 2",
+      "цены нескорректированные, отдельного adjusted close нет"
+    ],
+    "file": "SBER_ISS_D.csv",
+    "source": "MOEX ISS candles",
+    "snapshot": "SBER_ISS_D:b711d8c74e6d4c70:TE-2026-12",
+    "retrieved": "2026-12-19",
+    "period_requested": "2022-01-01..2026-12-18"
+  },
+  "IMOEX": {
+    "symbol": "IMOEX",
+    "bars": 1265,
+    "start": "2022-01-03",
+    "end": "2026-12-18",
+    "duplicate_timestamps": 0,
+    "long_gaps": 2,
+    "bad_ohlc": 0,
+    "close_jumps_over_20pct": 2,
+    "volume_zero_bars": 1265,
+    "volume_usable": false,
+    "adjusted_close": false,
+    "notes": [
+      "календарных разрывов больше 5 дней: 2",
+      "сопоставимый объём отсутствует, объёмный признак недоступен",
+      "цены нескорректированные, отдельного adjusted close нет"
+    ],
+    "file": "IMOEX_ISS_D.csv",
+    "source": "MOEX ISS candles",
+    "snapshot": "IMOEX_ISS_D:a2eb9b4f04c00a58:TE-2026-12",
+    "retrieved": "2026-12-19",
+    "period_requested": "2022-01-01..2026-12-18"
+  }
+}
