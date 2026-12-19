@@ -352,18 +352,15 @@ def _internal_structure(
             results.append(_rule(name, "UNKNOWN"))
             continue
         inside = [p for p in fine_swings if points[a].idx <= p.idx <= points[b].idx]
-        if len(inside) < 6:
-            results.append(_rule(name, "UNKNOWN"))
-            continue
-        # Берём первую и последнюю точки волны и ищем 6 чередующихся мелких пивотов.
-        child = _child_impulse(inside, df, direction if (b % 2 == 1) else ("DOWN" if direction == "UP" else "UP"))
+        child_direction = direction if (b % 2 == 1) else ("DOWN" if direction == "UP" else "UP")
+        child = _child_impulse(inside, df, child_direction)
         if child == "PASS":
             results.append(_rule(name, "PASS"))
-        elif child == "FAIL" and kind == "impulse":
-            results.append(_rule(name, "FAIL"))
-        else:
-            # Волна 1 или 5 может быть диагональю, валидатор которой ещё не реализован.
-            results.append(_rule(name, "UNKNOWN" if kind == "motive" else child))
+            continue
+        if kind == "motive":
+            results.append(_rule(name, _motive_or_diagonal(inside, name)))
+            continue
+        results.append(_rule(name, "FAIL" if child == "FAIL" else "UNKNOWN"))
     return results
 
 
@@ -382,6 +379,30 @@ def _child_impulse(points: list[SwingPoint], df: pd.DataFrame | None, direction:
     if any(r["result"] == "UNKNOWN" for r in hard if r["rule"] in {"w2_holds_w1_start", "w3_exceeds_w1", "w4_retraces_less_than_w3", "w4_no_overlap_w1", "w3_not_shortest"}):
         return "UNKNOWN"
     return "PASS"
+
+
+def _motive_or_diagonal(points: list[SwingPoint], rule_name: str) -> str:
+    """Волна 1 допускает начальную диагональ, волна 5 — конечную. Иной отказ импульса диагональю не становится."""
+    if len(points) < 6:
+        return "UNKNOWN"
+    checked = evaluate_impulse(points[:6], points[:6], None, fine_swings=None, developing_tail=False, depth=1)
+    if checked is None:
+        return "UNKNOWN"
+    hard = [item for item in checked.rule_results if not item["rule"].endswith("_internal")]
+    overlap = any(item["rule"] == "w4_no_overlap_w1" and item["result"] == "FAIL" for item in hard)
+    other_fail = any(item["result"] == "FAIL" and item["rule"] != "w4_no_overlap_w1" for item in hard)
+    if other_fail:
+        return "FAIL" if rule_name == "w3_internal" else "UNKNOWN"
+    if not overlap:
+        return "UNKNOWN"
+    from analysis.diagonal_te import evaluate_diagonal
+
+    kind = "leading" if rule_name == "w1_internal" else "ending"
+    role = "1" if kind == "leading" else "5"
+    diagonal = evaluate_diagonal(points[:6], points[:6], None, kind=kind, developing_tail=False, depth=1, parent_role=role)
+    if diagonal is None or any(item["result"] == "FAIL" for item in diagonal.rule_results):
+        return "UNKNOWN"
+    return "PASS" if diagonal.structure_confirmed else "UNKNOWN"
 
 
 def _current_wave(points: list[SwingPoint], complete: bool) -> tuple[str, str, list[str]]:

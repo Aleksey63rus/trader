@@ -6,6 +6,7 @@ import pandas as pd
 import time
 
 from analysis.corrections_te import search_corrections
+from analysis.diagonal_te import search_diagonals
 from analysis.impulse_te import rank_counts, search_impulses, select_hypotheses
 from analysis.indicators import calc_atr
 from analysis.models import WaveCount
@@ -20,11 +21,18 @@ def analyze(
     timeframe: str = "D",
     degree: str = "intermediate",
     lookback: int = LOOKBACK,
+    htf_df: pd.DataFrame | None = None,
+    nested: bool = False,
 ) -> list[WaveCount]:
     """Один расчёт на закрытом ряде. Будущие бары в df передавать нельзя."""
     if df is None or len(df) == 0:
         return [_unlabeled(symbol, timeframe, degree, "insufficient_bars")]
-    frame = df.reset_index(drop=True)
+    asof = df.index[-1] if isinstance(df.index, pd.DatetimeIndex) else None
+    if isinstance(df.index, pd.DatetimeIndex):
+        frame = df.reset_index()
+        frame = frame.rename(columns={frame.columns[0]: "datetime"})
+    else:
+        frame = df.reset_index(drop=True)
     atr_series = calc_atr(frame, ATR_PERIOD)
     atr = float(atr_series.iloc[-1]) if len(atr_series) and pd.notna(atr_series.iloc[-1]) else None
     coarse = find_swings(frame, lookback=lookback, atr_period=ATR_PERIOD, atr_multiplier=ATR_MULTIPLIER)
@@ -52,17 +60,39 @@ def analyze(
         check_children=False,
         report=report,
     ))
+    found.extend(search_diagonals(
+        coarse,
+        frame,
+        fine_swings=fine,
+        atr=atr,
+        symbol=symbol,
+        timeframe=timeframe,
+        degree=degree,
+        report=report,
+    ))
+    htf_count = None
+    if htf_df is not None and not nested and asof is not None:
+        from analysis.mtf import closed_htf_prefix
+
+        prefix = closed_htf_prefix(htf_df, asof)
+        if prefix is not None and len(prefix):
+            htf_counts = analyze(prefix, symbol=symbol, timeframe="W", degree="primary", nested=True)
+            htf_count = next((item for item in htf_counts if item.status != "unlabeled"), None)
+            report["htf_bars"] = len(prefix)
     ranked = rank_counts(found, last_price=float(frame["close"].iloc[-1]))
     chosen = publish_hypotheses(
         ranked, fine, frame, atr, last_price=float(frame["close"].iloc[-1]), report=report,
     )
+    for count in chosen:
+        _apply_context(count, frame, fine, htf_count)
+    chosen = select_hypotheses(rank_counts(chosen, last_price=float(frame["close"].iloc[-1])))
     report["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 3)
     LAST_BEST_CORRECTION.clear()
     shown = {id(item) for item in chosen}
     best_correction = next(
         (
             item for item in ranked
-            if item.pattern not in {"impulse", "combination_candidate", "complex_zigzag"} and id(item) not in shown
+            if item.pattern not in {"impulse", "leading_diagonal", "ending_diagonal", "combination_candidate", "complex_zigzag"} and id(item) not in shown
         ),
         None,
     )
@@ -182,6 +212,13 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
             points, points, frame, fine_swings=fine, atr=atr, check_children=True,
             symbol=count.symbol, timeframe=count.timeframe, degree=count.degree,
         )
+    elif count.pattern in {"leading_diagonal", "ending_diagonal"}:
+        from analysis.diagonal_te import evaluate_diagonal
+
+        updated = evaluate_diagonal(
+            points, points, frame, kind="leading" if count.pattern == "leading_diagonal" else "ending",
+            fine_swings=fine, atr=atr, symbol=count.symbol, timeframe=count.timeframe, degree=count.degree,
+        )
     if updated is None:
         count.status = "invalid"
         count.structure_confirmed = False
@@ -195,6 +232,84 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
     count.invalidation_price = updated.invalidation_price
     count.invalidation_rule = updated.invalidation_rule
     count.invalidation_reason = updated.invalidation_reason
+
+
+def _apply_context(count: WaveCount, frame: pd.DataFrame, fine: list, htf: WaveCount | None) -> None:
+    from analysis.models import guideline_score
+    from analysis.mtf import htf_alignment
+    from analysis.oscillators import oscillator_confirmation
+
+    named = {item["name"]: item["result"] for item in count.guidelines_hit}
+
+    def value_of(name: str, fallback: float | None | str) -> float | None | str:
+        result = named.get(name)
+        if result == "PASS":
+            return 1.0
+        if result == "FAIL":
+            return 0.0
+        if result == "NOT_APPLICABLE":
+            return "NOT_APPLICABLE"
+        return fallback
+
+    alternation: float | None | str = "NOT_APPLICABLE" if count.pattern in {"leading_diagonal", "ending_diagonal"} else _alternation(count, fine)
+    oscillator = oscillator_confirmation(frame, count.points, count.direction)
+    htf_part: float | None | str = "NOT_APPLICABLE" if htf is None else htf_alignment(count, htf)
+    parts = [
+        (0.30, value_of("fib_cluster", None)),
+        (0.20, alternation),
+        (0.15, value_of("channel", None)),
+        (0.15, oscillator),
+        (0.10, value_of("volume", None)),
+        (0.10, htf_part),
+    ]
+    score, coverage = guideline_score(parts)
+    count.score = score
+    count.score_coverage = coverage
+    count.guidelines_hit = [
+        {"name": "fib_cluster", "result": _label(parts[0][1])},
+        {"name": "alternation", "result": _label(parts[1][1])},
+        {"name": "channel", "result": _label(parts[2][1])},
+        {"name": "oscillator", "result": _label(parts[3][1])},
+        {"name": "volume", "result": _label(parts[4][1])},
+        {"name": "htf_alignment", "result": _label(parts[5][1])},
+    ]
+
+
+def _label(value: float | None | str) -> str:
+    if value == "NOT_APPLICABLE":
+        return "NOT_APPLICABLE"
+    if value is None:
+        return "UNKNOWN"
+    return "PASS" if float(value) >= 1 else "FAIL"
+
+
+def _alternation(count: WaveCount, fine: list) -> float | None:
+    if count.pattern != "impulse" or len(count.points) < 5:
+        return None
+    left = _family(count.points[1], count.points[2], fine)
+    right = _family(count.points[3], count.points[4], fine)
+    if left is None or right is None:
+        return None
+    return 1.0 if left != right else 0.0
+
+
+def _family(start: dict, end: dict, fine: list) -> str | None:
+    from analysis.corrections_te import evaluate_flat, evaluate_triangle, evaluate_zigzag
+
+    inside = [point for point in fine if start["idx"] <= point.idx <= end["idx"]]
+    if len(inside) < 4:
+        return None
+    zigzag = evaluate_zigzag(inside[:4], inside[:4], None, check_children=False)
+    if zigzag is not None and zigzag.status == "complete":
+        return "sharp"
+    flat = evaluate_flat(inside[:4], inside[:4], None, check_children=False)
+    if flat is not None and flat.status == "complete":
+        return "sideways"
+    if len(inside) >= 6:
+        triangle = evaluate_triangle(inside[:6], atr=1.0, check_children=False)
+        if triangle is not None and triangle.status == "complete":
+            return "sideways"
+    return None
 
 
 def _unlabeled(symbol: str, timeframe: str, degree: str, quality: str) -> WaveCount:

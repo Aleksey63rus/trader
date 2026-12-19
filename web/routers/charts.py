@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from analysis.count_engine import LAST_BEST_CORRECTION, analyze
+from analysis.mtf import weekly_from_daily
 from analysis.swing_detector import find_swings
 from core.data_loader import load_csv
 
@@ -59,7 +60,9 @@ async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONRespons
             raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
         data = frame.reset_index(names="datetime")
     swings = find_swings(data)
-    counts = analyze(data, symbol=symbol, timeframe="D")
+    indexed = data.set_index("datetime") if "datetime" in data.columns else data
+    weekly = weekly_from_daily(indexed) if isinstance(indexed.index, pd.DatetimeIndex) and demo != 1 else None
+    counts = analyze(indexed, symbol=symbol, timeframe="D", htf_df=weekly)
 
     fig = go.Figure(
         data=[

@@ -284,13 +284,14 @@ def _children(
         elif flat and name == "a_internal":
             rules.append(_rule(name, _flat_a(inside, df)))
         else:
-            rules.append(_rule(name, _motive_leg(inside, df)))
+            rules.append(_rule(name, _motive_leg(inside, df, role="A" if name == "a_internal" else "C")))
     return rules
 
 
-def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None) -> str:
+def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None, role: str = "A") -> str:
     if len(points) < 6:
         return "UNKNOWN"
+    from analysis.diagonal_te import evaluate_diagonal
     from analysis.impulse_te import evaluate_impulse
 
     checked = evaluate_impulse(points[:6], points[:6], df, fine_swings=None, developing_tail=False, depth=1)
@@ -298,9 +299,15 @@ def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None) -> str:
         return "UNKNOWN"
     hard = [item for item in checked.rule_results if item["rule"] in _HARD_IMPULSE or item["rule"].endswith("_motive_extreme")]
     if any(item["result"] == "FAIL" for item in hard):
-        if any(item["rule"] == "w4_no_overlap_w1" and item["result"] == "FAIL" for item in hard):
+        overlap = any(item["rule"] == "w4_no_overlap_w1" and item["result"] == "FAIL" for item in hard)
+        other = any(item["result"] == "FAIL" and item["rule"] != "w4_no_overlap_w1" for item in hard)
+        if other or not overlap:
+            return "FAIL"
+        kind = "leading" if role == "A" else "ending"
+        diagonal = evaluate_diagonal(points[:6], points[:6], df, kind=kind, developing_tail=False, depth=1, parent_role=role)
+        if diagonal is None or any(item["result"] == "FAIL" for item in diagonal.rule_results):
             return "UNKNOWN"
-        return "FAIL"
+        return "PASS" if diagonal.structure_confirmed else "UNKNOWN"
     if any(item["result"] == "UNKNOWN" for item in hard):
         return "UNKNOWN"
     return "PASS"
