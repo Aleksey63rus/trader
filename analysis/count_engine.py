@@ -142,8 +142,9 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     report = dict(prepared["report"])
     last_price = float(frame["close"].iloc[-1])
     ranked = rank_counts(found, last_price=last_price, mode=rank_mode)
+    rejected: list[WaveCount] = []
     chosen = publish_hypotheses(
-        ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode,
+        ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode, rejected=rejected,
     )
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
@@ -167,7 +168,14 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     if not chosen:
         unlabeled = _unlabeled(prepared["symbol"], prepared["timeframe"], prepared["degree"], "ok")
         unlabeled.position_evidence.append(str(report.get("outcome", "no_valid_model")))
-        return [unlabeled]
+        shown = [unlabeled]
+        failed = next((item for item in rejected if len(item.points) >= 2), None)
+        if failed is not None:
+            failed.role = "rejected"
+            failed.status = "invalid"
+            failed.checklist_verdict = "fail"
+            shown.append(failed)
+        return shown
     return chosen
 
 
@@ -231,8 +239,11 @@ def publish_hypotheses(
     inspect_cap: int = _INSPECT_CAP,
     report: dict | None = None,
     rank_mode: str = "score",
+    rejected: list[WaveCount] | None = None,
 ) -> list[WaveCount]:
     """Идём по предварительному рейтингу. FAIL исключаем и берём следующую гипотезу."""
+    from analysis.te_checklist import apply_checklist
+
     accepted: list[WaveCount] = []
     inspected = 0
     inspect_limit_hit = False
@@ -247,7 +258,10 @@ def publish_hypotheses(
             break
         inspected += 1
         _refresh_structure(count, fine, frame, atr)
-        if count.status == "invalid":
+        apply_checklist(count)
+        if count.status == "invalid" or count.checklist_verdict == "fail":
+            if rejected is not None:
+                rejected.append(count)
             continue
         accepted.append(count)
         if len(accepted) >= limit:
@@ -300,6 +314,9 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
             count.structure_confirmed = all(
                 item["result"] == "PASS" for item in count.rule_results if item["rule"] != "truncation_only_after_w5"
             )
+        from analysis.te_checklist import apply_checklist
+
+        apply_checklist(count)
         return
 
     points = [as_point(raw) for raw in count.points]
@@ -336,6 +353,9 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
     count.invalidation_price = updated.invalidation_price
     count.invalidation_rule = updated.invalidation_rule
     count.invalidation_reason = updated.invalidation_reason
+    from analysis.te_checklist import apply_checklist
+
+    apply_checklist(count)
 
 
 def _apply_context(count: WaveCount, frame: pd.DataFrame, fine: list, htf: WaveCount | None) -> None:

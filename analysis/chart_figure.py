@@ -10,6 +10,7 @@ from analysis.chart_review import channel_lines, degree_ru
 from analysis.history import POINT_SYMBOLS
 from analysis.labels_ru import direction_ru, pattern_ru, role_ru, status_ru
 from analysis.models import WaveCount
+from analysis.te_checklist import wave_line_color
 
 BG = "#0b1220"
 GRID = "#243044"
@@ -383,6 +384,7 @@ def build_figure(
             if axis_left <= pd.Timestamp(stamp) <= pd.Timestamp(display.index[-1])
         )
         primary_line = count.role == "primary"
+        line_color = wave_line_color(count, primary=primary_line or count.role == "rejected")
         positions = swing_label_positions(ys)
         if primary_line:
             visible_labels = []
@@ -403,10 +405,10 @@ def build_figure(
                 textposition=None if dense and primary_line else positions,
                 textfont={"color": TEXT, "size": 14},
                 name=f"{role_ru(count.role)} · {pattern_ru(count.pattern)}",
-                visible=True if primary_line else False,
+                visible=True if primary_line or count.role == "rejected" else False,
                 cliponaxis=False,
-                line={"width": 2.2 if primary_line else 1.4, "dash": "solid" if primary_line else "dot", "color": "#f8fafc" if primary_line else "#94a3b8"},
-                marker={"size": 8, "color": "#f8fafc" if primary_line else "#94a3b8"},
+                line={"width": 2.2 if primary_line or count.role == "rejected" else 1.4, "dash": "solid" if primary_line or count.role == "rejected" else "dot", "color": line_color},
+                marker={"size": 8, "color": line_color},
                 hovertemplate=(
                     f"{role_ru(count.role)}<br>{pattern_ru(count.pattern)}, {direction_ru(count.direction)}<br>"
                     f"волна {count.current_wave}: {status_ru(count.current_wave_status)}<extra></extra>"
@@ -560,7 +562,7 @@ def build_figure(
                 item,
                 name="Предыдущие волны",
                 group=f"prior-{index}",
-                color="#cbd5e1",
+                color=wave_line_color(item, primary=False),
                 visible=index == 0,
                 dash="dot",
             )
@@ -569,7 +571,7 @@ def build_figure(
             item,
             name="Старший таймфрейм",
             group="higher",
-            color="#f0b429",
+            color=wave_line_color(item, primary=False),
             visible=True,
             dash="dash",
         )
@@ -578,7 +580,7 @@ def build_figure(
             higher_count,
             name="Старший таймфрейм",
             group="higher",
-            color="#f0b429",
+            color=wave_line_color(higher_count, primary=True),
             visible=True,
             dash="dash",
         )

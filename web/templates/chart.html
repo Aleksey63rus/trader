@@ -542,6 +542,7 @@ function writeNotes(payload) {
   const overlay = payload.overlay || {};
   const review = payload.review || {};
   const lines = [
+    review.checklist,
     review.rank_reason,
     review.previous_waves,
     review.higher_timeframe,

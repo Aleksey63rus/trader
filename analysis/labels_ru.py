@@ -4,6 +4,7 @@ from __future__ import annotations
 ROLE = {
     "primary": "Основной сценарий",
     "alternate": "Другой возможный сценарий",
+    "rejected": "Непрошедший вариант",
 }
 STATUS = {
     "developing": "Формирующаяся разметка",

@@ -19,6 +19,7 @@ from copy import deepcopy
 
 from analysis.atr_stable import find_swings_stable
 from analysis.chart_figure import build_figure, price_unit
+from analysis.te_checklist import checklist_note
 from analysis.chart_history import (
     PERIOD_LABELS,
     DISPLAY_PAGE_BARS,
@@ -431,6 +432,9 @@ def _review(
         previous = "Перед текущим счётом завершённая модель на этом интервале не сложилась."
     return {
         "degree": degree_ru(primary.degree) if primary is not None else "степень не указана",
+        "checklist": checklist_note(
+            primary if primary is not None and primary.status != "unlabeled" else next((item for item in counts if item.role == "rejected"), primary)
+        ),
         "rank_reason": rank_reason(primary, alternate),
         "truncation": truncation_note(primary) if primary is not None else "",
         "stability": "",

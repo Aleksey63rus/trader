@@ -37,6 +37,8 @@ class WaveCount:
     subwaves: list[dict[str, Any]] = field(default_factory=list)
     position_evidence: list[str] = field(default_factory=list)
     source_rules: str = "TE"
+    checklist_verdict: str = ""
+    checklist_items: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
