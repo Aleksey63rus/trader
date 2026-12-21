@@ -244,6 +244,8 @@ def test_chart_page_is_dark_terminal():
     assert "Проверить участок" in page
     assert "Канал" in page
     assert "/scan" in page
+    assert 'href="/"' in page
+    assert "Главная" in page
     assert "1 час" in page
     assert "10 мин" not in page
     assert "Объём" not in page or "show-fib" in page

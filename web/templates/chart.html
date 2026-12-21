@@ -17,8 +17,11 @@
   aside, .side { background:var(--panel); border-color:var(--line); overflow:auto; }
   aside { border-right:1px solid var(--line); }
   .side { border-left:1px solid var(--line); padding:12px; }
-  .brand { padding:12px 14px; border-bottom:1px solid var(--line); font-weight:700; }
+  .brand { display:block; padding:12px 14px; border-bottom:1px solid var(--line); font-weight:700; color:var(--text); }
   .brand span { display:block; color:var(--dim); font-weight:500; font-size:12px; }
+  .page-links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); position:relative; z-index:5; flex:0 0 auto; }
+  .page-links a { padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#182338; }
+  .page-links a.home-link { background:#1d4f73; border-color:#3d8ec4; color:#fff; font-weight:700; }
   .tickers { list-style:none; margin:0; padding:6px; }
   .tickers button { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; padding:8px 10px; margin-bottom:4px; cursor:pointer; background:transparent; }
   .tickers button[aria-current=true] { background:#1b2c46; border-color:#3d5f8a; }
@@ -66,16 +69,18 @@
 <body>
 <div class="shell">
   <aside class="collapsed" id="ticker-pane">
-    <div class="brand">Инструменты<span>Локальная история, без заявок</span></div>
+    <a class="brand" href="/">Investor<span>На главную · локальная история, без заявок</span></a>
     <button type="button" class="tickers-toggle" id="tickers-toggle" aria-expanded="false">Показать список инструментов</button>
     <ul class="tickers" id="tickers"></ul>
   </aside>
   <main class="stage">
-    <div class="toolbar">
-      <a href="/">Главная</a>
+    <nav class="page-links" aria-label="Разделы программы">
+      <a class="home-link" href="/">Главная</a>
       <a href="/scenarios">Архив</a>
       <a href="/scan">Обзор</a>
       <a href="/calendar?symbol={{ symbol }}">Календарь и свечи</a>
+    </nav>
+    <div class="toolbar">
       {% for code, label in timeframes.items() %}
       <button type="button" data-tf="{{ code }}" aria-pressed="false">{{ label }}</button>
       {% endfor %}
