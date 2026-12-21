@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Методичка и проверка волн — Investor</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#111a2b; --edge:#27364d; --text:#e8edf5; --muted:#a1b0c4; --link:#8fbfff; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI",system-ui,sans-serif; }
+    header { border-bottom:1px solid var(--edge); background:var(--panel); }
+    .wrap { max-width:1080px; margin:auto; padding:0 24px; }
+    header .wrap { min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    a { color:var(--link); } main { padding-top:30px; padding-bottom:56px; }
+    h1 { font-size:28px; line-height:1.2; margin:0 0 10px; } h2 { margin:28px 0 10px; font-size:20px; }
+    p { margin:8px 0; } .muted { color:var(--muted); } .intro { max-width:80ch; }
+    .panel { background:var(--panel); border:1px solid var(--edge); border-radius:8px; padding:18px; margin-top:16px; }
+    .notice { border-left:3px solid #d2aa58; } .nav { display:flex; flex-wrap:wrap; gap:10px 20px; margin:20px 0; }
+    label { display:grid; gap:5px; color:var(--muted); font-size:14px; }
+    select, input, button { font:inherit; color:var(--text); background:#182338; border:1px solid #536681; border-radius:6px; padding:9px 11px; min-height:42px; width:100%; }
+    button { width:auto; background:#24557c; cursor:pointer; font-weight:600; }
+    :focus-visible { outline:2px solid var(--link); outline-offset:3px; }
+    .points { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:12px; margin:16px 0; }
+    .cluster-row { display:grid; grid-template-columns:2fr 1fr auto; gap:10px; align-items:end; margin:10px 0; }
+    .result { margin-top:16px; } .result ul { padding-left:20px; } .result li { margin:8px 0; }
+    .pass { color:#77d49d; } .fail { color:#ff9696; } .unknown { color:#e6c77d; }
+    .topics, .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+    details { background:var(--panel); border:1px solid var(--edge); border-radius:7px; padding:12px 14px; }
+    summary { cursor:pointer; font-weight:600; } details p { color:var(--muted); }
+    details strong { color:var(--text); } .cards ul { padding-left:19px; margin-bottom:0; }
+    @media(max-width:600px) { .wrap { padding-left:16px; padding-right:16px; } h1 { font-size:24px; } .cluster-row { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+<header><div class="wrap"><strong>Investor · Методичка</strong><a href="/">На главную</a></div></header>
+<main class="wrap">
+  <h1>Волны: справочник и ручная проверка</h1>
+  <p class="intro">Краткая самостоятельная сводка по <a href="{{ guide_url }}" target="_blank" rel="noopener noreferrer">методичке Trader Evolution</a> и её <a href="{{ tabs_url }}" target="_blank" rel="noopener noreferrer">самопроверке</a>. Карточки зависят от того, внутри какой модели находится волна.</p>
+  <div class="panel notice">
+    Справочник и ручная проверка не меняют автоматический счёт, архивы или исследования. Точки, которые вы введёте ниже, не сохраняются. Геометрия сама по себе не подтверждает подволны, прогноз или вероятность.
+  </div>
+  <nav class="nav" aria-label="На этой странице"><a href="#manual">Проверить точки</a><a href="#guide">Разделы методички</a><a href="#cards">Карточки волн</a><a href="#differences">Где нужны уточнения</a></nav>
+
+  <section id="manual" class="panel">
+    <h2>Ручная проверка точек</h2>
+    <p class="muted">Выберите модель и введите цены начала и окончаний волн по порядку. Проверка не загружает свечи и не видит, что происходило между точками.</p>
+    <form id="manual-form">
+      <label for="pattern">Модель
+        <select id="pattern" name="pattern">{% for key, pattern in patterns.items() %}<option value="{{ key }}">{{ pattern.title }}</option>{% endfor %}</select>
+      </label>
+      <div class="points" id="point-inputs"></div>
+      <button type="submit">Проверить выбранные точки</button>
+    </form>
+    <div class="result" id="check-result" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Проверка состава комбинации</h2>
+    <p class="muted">Укажите предполагаемую форму каждой волны. Соединительные X рассматриваются отдельно. Эта проверка не определяет формы по свечам.</p>
+    <form id="combination-form">
+      <label for="combination">Модель
+        <select id="combination">{% for key, value in combination_models.items() %}<option value="{{ key }}">{{ value[0] }}</option>{% endfor %}</select>
+      </label>
+      <div class="points" id="combination-inputs"></div>
+      <button type="submit">Проверить состав</button>
+    </form>
+    <div class="result" id="combination-result" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Уровни Фибоначчи по выбранным точкам</h2>
+    <p class="muted">Для сетки укажите начало и конец измеряемого движения. Для продолжения сетку строят по самой коррекции. Для расширения дополнительно задайте точку, от которой откладывается движение.</p>
+    <form id="fib-form">
+      <label for="fib-mode">Измерение
+        <select id="fib-mode">{% for key, value in fib_modes.items() %}<option value="{{ key }}">{{ value[0] }}</option>{% endfor %}</select>
+      </label>
+      <div class="points">
+        <label>Начало<input type="number" step="any" min="0.000000001" id="fib-start" required></label>
+        <label>Конец<input type="number" step="any" min="0.000000001" id="fib-end" required></label>
+        <label id="fib-origin-label" hidden>Точка расширения<input type="number" step="any" min="0.000000001" id="fib-origin"></label>
+      </div>
+      <button type="submit">Рассчитать уровни</button>
+    </form>
+    <div class="result" id="fib-result" role="status" aria-live="polite"></div>
+  </section>
+
+  <details class="panel">
+    <summary>Ручная проверка кластера Фибоначчи</summary>
+    <p>Введите уровни и назовите их построения. Если уровни получены из одного построения, укажите одинаковое название. Для зоны нужны хотя бы два разных построения.</p>
+    <p class="muted">Ширину зоны задаёте вы в единицах цены. Названия сами по себе не подтверждают, что построения действительно различаются. Эта проверка не меняет кластеры рабочего графика.</p>
+    <form id="cluster-form">
+      <div id="cluster-inputs"></div>
+      <button type="button" id="cluster-add">Добавить уровень</button>
+      <div class="points"><label>Максимальная ширина зоны<input type="number" step="any" min="0.000000001" id="cluster-width" required></label></div>
+      <button type="submit">Проверить кластер</button>
+    </form>
+    <div class="result" id="cluster-result" role="status" aria-live="polite"></div>
+  </details>
+
+  <section id="guide">
+    <h2>Разделы методички</h2>
+    <p class="muted">Соотношения и описания частоты — ориентиры автора; на данных Investor они отдельно не подтверждены.</p>
+    {% for group, topics in sections %}
+    <h3>{{ group }}</h3><div class="topics">
+      {% for title, description, note in topics %}
+      <details><summary>{{ title }}</summary><p>{{ description }}</p><p><strong>Учесть:</strong> {{ note }}</p></details>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section id="cards">
+    <h2>Карточки волн</h2>
+    <p class="muted">В карточке указана модель старшего уровня и возможная форма выбранного звена. Частота из источника не равна вероятности.</p>
+    <div class="cards">{% for wave, entries in wave_cards.items() %}
+      <details><summary>Волна {{ wave }}</summary><ul>{% for parent, forms in entries %}<li><strong>{{ parent }}:</strong> {{ forms }}.</li>{% endfor %}</ul></details>
+    {% endfor %}</div>
+  </section>
+
+  <section id="differences" class="panel notice">
+    <h2>Где нужны уточнения и доработка</h2>
+    <ul>{% for item in differences %}<li>{{ item }}</li>{% endfor %}</ul>
+    <p>Наличие раздела в справочнике не означает, что автоматический поиск полностью распознаёт эту модель.</p>
+  </section>
+</main>
+<script>
+  const patterns = {{ pattern_labels | tojson }};
+  const combinationLabels = {{ combination_labels | tojson }};
+  const correctionForms = {{ correction_forms | tojson }};
+  const select = document.getElementById('pattern');
+  const inputs = document.getElementById('point-inputs');
+  const result = document.getElementById('check-result');
+  let pointRevision = 0, comboRevision = 0, fibRevision = 0, clusterRevision = 0;
+  function clearPointsResult() { pointRevision++; result.replaceChildren(); }
+  function showResult(target, data, headingText) {
+    target.replaceChildren();
+    const heading = document.createElement('strong'); heading.textContent = headingText;
+    const list = document.createElement('ul');
+    const words = {PASS:'Соответствует', FAIL:'Не соответствует', UNKNOWN:'Нужно уточнить'};
+    data.checks.forEach(check => {
+      const item = document.createElement('li'); const status = document.createElement('strong');
+      status.className = check.result.toLowerCase(); status.textContent = words[check.result] + ': ';
+      item.append(status, document.createTextNode(check.label + (check.detail ? '. ' + check.detail : ''))); list.append(item);
+    });
+    target.append(heading, list);
+  }
+  function drawInputs() {
+    inputs.replaceChildren(); clearPointsResult();
+    patterns[select.value].forEach((name, index) => {
+      const label = document.createElement('label');
+      label.textContent = name;
+      const input = document.createElement('input');
+      input.type = 'number'; input.step = 'any'; input.min = '0.000000001';
+      input.required = true; input.name = 'point' + index;
+      input.setAttribute('aria-label', 'Цена: ' + name);
+      label.append(input); inputs.append(label);
+    });
+  }
+  select.addEventListener('change', drawInputs);
+  inputs.addEventListener('input', clearPointsResult);
+  document.getElementById('manual-form').addEventListener('submit', async event => {
+    event.preventDefault(); const revision = ++pointRevision; result.textContent = 'Проверяем точки…';
+    try {
+      const prices = Array.from(inputs.querySelectorAll('input'), input => Number(input.value));
+      const response = await fetch('/api/te-guide/check', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pattern:select.value, prices})});
+      const data = await response.json();
+      if (revision !== pointRevision) return;
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте введённые цены.');
+      showResult(result, data, data.pattern + ' · направление ' + data.direction);
+    } catch (error) { if (revision === pointRevision) result.textContent = 'Не удалось выполнить проверку: ' + error.message; }
+  });
+  const combo = document.getElementById('combination');
+  const comboInputs = document.getElementById('combination-inputs');
+  const comboResult = document.getElementById('combination-result');
+  function clearComboResult() { comboRevision++; comboResult.replaceChildren(); }
+  function drawCombination() {
+    comboInputs.replaceChildren(); clearComboResult();
+    combinationLabels[combo.value].forEach(name => {
+      const label = document.createElement('label'); label.textContent = name;
+      const field = document.createElement('select'); field.setAttribute('aria-label', 'Форма волны ' + name);
+      Object.entries(correctionForms).forEach(([value, title]) => {
+        const option = document.createElement('option'); option.value = value; option.textContent = title; field.append(option);
+      });
+      field.value = 'unknown'; label.append(field); comboInputs.append(label);
+    });
+  }
+  combo.addEventListener('change', drawCombination);
+  comboInputs.addEventListener('change', clearComboResult);
+  document.getElementById('combination-form').addEventListener('submit', async event => {
+    event.preventDefault(); const revision = ++comboRevision; comboResult.textContent = 'Проверяем состав…';
+    try {
+      const forms = Array.from(comboInputs.querySelectorAll('select'), input => input.value);
+      const response = await fetch('/api/te-guide/combination', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pattern:combo.value, forms})});
+      const data = await response.json();
+      if (revision !== comboRevision) return;
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте выбранные формы.');
+      showResult(comboResult, data, data.pattern);
+    } catch (error) { if (revision === comboRevision) comboResult.textContent = 'Не удалось выполнить проверку: ' + error.message; }
+  });
+  const fibMode = document.getElementById('fib-mode');
+  const fibOrigin = document.getElementById('fib-origin');
+  const fibOriginLabel = document.getElementById('fib-origin-label');
+  const fibResult = document.getElementById('fib-result');
+  function clearFibResult() { fibRevision++; fibResult.replaceChildren(); }
+  function updateFibMode() {
+    const extension = fibMode.value.endsWith('_extension');
+    fibOriginLabel.hidden = !extension; fibOrigin.required = extension; clearFibResult();
+  }
+  fibMode.addEventListener('change', updateFibMode);
+  document.getElementById('fib-form').addEventListener('input', clearFibResult);
+  document.getElementById('fib-form').addEventListener('submit', async event => {
+    event.preventDefault(); const revision = ++fibRevision; fibResult.textContent = 'Рассчитываем уровни…';
+    try {
+      const payload = {mode:fibMode.value, start:Number(document.getElementById('fib-start').value), end:Number(document.getElementById('fib-end').value), origin:fibOrigin.required ? Number(fibOrigin.value) : null};
+      const response = await fetch('/api/te-guide/fibonacci', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const data = await response.json();
+      if (revision !== fibRevision) return;
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте точки.');
+      fibResult.replaceChildren(); const title = document.createElement('strong'); title.textContent = data.mode;
+      const list = document.createElement('ul');
+      const format = value => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:6}).format(value);
+      data.levels.forEach(level => {
+        const item = document.createElement('li');
+        item.textContent = format(level.ratio * 100) + '% → ' + format(level.price) + (level.price <= 0 ? ' (неположительный математический уровень)' : '');
+        list.append(item);
+      });
+      const note = document.createElement('p'); note.textContent = 'Проценты здесь обозначают соотношение длин, а не вероятность достижения цены.';
+      fibResult.append(title, list, note);
+    } catch (error) { if (revision === fibRevision) fibResult.textContent = 'Не удалось рассчитать уровни: ' + error.message; }
+  });
+  const clusterInputs = document.getElementById('cluster-inputs');
+  const clusterResult = document.getElementById('cluster-result');
+  function clearClusterResult() { clusterRevision++; clusterResult.replaceChildren(); }
+  function addClusterLevel() {
+    if (clusterInputs.children.length >= 20) return;
+    const row = document.createElement('div'); row.className = 'cluster-row';
+    const nameLabel = document.createElement('label'); nameLabel.textContent = 'Построение';
+    const name = document.createElement('input'); name.type = 'text'; name.required = true; name.maxLength = 64; name.dataset.field = 'measurement'; nameLabel.append(name);
+    const priceLabel = document.createElement('label'); priceLabel.textContent = 'Уровень';
+    const price = document.createElement('input'); price.type = 'number'; price.step = 'any'; price.min = '0.000000001'; price.required = true; price.dataset.field = 'price'; priceLabel.append(price);
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Удалить';
+    remove.addEventListener('click', () => { if (clusterInputs.children.length > 2) { row.remove(); clearClusterResult(); } });
+    row.append(nameLabel, priceLabel, remove); clusterInputs.append(row); clearClusterResult();
+  }
+  document.getElementById('cluster-add').addEventListener('click', addClusterLevel);
+  document.getElementById('cluster-form').addEventListener('input', clearClusterResult);
+  document.getElementById('cluster-form').addEventListener('submit', async event => {
+    event.preventDefault(); const revision = ++clusterRevision; clusterResult.textContent = 'Проверяем построения…';
+    try {
+      const levels = Array.from(clusterInputs.children, row => ({measurement:row.querySelector('[data-field="measurement"]').value, price:Number(row.querySelector('[data-field="price"]').value)}));
+      const width = Number(document.getElementById('cluster-width').value);
+      const response = await fetch('/api/te-guide/clusters', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({levels, width})});
+      const data = await response.json();
+      if (revision !== clusterRevision) return;
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Проверьте введённые уровни.');
+      clusterResult.replaceChildren();
+      if (!data.clusters.length) { clusterResult.textContent = 'Зоны с двумя разными построениями в выбранной ширине нет.'; return; }
+      const list = document.createElement('ul');
+      const format = value => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:6}).format(value);
+      data.clusters.forEach(cluster => {
+        const item = document.createElement('li');
+        item.textContent = format(cluster.low) + '–' + format(cluster.high) + ': построений ' + cluster.hits + ' (' + cluster.measurements.join(', ') + ')';
+        list.append(item);
+      });
+      clusterResult.append(list);
+    } catch (error) { if (revision === clusterRevision) clusterResult.textContent = 'Не удалось проверить кластер: ' + error.message; }
+  });
+  drawInputs();
+  drawCombination();
+  updateFibMode();
+  addClusterLevel(); addClusterLevel();
+</script>
+</body>
+</html>

@@ -192,6 +192,95 @@ async def check_page(request: Request):
     return templates.TemplateResponse(request, "check.html")
 
 
+@app.get("/te-guide", response_class=HTMLResponse)
+async def te_guide_page(request: Request):
+    from analysis.te_guide import GUIDE_URL, SECTIONS, SOURCE_DIFFERENCES, TABS_URL, WAVE_CARDS
+    from analysis.te_fib_reference import FIB_MODES
+    from analysis.te_manual_check import COMBINATION_MODELS, CORRECTION_FORMS, PATTERNS
+
+    return templates.TemplateResponse(request, "te_guide.html", {
+        "sections": SECTIONS,
+        "wave_cards": WAVE_CARDS,
+        "differences": SOURCE_DIFFERENCES,
+        "guide_url": GUIDE_URL,
+        "tabs_url": TABS_URL,
+        "patterns": PATTERNS,
+        "pattern_labels": {key: list(value.labels) for key, value in PATTERNS.items()},
+        "combination_models": COMBINATION_MODELS,
+        "combination_labels": {key: list(value[1]) for key, value in COMBINATION_MODELS.items()},
+        "correction_forms": CORRECTION_FORMS,
+        "fib_modes": FIB_MODES,
+    })
+
+
+class TEManualCheckReq(BaseModel):
+    pattern: str
+    prices: list[float]
+
+
+class TECombinationCheckReq(BaseModel):
+    pattern: str
+    forms: list[str]
+
+
+class TEFibReq(BaseModel):
+    mode: str
+    start: float
+    end: float
+    origin: float | None = None
+
+
+class TEFibLevel(BaseModel):
+    measurement: str
+    price: float
+
+
+class TEClusterReq(BaseModel):
+    levels: list[TEFibLevel]
+    width: float
+
+
+@app.post("/api/te-guide/check")
+async def te_manual_check(body: TEManualCheckReq):
+    from analysis.te_manual_check import check_points
+
+    try:
+        return check_points(body.pattern, body.prices)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/te-guide/combination")
+async def te_combination_check(body: TECombinationCheckReq):
+    from analysis.te_manual_check import check_combination
+
+    try:
+        return check_combination(body.pattern, body.forms)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/te-guide/fibonacci")
+async def te_fibonacci(body: TEFibReq):
+    from analysis.te_fib_reference import calculate_levels
+
+    try:
+        return calculate_levels(body.mode, body.start, body.end, body.origin)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/te-guide/clusters")
+async def te_clusters(body: TEClusterReq):
+    from analysis.te_fib_reference import check_clusters
+
+    try:
+        levels = [{"measurement": level.measurement, "price": level.price} for level in body.levels]
+        return {"clusters": check_clusters(levels, body.width)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/finance", response_class=HTMLResponse)
 async def finance_page(request: Request):
     from analysis.data_fingerprint import data_slice_id
