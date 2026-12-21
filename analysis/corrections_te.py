@@ -5,7 +5,7 @@ from typing import Any
 
 import pandas as pd
 
-from analysis.fib_te import FibConfig, build_clusters, extension_price, fib_tolerance
+from analysis.fib_te import FibConfig, FibLevel, build_clusters, construction_id, extension_price, fib_tolerance
 from analysis.models import WaveCount, guideline_score
 from analysis.swing_detector import SwingPoint
 from config import (
@@ -108,7 +108,7 @@ def _count(
 
 
 def _targets_for(pattern: str, points: list[SwingPoint], atr: float | None) -> list[dict[str, Any]]:
-    levels: list[tuple[str, float]] = []
+    levels: list[FibLevel] = []
     if len(points) >= 3 and pattern in {"zigzag", "expanded_flat", "running_flat", "double_zigzag"}:
         origin, start, end = points[2].price, points[0].price, points[1].price
         if pattern == "running_flat":
@@ -119,10 +119,11 @@ def _targets_for(pattern: str, points: list[SwingPoint], atr: float | None) -> l
             ratios = (0.618, 1.0, 1.272, 1.618)
         else:
             ratios = (1.0, 1.272, 1.618)
+        measurement = construction_id("extension", points[2].idx, points[0].idx, points[1].idx)
         for ratio in ratios:
-            levels.append((f"c_ext_{int(ratio * 1000)}", extension_price(origin, start, end, ratio)))
+            levels.append(FibLevel(f"c_ext_{int(ratio * 1000)}", measurement, extension_price(origin, start, end, ratio)))
     width = atr * CLUSTER_WIDTH_ATR if atr and atr > 0 else None
-    payload = [{"kind": "level", "id": name, "price": price} for name, price in levels]
+    payload = [{"kind": "level", "id": level.id, "measurement": level.measurement, "price": level.price} for level in levels]
     if width:
         payload.extend({"kind": "cluster", **item} for item in build_clusters(levels, width, CLUSTER_MIN_HITS))
     return payload

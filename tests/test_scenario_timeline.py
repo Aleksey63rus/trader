@@ -11,6 +11,7 @@ from analysis.data_fingerprint import data_slice_id
 from analysis.research_e import freeze_hypothesis
 from analysis.scenario_panel import build_scenario_panel
 from analysis.scenario_timeline import LIVE_POLICY, Issue, archive, day_panel, history_at, timeline
+from config import RULES_VERSION
 
 
 def _fixture(tmp_path, monkeypatch, *, bars=26, hit=False):
@@ -20,7 +21,7 @@ def _fixture(tmp_path, monkeypatch, *, bars=26, hit=False):
     frame = pd.DataFrame({"open": 100., "high": 101., "low": 99., "close": 100., "volume": 1.}, index=dates)
     if hit:
         frame.iloc[18, frame.columns.get_loc("high")] = 106.
-    snapshot = f"TEST:D:{data_slice_id(frame)[:16]}:TE-2026-12"
+    snapshot = f"TEST:D:{data_slice_id(frame)[:16]}:{RULES_VERSION}"
     count = WaveCount(symbol="TEST", timeframe="D", degree="intermediate", pattern="impulse",
                       status="developing", direction="UP", role="primary", current_wave="3",
                       current_wave_status="developing", invalidation_price=90.,
@@ -40,6 +41,19 @@ def _fixture(tmp_path, monkeypatch, *, bars=26, hit=False):
 
 def _panel(frame, count, snapshot):
     return build_scenario_panel(symbol="TEST", frame=frame, counts=[count], snapshot=snapshot, weekly_bars=10)
+
+
+def test_completed_markup_does_not_expose_an_active_cancel_level(tmp_path, monkeypatch):
+    import analysis.scenario_panel as scenario_panel
+
+    frame, count, _, snapshot = _fixture(tmp_path, monkeypatch)
+    monkeypatch.setattr(scenario_panel, "_issued_scenarios", lambda *_args: {})
+    count.status = "complete"
+    count.current_wave_status = "complete"
+    scenario = _panel(frame, count, snapshot)["scenarios"][0]
+    assert scenario["status"] == "completed_structure"
+    assert scenario["target"] is None and scenario["cancel"] is None
+    assert count.invalidation_price == 90.  # исходная структурная граница сохранена
 
 
 def test_first_issue_and_remaining_horizon_are_preserved(tmp_path, monkeypatch):
@@ -153,7 +167,7 @@ def test_scenario_continues_beyond_old_research_window(tmp_path, monkeypatch):
     # Более позднее достижение не меняет факт, известный на прежнюю дату.
     frame.iloc[38, frame.columns.get_loc("high")] = 106.
     from analysis.event_research import publish_research
-    snapshot = f"TEST:D:{data_slice_id(frame)[:16]}:TE-2026-12"
+    snapshot = f"TEST:D:{data_slice_id(frame)[:16]}:{RULES_VERSION}"
     row["data_snapshot_id"] = snapshot
     publish_research("TEST", frame, [row], code_sha256="fixture")
     before, _ = timeline(frame.iloc[:38], [row], policy=LIVE_POLICY)

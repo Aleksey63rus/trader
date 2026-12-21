@@ -184,7 +184,9 @@ class DownloadReq(BaseModel):
 # ══════════════════════════════════════════════════════════════════════════════
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    from config import RULES_VERSION
+
+    return templates.TemplateResponse(request, "index.html", {"rules_version": RULES_VERSION})
 
 
 @app.get("/check", response_class=HTMLResponse)

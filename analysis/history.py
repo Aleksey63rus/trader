@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 RESEARCH_DIR = DATA_DIR / "research"
 MARKET_DIR = DATA_DIR / "markets"
-_SNAPSHOT_CACHE: dict[tuple[str, int, int], str] = {}
+_SNAPSHOT_CACHE: dict[tuple[str, int, int, str], str] = {}
 DISPLAY_BARS = 220
 WARMUP_BARS = 80
 HORIZON_BARS = 20
@@ -144,14 +144,14 @@ def load_history(symbol: str, *, live: bool = False) -> tuple[pd.DataFrame, str,
     return load_csv(path), path.name, source
 
 
-def snapshot_id(path: Path) -> str:
+def snapshot_id(path: Path, *, rules_version: str = RULES_VERSION) -> str:
     stat = path.stat()
-    cache_key = (str(path.resolve()), int(stat.st_mtime_ns), int(stat.st_size))
+    cache_key = (str(path.resolve()), int(stat.st_mtime_ns), int(stat.st_size), rules_version)
     cached = _SNAPSHOT_CACHE.get(cache_key)
     if cached is not None:
         return cached
     digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-    snapshot = f"{path.stem}:{digest}:{RULES_VERSION}"
+    snapshot = f"{path.stem}:{digest}:{rules_version}"
     if len(_SNAPSHOT_CACHE) > 64:
         _SNAPSHOT_CACHE.clear()
     _SNAPSHOT_CACHE[cache_key] = snapshot

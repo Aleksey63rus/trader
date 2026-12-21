@@ -14,7 +14,8 @@ import pandas as pd
 from analysis.history import (HORIZON_BARS as H, ROOT, WARMUP_BARS as W, load_history,
                               quality_report, snapshot_id, snapshot_path)
 from analysis.research_e import build_e1, median_distances, summarize
-from config import RULES_VERSION
+from config import ARCHIVED_E_RULES_VERSION
+from research.archive_guard import require_original_rules
 from research.replay_stage_e import SOURCE, OUT, expand
 
 RESOLVED = {"target_first", "invalidated", "expired", "ambiguous"}
@@ -65,7 +66,7 @@ def replay_price(r, target, high, low):
 
 def verify(symbol, history, episodes):
     published = read(SOURCE / f"{symbol}_summary.json")
-    snapshot = snapshot_id(snapshot_path(symbol)[0])
+    snapshot = snapshot_id(snapshot_path(symbol)[0], rules_version=ARCHIVED_E_RULES_VERSION)
     n = len(history)-W
     check(published in read(SOURCE/"run.json"), symbol)
     check(published["snapshot"] == snapshot and published["analyzed_bars"] == n, snapshot)
@@ -86,7 +87,7 @@ def verify(symbol, history, episodes):
             key = mode, r["episode_id"]
             i = r["formed_idx"]
             check(history.close.iloc[i] == r["close"] and r["horizon_bars"] == H, key)
-            check(r["rules_version"] == RULES_VERSION and r["timeframe"] == "D", key)
+            check(r["rules_version"] == ARCHIVED_E_RULES_VERSION and r["timeframe"] == "D", key)
             for name, value in by_key.pop(key).items():
                 if name == "experiment":
                     continue
@@ -230,6 +231,7 @@ def markets():
 
 
 def main():
+    require_original_rules()
     with (OUT/"rankings.csv").open(encoding="utf8") as fp:
         rankings = list(csv.DictReader(fp))
     for file, digest in read(OUT/"inputs.json")["sha256"].items():

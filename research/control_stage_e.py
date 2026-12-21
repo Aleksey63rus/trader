@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from analysis.history import WARMUP_BARS, load_history
 from analysis.research_e import summarize
+from research.archive_guard import require_original_rules
 
 STAGE_E = ROOT / "research" / "stage_e"
 OUT = ROOT / "research" / "stage_e1"
@@ -368,6 +369,7 @@ def control_symbol(symbol: str) -> dict:
 
 
 def main() -> None:
+    require_original_rules()
     OUT.mkdir(parents=True, exist_ok=True)
     report = {symbol: control_symbol(symbol) for symbol in ("SBER", "IMOEX")}
     path = OUT / "control_stage_e.json"

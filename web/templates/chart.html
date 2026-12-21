@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{{ symbol }} — график</title>
-<script src="/static/scenarios-ru.js?v=scenario"></script>
+<script src="/static/scenarios-ru.js?v=scenario-fib1"></script>
 <style>
   :root { color-scheme: dark; --bg:#0b1220; --panel:#111a2b; --line:#243044; --text:#e8edf5; --dim:#93a0b5; --up:#26a69a; --down:#ef5350; --gold:#f0b429; }
   * { box-sizing: border-box; }
@@ -130,7 +130,7 @@
     <h2>Варианты</h2>
     <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
     <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются.</div>
-    <div class="card warn">Проверка Фибоначчи ещё дорабатывается: уровни одного построения иногда учитываются как разные измерения. Это может повлиять на порядок вариантов. <a href="/te-guide#differences">Подробнее</a></div>
+    <div class="card warn">Кластер Фибоначчи объединяет уровни разных построений. Его наличие не подтверждает разворот и не является оценкой вероятности. После исправления кластеров порядок вариантов мог измениться; качество нового порядка ещё не проверено. <a href="/te-guide#differences">Подробнее</a></div>
     <details class="card" id="wave-notes-box">
       <summary>Пояснения к счёту</summary>
       <div id="wave-notes"></div>
@@ -200,7 +200,7 @@ function selectedScenarioData() {
 function scenarioLevelOverlay(scenario) {
   const shapes = [];
   const annotations = [];
-  if (!scenario) return {shapes, annotations};
+  if (!scenario || scenario.status === 'completed_structure') return {shapes, annotations};
   const target = typeof scenario.target === 'number' && scenario.target > 0 ? scenario.target : null;
   const cancel = typeof scenario.cancel === 'number' && scenario.cancel > 0 ? scenario.cancel : null;
   if (Number.isFinite(target)) {

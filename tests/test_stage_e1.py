@@ -64,8 +64,8 @@ def test_validation_does_not_accept_pending() -> None:
 def test_russian_labels_hide_internal_codes() -> None:
     assert role_ru("primary") == "Основной сценарий"
     assert role_ru("alternate") == "Другой возможный сценарий"
-    assert status_ru("developing") == "Движение ещё продолжается"
-    assert status_ru("complete") == "Движение завершилось"
+    assert status_ru("developing") == "Формирующаяся разметка"
+    assert status_ru("complete") == "Завершённая форма разметки"
     assert status_ru("unlabeled") == "Подходящая модель пока не найдена"
 
 

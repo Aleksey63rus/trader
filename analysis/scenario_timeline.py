@@ -16,7 +16,7 @@ from analysis.forecast_eval import evaluate_forecast, usable_levels
 from analysis.history import HORIZON_BARS as H, ROOT, WARMUP_BARS, snapshot_id
 from analysis.indicators import calc_atr
 from analysis.probability import boundary_of
-from config import ATR_PERIOD, RULES_VERSION
+from config import ARCHIVED_E_RULES_VERSION, ATR_PERIOD
 from core.data_loader import load_csv
 
 POLICY = "level-20-v1"
@@ -195,7 +195,7 @@ def archive(symbol):
         raise KeyError(symbol)
     files = (ROOT/f"data/research/{symbol}_ISS_D.csv", ROOT/f"research/stage_e/{symbol}_episodes.json",
              REPORTS/"rankings.csv", REPORTS/"inputs.json", REPORTS/"checks.json")
-    return _archive(symbol, files, tuple((p.stat().st_mtime_ns, p.stat().st_size) for p in files), RULES_VERSION)
+    return _archive(symbol, files, tuple((p.stat().st_mtime_ns, p.stat().st_size) for p in files), ARCHIVED_E_RULES_VERSION)
 
 
 @lru_cache(maxsize=2)
@@ -203,7 +203,7 @@ def _archive(symbol, files, revisions, rules):
     path, episodes, rankings, inputs, checks = files
     hashes = json.loads(inputs.read_bytes())["sha256"]
     _read_checked(path, hashes[path.relative_to(ROOT).as_posix()])
-    snapshot = snapshot_id(path)
+    snapshot = snapshot_id(path, rules_version=rules)
     frame = load_csv(path)
     rows = json.loads(_read_checked(episodes, hashes[episodes.relative_to(ROOT).as_posix()]))["E5"]
     if not rows or any(r["data_snapshot_id"] != snapshot or r["rules_version"] != rules

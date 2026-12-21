@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from config import RULES_VERSION
+
 
 @dataclass
 class WaveCount:
@@ -29,7 +31,7 @@ class WaveCount:
     invalidation_reason: str | None = None
     data_quality: str = "ok"
     targets: list[dict[str, Any]] = field(default_factory=list)
-    rules_version: str = "TE-2026-12"
+    rules_version: str = RULES_VERSION
     current_wave: str = "unknown"
     current_wave_status: str = "developing"
     subwaves: list[dict[str, Any]] = field(default_factory=list)

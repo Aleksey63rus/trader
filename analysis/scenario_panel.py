@@ -127,7 +127,7 @@ def build_scenario_panel(
             "key": issue.key if issue else f"s{index}",
             "direction": _direction(count),
             "target": target,
-            "cancel": (issue.invalidation if issue is not None else
+            "cancel": (None if status == "completed_structure" else issue.invalidation if issue is not None else
                        None if count.invalidation_price is None or status == "complex_rules" else float(count.invalidation_price)),
             "boundary": issue.boundary if issue is not None else boundary_of(count.pattern, str(count.current_wave)),
             "status": status,

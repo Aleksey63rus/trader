@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite, ulp
 
 
 @dataclass(frozen=True)
@@ -11,6 +12,20 @@ class FibConfig:
     fib_atr_tolerance: float = 0.5
     cluster_width_atr: float = 1.0
     cluster_min_hits: int = 2
+
+
+@dataclass(frozen=True)
+class FibLevel:
+    """Уровень и отдельная идентичность построения по его опорным точкам."""
+
+    id: str
+    measurement: str
+    price: float
+
+
+def construction_id(kind: str, *anchors: int) -> str:
+    """Разные коэффициенты одних и тех же точек относятся к одному построению."""
+    return f"{kind}:" + ":".join(str(index) for index in anchors)
 
 
 def fib_tolerance(
@@ -55,45 +70,54 @@ def extension_price(origin: float, impulse_start: float, impulse_end: float, rat
 
 
 def build_clusters(
-    levels: list[tuple[str, float]],
+    levels: list[FibLevel],
     width: float,
     min_hits: int = 2,
 ) -> list[dict[str, object]]:
     """Кластер — группа независимых измерений, вся ширина которой не больше порога."""
-    unique = sorted(unique_measurements(levels), key=lambda item: item[1])
-    found: list[dict[str, object]] = []
-    seen: set[tuple[str, ...]] = set()
-    for i, (_, left) in enumerate(unique):
-        group = [unique[i]]
-        for item in unique[i + 1 :]:
-            if item[1] - left <= width:
+    if not isfinite(width) or width <= 0 or min_hits < 2:
+        return []
+    if any(not item.id or not item.measurement or not isfinite(item.price) for item in levels):
+        raise ValueError("Уровни кластера должны иметь идентификаторы и конечную цену.")
+    ordered = sorted(set(levels), key=lambda item: (item.price, item.measurement, item.id))
+    found: list[frozenset[FibLevel]] = []
+    for i, first in enumerate(ordered):
+        group = [first]
+        for item in ordered[i + 1 :]:
+            if _within_width(first.price, item.price, width):
                 group.append(item)
             else:
                 break
-        ids = tuple(sorted(item[0] for item in group))
-        prices = [item[1] for item in group]
-        if len(ids) < min_hits or ids in seen or not cluster_span_ok(prices, width):
+        if len({item.measurement for item in group}) < min_hits:
             continue
-        seen.add(ids)
-        found.append(
-            {
-                "low": min(prices),
-                "high": max(prices),
-                "measurements": list(ids),
-                "hits": len(ids),
-            }
-        )
-    maximal = []
-    for cluster in found:
-        members = set(cluster["measurements"])  # type: ignore[arg-type]
-        if any(members < set(other["measurements"]) for other in found):  # type: ignore[arg-type]
-            continue
-        maximal.append(cluster)
-    return maximal
+        members = frozenset(group)
+        if members not in found:
+            found.append(members)
+    maximal = [members for members in found if not any(members < other for other in found)]
+    result = []
+    for members in maximal:
+        group = sorted(members, key=lambda item: (item.price, item.measurement, item.id))
+        measurements = sorted({item.measurement for item in group})
+        result.append({
+            "low": group[0].price,
+            "high": group[-1].price,
+            "measurements": measurements,
+            "hits": len(measurements),
+            "levels": [{"id": item.id, "measurement": item.measurement, "price": item.price} for item in group],
+        })
+    return result
+
+
+def _within_width(low: float, high: float, width: float) -> bool:
+    span = high - low
+    # Допуск округления не должен быть существенной долей ширины зоны,
+    # даже если цены настолько велики, что шаг float больше самой зоны.
+    rounding = min(2 * ulp(max(abs(low), abs(high))), width * 1e-12)
+    return span <= width or span - width <= rounding
 
 
 def cluster_span_ok(prices: list[float], width: float) -> bool:
     """Вся группа должна уместиться в ширину. Цепочка соседей шире порога кластером не является."""
-    if len(prices) < 2 or width <= 0:
+    if len(prices) < 2 or not isfinite(width) or width <= 0 or not all(isfinite(price) for price in prices):
         return False
-    return max(prices) - min(prices) <= width
+    return _within_width(min(prices), max(prices), width)

@@ -1,15 +1,16 @@
 """Импульс TE: правила, интервалы, частичные счета и ограниченный поиск."""
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any
 
 import pandas as pd
 
 from analysis.fib_te import (
-    FibConfig,
+    FibLevel,
     build_clusters,
+    construction_id,
     extension_price,
-    fib_tolerance,
     retracement_price,
 )
 from analysis.models import WaveCount, guideline_score
@@ -18,23 +19,12 @@ from analysis.swing_detector import SwingPoint
 from config import (
     CLUSTER_MIN_HITS,
     CLUSTER_WIDTH_ATR,
-    FIB_ATR_TOLERANCE,
-    FIB_MIN_WAVE_TICKS,
-    FIB_TOLERANCE,
     MAX_HYPOTHESES,
     MAX_SEARCH_SWINGS,
     MAX_SKIP_PIVOTS,
     PATTERN_PRIORITY,
     RULES_VERSION,
     TICK_SIZE,
-)
-
-FIB_CFG = FibConfig(
-    fib_tolerance=FIB_TOLERANCE,
-    fib_min_wave_ticks=FIB_MIN_WAVE_TICKS,
-    fib_atr_tolerance=FIB_ATR_TOLERANCE,
-    cluster_width_atr=CLUSTER_WIDTH_ATR,
-    cluster_min_hits=CLUSTER_MIN_HITS,
 )
 
 
@@ -464,24 +454,29 @@ def _invalidation(
 
 
 def _targets(points: list[SwingPoint], direction: str, atr: float | None) -> list[dict[str, Any]]:
-    levels: list[tuple[str, float]] = []
+    levels: list[FibLevel] = []
     if len(points) >= 2:
+        measurement = construction_id("retracement", points[0].idx, points[1].idx)
         for ratio, name in ((0.5, "w2_ret_500"), (0.618, "w2_ret_618"), (0.786, "w2_ret_786")):
-            levels.append((name, retracement_price(points[0].price, points[1].price, ratio)))
+            levels.append(FibLevel(name, measurement, retracement_price(points[0].price, points[1].price, ratio)))
     if len(points) >= 3:
+        measurement = construction_id("extension", points[2].idx, points[0].idx, points[1].idx)
         for ratio, name in ((1.618, "w3_ext_1618"), (2.0, "w3_ext_200"), (2.618, "w3_ext_2618")):
-            levels.append((name, extension_price(points[2].price, points[0].price, points[1].price, ratio)))
+            levels.append(FibLevel(name, measurement, extension_price(points[2].price, points[0].price, points[1].price, ratio)))
     if len(points) >= 4:
+        measurement = construction_id("retracement", points[2].idx, points[3].idx)
         for ratio, name in ((0.382, "w4_ret_382"), (0.5, "w4_ret_500")):
-            levels.append((name, retracement_price(points[2].price, points[3].price, ratio)))
+            levels.append(FibLevel(name, measurement, retracement_price(points[2].price, points[3].price, ratio)))
     if len(points) >= 5:
+        measurement = construction_id("extension", points[4].idx, points[0].idx, points[1].idx)
         for ratio, name in ((0.618, "w5_ext_618"), (0.786, "w5_ext_786"), (1.0, "w5_ext_100"), (1.618, "w5_ext_1618")):
-            levels.append((name, extension_price(points[4].price, points[0].price, points[1].price, ratio)))
+            levels.append(FibLevel(name, measurement, extension_price(points[4].price, points[0].price, points[1].price, ratio)))
         if len(points) >= 4:
-            levels.append(("w5_from_03_618", extension_price(points[4].price, points[0].price, points[3].price, 0.618)))
+            measurement = construction_id("extension", points[4].idx, points[0].idx, points[3].idx)
+            levels.append(FibLevel("w5_from_03_618", measurement, extension_price(points[4].price, points[0].price, points[3].price, 0.618)))
     width = (atr * CLUSTER_WIDTH_ATR) if atr and atr > 0 else None
     clusters = build_clusters(levels, width, CLUSTER_MIN_HITS) if width else []
-    payload = [{"kind": "level", "id": name, "price": price} for name, price in levels]
+    payload = [{"kind": "level", "id": level.id, "measurement": level.measurement, "price": level.price} for level in levels]
     for cluster in clusters:
         payload.append({"kind": "cluster", **cluster})
     return payload
@@ -496,20 +491,22 @@ def _guidelines(
 ) -> tuple[list[dict[str, str]], float | None, float | None]:
     fib_hit: float | None = None
     clusters = [t for t in targets if t.get("kind") == "cluster"]
-    levels = [t for t in targets if t.get("kind") == "level"]
     if clusters and points:
         price = points[-1].price
         fib_hit = 1.0 if any(c["low"] <= price <= c["high"] for c in clusters) else 0.0
-    elif levels and points and len(points) >= 2:
-        wave_len = abs(points[1].price - points[0].price)
-        tol = fib_tolerance(wave_len, atr, TICK_SIZE, FIB_CFG)
-        if tol is None:
-            fib_hit = None
-        else:
-            price = points[-1].price
-            fib_hit = 1.0 if any(abs(price - float(level["price"])) <= tol for level in levels) else 0.0
-    elif targets:
-        fib_hit = 0.0
+    elif points and atr is not None and isfinite(atr * CLUSTER_WIDTH_ATR) and atr * CLUSTER_WIDTH_ATR > 0:
+        # При доступной ширине и достаточном числе построений отсутствие
+        # кластера известно; при недостатке исходных данных оно неизвестно.
+        measurements = {
+            level["measurement"]
+            for level in targets
+            if level.get("kind") == "level"
+            and level.get("measurement")
+            and isinstance(level.get("price"), (int, float))
+            and isfinite(level["price"])
+        }
+        if len(measurements) >= CLUSTER_MIN_HITS:
+            fib_hit = 0.0
     channel_hit: float | None = None
     if len(points) >= 5 and not channel_unavailable(points[2].idx, points[4].idx):
         channel_hit = 0.0

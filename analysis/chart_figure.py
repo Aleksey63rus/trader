@@ -502,7 +502,7 @@ def build_figure(
                 row=1,
                 col=1,
             )
-        if count.invalidation_price is not None and primary_line:
+        if count.invalidation_price is not None and primary_line and count.status == "developing":
             invalidation = float(count.invalidation_price)
             cancel_price = invalidation
             if candle_low - candle_span * 0.2 <= invalidation <= candle_high + candle_span * 0.2:

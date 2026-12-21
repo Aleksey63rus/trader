@@ -79,6 +79,23 @@ def test_low_labels_sit_below_the_swing():
     assert swing_label_positions([10.0, 16.0, 12.0]) == ["bottom center", "top center", "bottom center"]
 
 
+@pytest.mark.parametrize("status,show_cancel", [("developing", True), ("complete", False)])
+def test_completed_markup_has_no_cancel_line(status, show_cancel):
+    from analysis.chart_figure import build_figure
+
+    index = pd.date_range("2026-01-01", periods=12, freq="D")
+    frame = pd.DataFrame({"open": 100., "high": 110., "low": 90., "close": 100., "volume": 10.}, index=index)
+    count = _count("impulse", [100., 110., 95.], wave="3", status=status)
+    count.role = "primary"
+    count.invalidation_price = 95.
+    for point, stamp in zip(count.points, index[:3]):
+        point["timestamp"] = str(stamp.date())
+        point["idx"] = int(frame.index.get_loc(stamp))
+    figure = build_figure("SBER", frame, frame, [count], [], source="MOEX ISS sqlite")
+    annotations = [str(item.text) for item in (figure.layout.annotations or [])]
+    assert ("отмена" in annotations) is show_cancel
+
+
 def test_display_window_keeps_candle_price_scale():
     from analysis.chart_figure import build_figure
 

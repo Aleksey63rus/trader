@@ -43,6 +43,9 @@ def test_snapshot_id_reuses_hash_until_file_changes(tmp_path: Path):
     path.write_bytes(b"first-bytes")
     first = snapshot_id(path)
     again = snapshot_id(path)
+    archived = snapshot_id(path, rules_version="TE-2026-12")
+    assert archived != first and archived.endswith(":TE-2026-12")
+    assert snapshot_id(path) == first
     path.write_bytes(b"second-bytes-changed")
     changed = snapshot_id(path)
     assert first == again

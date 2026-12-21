@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analysis.history import MARKET_DIR, load_sqlite_daily, quality_report
+from research.archive_guard import require_original_rules
 
 TICKERS = (
     "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
@@ -66,6 +67,7 @@ def inventory_one(symbol: str) -> dict:
 
 
 def main() -> None:
+    require_original_rules()
     OUT.mkdir(parents=True, exist_ok=True)
     rows = [inventory_one(symbol) for symbol in TICKERS]
     payload = {

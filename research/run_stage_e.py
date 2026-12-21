@@ -29,6 +29,7 @@ from analysis.research_e import (
     walk_symbol,
 )
 from config import RULES_VERSION
+from research.archive_guard import require_original_rules
 
 OUT = ROOT / "research" / "stage_e"
 
@@ -190,6 +191,7 @@ def _json_ready(value):
 
 
 def save_result(result: dict) -> None:
+    require_original_rules()
     OUT.mkdir(parents=True, exist_ok=True)
     symbol = result["symbol"]
     (OUT / f"{symbol}_summary.json").write_text(
@@ -227,6 +229,7 @@ def save_result(result: dict) -> None:
 
 
 def main() -> None:
+    require_original_rules()
     parser = argparse.ArgumentParser()
     parser.add_argument("--symbols", default="SBER,IMOEX")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))

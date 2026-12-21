@@ -16,7 +16,7 @@ from web.routers.charts import load_symbol_frame
 
 def test_fib_tolerance_is_single_config_value() -> None:
     assert FIB_TOLERANCE == 0.05
-    assert RULES_VERSION == "TE-2026-12"
+    assert RULES_VERSION == "TE-2026-12-fib1"
 
 
 def test_short_wave_without_atr_returns_none() -> None:
@@ -52,7 +52,7 @@ def test_score_none_when_nothing_available() -> None:
 def test_wavecount_roundtrip_has_contract_fields() -> None:
     payload = WaveCount(symbol="SBER", timeframe="D", degree="intermediate", pattern="impulse", status="developing", direction="UP").to_dict()
     assert payload["structure_confirmed"] is False
-    assert payload["rules_version"] == "TE-2026-12"
+    assert payload["rules_version"] == RULES_VERSION
     assert "data_snapshot_id" not in payload
 
 

@@ -19,6 +19,7 @@ from analysis.mtf import weekly_from_daily
 from analysis.research_e import EXPERIMENTS, freeze_hypothesis
 from analysis.swing_detector import SwingPoint, find_swings
 from config import ATR_PERIOD, FINE_LOOKBACK
+from research.archive_guard import require_original_rules
 
 SOURCE = ROOT / "research/stage_e"
 OUT = ROOT / "research/stage_e1"
@@ -109,6 +110,7 @@ def _chunk(task):
 
 
 def main():
+    require_original_rules()
     jobs = []
     for symbol in ("SBER", "IMOEX"):
         n = len(load_history(symbol)[0])

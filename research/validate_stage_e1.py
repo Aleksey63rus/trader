@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 from analysis.evidence import validation_summary
 from analysis.probability import baseline_frequency, frequency_ready, load_market_episodes, split_validation
+from research.archive_guard import require_original_rules
 
 OUT = ROOT / "research" / "stage_e1"
 MARKETS = OUT / "markets"
@@ -55,6 +56,7 @@ def validate_symbol(symbol: str) -> dict:
 
 
 def main() -> None:
+    require_original_rules()
     OUT.mkdir(parents=True, exist_ok=True)
     symbols = sorted({path.name.split("_")[0] for path in MARKETS.glob("*_summary.json")})
     report = {symbol: validate_symbol(symbol) for symbol in symbols}

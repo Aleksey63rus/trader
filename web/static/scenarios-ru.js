@@ -28,7 +28,7 @@ const ru = {
   out_of_range:'В истории нет достаточно похожих условий.',
   diagnostic:'Условия или дата первого прогноза не подтверждены. Уровни показаны для ознакомления.',
   complex_rules:'Для этой модели нужны дополнительные условия отмены. Численная оценка пока недоступна.',
-  completed_structure:'Волновая разметка завершена. Прогноз по ней не выдавался.',
+  completed_structure:'Предполагаемая разметка имеет завершённую форму; её внутреннее строение может быть не подтверждено. Прогноз по ней не выдавался.',
   target_first:'Цена достигла цели раньше отмены.',
   invalidated:'Сценарий отменён.',
   expired:'Срок прежней исследовательской проверки завершён.',
@@ -151,9 +151,11 @@ class WaveScenariosRu extends HTMLElement{
     const digits=d.decimals===undefined?2:d.decimals;
     if(!Number.isInteger(digits)||digits<0||digits>12)return blank('Не удалось определить точность цены.');
     const money=x=>price(x)?fmt(x,digits)+' '+units[d.unit]:'Нет данных';
-    const dir=e=>e.direction==='up'?'Рост':'Снижение';
+    const dir=e=>e.status==='completed_structure'
+      ?(e.direction==='up'?'Разметка роста':'Разметка снижения')
+      :(e.direction==='up'?'Рост':'Снижение');
     const scenarios=base.map(e=>assessment(e,d));
-    const stateLabels={active:'В силе',target_first:'Цель достигнута',invalidated:'Отменён',expired:'Проверка завершена',ambiguous:'Порядок неизвестен',diagnostic:'Справочная разметка',completed_structure:'Движение завершилось',no_target:'Нет цели',already_hit:'Цель достигалась',missing_level:'Нет границы отмены',complex_rules:'Нужны дополнительные условия'};
+    const stateLabels={active:'В силе',target_first:'Цель достигнута',invalidated:'Отменён',expired:'Проверка завершена',ambiguous:'Порядок неизвестен',diagnostic:'Справочная разметка',completed_structure:'Завершённая разметка',no_target:'Нет цели',already_hit:'Цель достигалась',missing_level:'Нет границы отмены',complex_rules:'Нужны дополнительные условия'};
     const title=(e,i)=>`<button type="button" aria-pressed="${i===this._current}" data-idx="${i}" class="${i===this._current?'chosen':''}">
         <span class="head"><b>${ids[i]}</b><span>${esc(stateLabels[e.status]||'Сведения о сценарии')}</span></span>
         <span class="main"><span class="what"><span class="arrow ${e.direction}" aria-hidden="true">${e.direction==='up'?'↗':'↘'}</span>${dir(e)}${price(e.target)?' до '+money(e.target):''}</span>
