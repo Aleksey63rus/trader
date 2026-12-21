@@ -47,8 +47,8 @@ def aggregate_hours(hourly: pd.DataFrame, size: int, *, cutoff: pd.Timestamp) ->
     дня либо закрытия следующей часовой свечи после разрыва. Формирующаяся
     последняя группа в результат анализа не попадает.
     """
-    if size not in (2, 4):
-        raise ValueError("Поддерживаются группы по 2 или 4 часа.")
+    if size not in (2, 4, 8):
+        raise ValueError("Поддерживаются группы по 2, 4 или 8 часов.")
     empty = pd.DataFrame(columns=["open", "high", "low", "close", "volume", "value", "source_hours", "period_end", "confirmed_at", "shortened"])
     empty.index = pd.DatetimeIndex([], name="ts")
     if hourly.empty:

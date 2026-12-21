@@ -109,7 +109,7 @@ def last_bar_is_open(history: pd.DataFrame, timeframe: str, now=None) -> bool:
     if code == "W":
         week_end = stamp.normalize() + pd.Timedelta(days=(4 - stamp.dayofweek) % 7)
         return clock.normalize() <= week_end and stamp.normalize() >= (clock.normalize() - pd.Timedelta(days=6))
-    hours = {"1H": 1, "2H": 2, "4H": 4}.get(code)
+    hours = {"1H": 1, "2H": 2, "4H": 4, "8H": 8}.get(code)
     if hours is None:
         return False
     return stamp + pd.Timedelta(hours=hours) > clock

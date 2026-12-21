@@ -95,6 +95,7 @@ def refresh_all(*, till: str, slot: str, start_from: str | None = None, symbols:
                 "hourly_end": hourly["hourly_end"],
                 "added_minutes": minutes["added"],
                 "minute_ends": minutes["ends"],
+                "derived_periods": minutes.get("derived_periods", hourly.get("derived_periods")),
             })
         except Exception as exc:
             item["status"] = "error"

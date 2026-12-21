@@ -10,11 +10,12 @@ from analysis.market_periods import aggregate_hours, calendar_weeks, closed_dail
 from market_sessions.calendar import load_evidence, session_for
 from market_sessions.history import market_for
 
-STORED = {"1H", "2H", "4H", "D"}
+STORED = {"1H", "D"}
 TIMEFRAMES = {
     "1H": "1 час",
     "2H": "2 часа",
     "4H": "4 часа",
+    "8H": "8 часов",
     "D": "День",
     "W": "Неделя",
     "M": "Месяц",
@@ -43,6 +44,7 @@ DEGREE_BY_TIMEFRAME = {
     "W": "primary",
     "D": "intermediate",
     "4H": "minor",
+    "8H": "minor",
     "2H": "minute",
     "1H": "minute",
 }
@@ -54,7 +56,7 @@ def degree_for_timeframe(timeframe: str) -> str:
 
 def normalize_timeframe(value: str | None) -> str:
     code = (value or "D").upper()
-    aliases = {"H1": "1H", "H2": "2H", "H4": "4H", "1D": "D", "1W": "W", "1M": "M", "MN": "M"}
+    aliases = {"H1": "1H", "H2": "2H", "H4": "4H", "H8": "8H", "1D": "D", "1W": "W", "1M": "M", "MN": "M"}
     code = aliases.get(code, code)
     if code in {"1M", "5M", "10M", "15M", "30M", "M1", "M5", "M10", "M15", "M30"}:
         raise ValueError("Минутные графики не показываются.")
@@ -127,19 +129,44 @@ def _confirmed_closed_tail(symbol: str, last_day: pd.Timestamp, cutoff: pd.Times
 
 def load_chart_frame(symbol: str, timeframe: str, *, as_of: str | None = None) -> pd.DataFrame:
     code = normalize_timeframe(timeframe)
-    if code in {"1H", "2H", "4H"}:
-        hourly = _read_stored(symbol, "1H")
+    if code in {"1H", "2H", "4H", "8H"}:
         cutoff = intraday_cutoff(as_of)
+        if code != "1H":
+            from analysis.derived_periods import enabled, try_load
+
+            stored = try_load(symbol, market_db_path(symbol), code, cutoff) if enabled() else None
+            if stored is not None:
+                frame, last_hour = stored
+                if as_of and pd.Timestamp(as_of).normalize() > last_hour.normalize():
+                    raise ValueError("Эта дата позже последней свечи снимка. Текущая котировка не показывается.")
+                return frame
+        hourly = _read_stored(symbol, "1H")
         if as_of and pd.Timestamp(as_of).normalize() > hourly.index[-1].normalize():
             raise ValueError("Эта дата позже последней свечи снимка. Текущая котировка не показывается.")
         if code == "1H":
             closed = hourly.loc[hourly.index + pd.Timedelta(hours=1) <= cutoff].copy()
             closed["confirmed_at"] = closed.index + pd.Timedelta(hours=1)
             return closed
-        return aggregate_hours(hourly, 2 if code == "2H" else 4, cutoff=cutoff)
+        result = aggregate_hours(hourly, int(code[:-1]), cutoff=cutoff)
+        if enabled() and not result.empty:
+            result.attrs["derived_warning"] = "Сохранённый период не удалось подтвердить; свечи собраны из исходных часов."
+        return result
     if code == "D":
         return closed_daily(_read_stored(symbol, code), as_of=as_of)
+    from analysis.derived_periods import enabled, source_token, try_load
+
+    source_path = market_db_path(symbol) if enabled() else None
+    try:
+        before = source_token(source_path) if source_path is not None else None
+    except OSError:
+        before = None
     daily = _read_stored(symbol, "D")
+    if before is not None:
+        try:
+            if source_token(source_path) != before:
+                before = None
+        except OSError:
+            before = None
     cutoff = intraday_cutoff(as_of)
     if as_of:
         stamp = pd.Timestamp(as_of)
@@ -158,10 +185,21 @@ def load_chart_frame(symbol: str, timeframe: str, *, as_of: str | None = None) -
     else:
         period_cutoff = _confirmed_closed_tail(symbol, last_source_day, complete_to)
         tail_unconfirmed = period_cutoff < complete_to
-    if code == "W":
+    stored = try_load(symbol, source_path, code, period_cutoff) if before is not None else None
+    if stored is not None:
+        try:
+            if source_token(source_path) != before:
+                stored = None
+        except OSError:
+            stored = None
+    if stored is not None:
+        result = stored[0]
+    elif code == "W":
         result = calendar_weeks(daily, cutoff=period_cutoff)
     else:
         result = monthly_from_daily(daily, cutoff=period_cutoff)
+    if stored is None and enabled() and not result.empty:
+        result.attrs["derived_warning"] = "Сохранённый период не удалось подтвердить; свечи собраны из исходных дневных данных."
     if tail_unconfirmed:
         result.attrs["source_tail_warning"] = (
             f"В выбранном срезе последняя дневная свеча — {last_source_day.strftime('%d.%m.%Y')}. "

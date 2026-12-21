@@ -128,7 +128,9 @@ def _as_of_frame(history: pd.DataFrame, as_of: str | None) -> pd.DataFrame:
 
 
 def _higher_timeframe(symbol: str, timeframe: str, history: pd.DataFrame):
-    if timeframe in {"1H", "2H", "4H", "D"}:
+    from analysis.derived_periods import enabled, try_calendar_for_daily
+
+    if timeframe in {"1H", "2H", "4H", "8H", "D"}:
         daily = history if timeframe == "D" else load_chart_frame(symbol, "D")
         if timeframe != "D":
             # Дневная свеча с отметкой 00:00 содержит весь день и не известна
@@ -136,12 +138,15 @@ def _higher_timeframe(symbol: str, timeframe: str, history: pd.DataFrame):
             end = history["confirmed_at"].iloc[-1] if "confirmed_at" in history else history.index[-1]
             intraday_date = pd.Timestamp(end).normalize()
             daily = daily.loc[daily.index < intraday_date]
-        weekly = calendar_weeks(daily)
+        cutoff = pd.Timestamp(daily.index[-1]).normalize() + pd.Timedelta(days=1) if len(daily) else None
+        stored = try_calendar_for_daily(symbol, market_db_path(symbol), "W", daily, cutoff, build=False) if cutoff is not None and enabled() else None
+        weekly = stored[0] if stored is not None else calendar_weeks(daily)
         return weekly if len(weekly) else None
     if timeframe == "W":
         cutoff = pd.Timestamp(history.index[-1]).normalize() + pd.Timedelta(days=1)
         daily = closed_daily(load_chart_frame(symbol, "D"), now=cutoff)
-        monthly = monthly_from_daily(daily, cutoff=cutoff)
+        stored = try_calendar_for_daily(symbol, market_db_path(symbol), "M", daily, cutoff, build=False) if enabled() else None
+        monthly = stored[0] if stored is not None else monthly_from_daily(daily, cutoff=cutoff)
         return monthly if len(monthly) else None
     return None
 
@@ -502,7 +507,7 @@ def _chart_figure(
         counts,
         swings,
         source=source,
-        open_bar=False if code in {"1H", "2H", "4H", "W"} else last_bar_is_open(history, code),
+        open_bar=False if code in {"1H", "2H", "4H", "8H", "W"} else last_bar_is_open(history, code),
         combination=_combination_overlay(history, combination_swings) if counts else None,
         prior=chains,
         higher_count=higher_count,
@@ -546,17 +551,19 @@ def _ru_day(value: str) -> str:
 def _screen_notes(symbol: str, history: pd.DataFrame, timeframe: str) -> dict:
     unit = price_unit(symbol, inflected=True)
     bad = bad_ohlc_dates(history)
-    open_bar = False if timeframe in {"1H", "2H", "4H", "W"} else last_bar_is_open(history, timeframe)
+    open_bar = False if timeframe in {"1H", "2H", "4H", "8H", "W"} else last_bar_is_open(history, timeframe)
     notes = [
         f"Источник: история Мосбиржи. Цена в {unit}. Ряд без поправок на выплаты.",
     ]
     if history.attrs.get("source_tail_warning"):
         notes.append(history.attrs["source_tail_warning"])
+    if history.attrs.get("derived_warning"):
+        notes.append(history.attrs["derived_warning"])
     if timeframe == "D":
         notes.append("Дневная свеча допускается к расчёту после окончания её календарного дня по Москве.")
     if "source" in history and history["source"].fillna("").str.contains("finam", case=False).any():
         notes.append("В часовом источнике есть свечи Финама; их происхождение отмечено у соответствующих свечей.")
-    if timeframe in {"2H", "4H"}:
+    if timeframe in {"2H", "4H", "8H"}:
         if "shortened" in history:
             notes.append(
                 f"Короткие завершённые части сессий сохранены: {int(history['shortened'].sum())} из {len(history)} свечей. "

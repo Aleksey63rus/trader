@@ -191,6 +191,18 @@ def write_frame(conn: sqlite3.Connection, frame: pd.DataFrame, timeframe: str, s
     return len(rows)
 
 
+def _prepare_periods(ticker: str, path: Path) -> dict:
+    """Обновление отдельных производных баз не отменяет загрузку ISS при ошибке."""
+    from analysis.derived_periods import enabled, rebuild
+
+    if not enabled():
+        return {"status": "disabled"}
+    try:
+        return rebuild(ticker, path)
+    except (OSError, sqlite3.Error, ValueError, RuntimeError) as exc:
+        return {"status": "error", "error": str(exc)}
+
+
 def quality(frame: pd.DataFrame) -> dict:
     if frame.empty:
         return {"bars": 0}
@@ -269,7 +281,9 @@ def load_ticker(ticker: str) -> dict:
                 (key, json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value),
             )
         conn.commit()
-    return {"ticker": ticker, "path": str(path), "counts": counts, "quality": meta["quality"], "volume_note": volume_note}
+    conn.close()
+    return {"ticker": ticker, "path": str(path), "counts": counts, "quality": meta["quality"], "volume_note": volume_note,
+            "derived_periods": _prepare_periods(ticker, path)}
 
 
 def _span_start(existing: pd.DataFrame, start_from: str | None) -> str:
@@ -335,7 +349,9 @@ def refresh_short_intervals(ticker: str, *, till: str | None = None, start_from:
             added[timeframe] = int(len(after) - before_count)
             ends[timeframe] = None if after.empty else str(pd.Timestamp(after["ts"].iloc[-1]))
         conn.commit()
-    return {"ticker": code, "till": last_day, "added": added, "ends": ends}
+    conn.close()
+    return {"ticker": code, "till": last_day, "added": added, "ends": ends,
+            "derived_periods": _prepare_periods(code, path)}
 
 
 def _read_timeframe(conn: sqlite3.Connection, timeframe: str) -> pd.DataFrame:
@@ -377,8 +393,8 @@ def refresh_ticker(ticker: str, *, till: str | None = None, start_from: str | No
         meta = {
             "retrieved": last_day,
             "history_till_requested": last_day,
-            "refresh_note": ("Исходные 1H и D обновлены без склейки тикеров. Сохранённые ранее 2H/4H "
-                             "не менялись; рабочий график строит их из 1H при открытии."),
+            "refresh_note": ("Исходные 1H и D обновлены без склейки тикеров. Производные периоды "
+                             "сохраняются отдельно; прежние 2H/4H в исходной базе не заменяются."),
         }
         for key, value in meta.items():
             conn.execute(
@@ -386,6 +402,7 @@ def refresh_ticker(ticker: str, *, till: str | None = None, start_from: str | No
                 (key, value),
             )
         conn.commit()
+    conn.close()
     journal = {
         "ticker": code,
         "till": last_day,
@@ -395,6 +412,7 @@ def refresh_ticker(ticker: str, *, till: str | None = None, start_from: str | No
         "hourly_end": None if hourly.empty else str(pd.Timestamp(hourly["ts"].iloc[-1])),
         "daily_bars": int(len(daily)),
         "hourly_bars": int(len(hourly)),
+        "derived_periods": _prepare_periods(code, path),
     }
     log_path = OUT_DIR / "refresh_log.jsonl"
     with log_path.open("a", encoding="utf-8") as handle:

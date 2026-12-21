@@ -28,6 +28,7 @@ HIGHER_TIMEFRAME = {
     "1H": "W",
     "2H": "W",
     "4H": "W",
+    "8H": "W",
     "D": "W",
     "W": "M",
 }

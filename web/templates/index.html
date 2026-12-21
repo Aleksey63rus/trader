@@ -249,7 +249,9 @@
       info.replaceChildren();
       for (const row of payload.journal || []) {
         const line = document.createElement('div');
-        line.textContent = (row.ticker || '') + ' · дописано дневных ' + (row.added_daily ?? 0) + ' · конец ' + (row.daily_end || 'нет даты');
+        const warning = row.derived_periods && row.derived_periods.status === 'error'
+          ? ' · готовые периоды не сохранены; график использует исходные свечи' : '';
+        line.textContent = (row.ticker || '') + ' · дописано дневных ' + (row.added_daily ?? 0) + ' · конец ' + (row.daily_end || 'нет даты') + warning;
         info.appendChild(line);
       }
     }
