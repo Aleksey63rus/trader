@@ -20,6 +20,7 @@ PATTERN = {
     "double_zigzag": "двойной зигзаг",
     "expanded_flat": "расширенная плоскость",
     "running_flat": "убегающая плоскость",
+    "regular_flat": "обычная плоскость",
     "triangle": "треугольник",
     "combination_candidate": "сочетание коррекций",
     "complex_zigzag": "сложный зигзаг",

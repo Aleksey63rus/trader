@@ -25,7 +25,7 @@ LOOKBACK = 7  # окно поиска локальных экстремумов 
 
 # Волновой анализ TE. Версию поднимать при смене правила или сетки, см. docs/ELLIOTT_WAVE.md
 ARCHIVED_E_RULES_VERSION = "TE-2026-12"
-RULES_VERSION = "TE-2026-12-tabs1"
+RULES_VERSION = "TE-2026-12-guide1"
 FIB_RATIOS = (
     0.236, 0.382, 0.500, 0.618, 0.786,
     1.000, 1.272, 1.618, 2.000, 2.618, 4.236,
@@ -50,7 +50,8 @@ PATTERN_PRIORITY = {
     "expanded_flat": 5,
     "running_flat": 6,
     "triangle": 7,
-    "combination": 8,
+    "regular_flat": 8,
+    "combination": 9,
 }
 ISS_TIMEOUT_SEC = 30
 ISS_MAX_RETRIES = 3

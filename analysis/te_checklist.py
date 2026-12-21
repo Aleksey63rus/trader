@@ -145,7 +145,39 @@ _PATTERN_TAB = {
     "double_zigzag": "double_zigzag",
     "expanded_flat": "flat",
     "running_flat": "flat",
+    "regular_flat": "regular_flat",
     "triangle": "triangle",
+}
+
+# Обычный флет есть в методичке и отсутствует во вкладках самопроверки.
+REGULAR_FLAT_CHECKLIST = {
+    "UP": (
+        "Волна A трёхволновая и не треугольник",
+        "Волна B трёхволновая",
+        "Волна B не проходит начало A",
+        "Волна B откатывает не меньше 90% A",
+        "Волна C пятиволновая",
+        "Волна C около окончания A",
+    ),
+    "DOWN": (
+        "Волна A трёхволновая и не треугольник",
+        "Волна B трёхволновая",
+        "Волна B не проходит начало A",
+        "Волна B откатывает не меньше 90% A",
+        "Волна C пятиволновая",
+        "Волна C около окончания A",
+    ),
+}
+
+GUIDE_TRIANGLE_CHECKLIST = {
+    "UP": (
+        "Внутренние волны обычно зигзаги или двойные зигзаги",
+        "Границы соответствуют симметричному, восходящему, нисходящему или расширяющемуся треугольнику",
+    ),
+    "DOWN": (
+        "Внутренние волны обычно зигзаги или двойные зигзаги",
+        "Границы соответствуют симметричному, восходящему, нисходящему или расширяющемуся треугольнику",
+    ),
 }
 
 
@@ -367,19 +399,72 @@ def _flat_items(count: WaveCount, labels: tuple[str, ...]) -> list[dict[str, str
     ]
 
 
-def _triangle_items(count: WaveCount, labels: tuple[str, ...]) -> list[dict[str, str]]:
+def _regular_flat_items(count: WaveCount, labels: tuple[str, ...]) -> list[dict[str, str]]:
+    from analysis.rules_te import retracement_ratio
+    from config import FIB_TOLERANCE
+
     prices = _prices(count)
     rules = _rule_map(count)
-    items = [_item(labels[0], _from_rule(rules, "triangle_internal"))]
+    items = [
+        _item(labels[0], _internal(rules, "a_internal")),
+        _item(labels[1], _internal(rules, "b_internal")),
+    ]
+    if len(prices) >= 3:
+        holds = prices[2] >= prices[0] if count.direction == "UP" else prices[2] <= prices[0]
+        items.append(_item(labels[2], "PASS" if holds else "FAIL"))
+        retrace = retracement_ratio(prices[0], prices[1], prices[2])
+        items.append(_item(labels[3], "PASS" if retrace is not None and retrace >= 0.90 else "FAIL"))
+    else:
+        items.extend((_item(labels[2], "UNKNOWN"), _item(labels[3], "UNKNOWN")))
+    items.append(_item(labels[4], _internal(rules, "c_internal")))
+    if len(prices) >= 4:
+        span = abs(prices[1] - prices[0])
+        near = span > 0 and abs(prices[3] - prices[1]) <= max(span * FIB_TOLERANCE, 1e-12)
+        items.append(_item(labels[5], "PASS" if near else "FAIL"))
+    else:
+        items.append(_item(labels[5], "UNKNOWN"))
+    return items
+
+
+def _triangle_kind(count: WaveCount) -> str | None:
+    for item in count.position_evidence:
+        text = str(item)
+        if text.startswith("треугольник "):
+            return text.split()[1]
+    prices = _prices(count)
     if len(prices) < 6:
-        items.extend(_item(label, "UNKNOWN") for label in labels[1:])
-        return items
+        return None
     a, b, c, d, e = prices[1], prices[2], prices[3], prices[4], prices[5]
     if count.direction == "UP":
-        checks = (c < a, e < c, d > b)
+        c_beyond, d_beyond, e_beyond = c > a, d < b, e > c
+        c_holds, d_holds, e_holds = c <= a, d >= b, e <= c
     else:
-        checks = (d < b, c > a, e > c)
-    items.extend(_item(label, "PASS" if ok else "FAIL") for label, ok in zip(labels[1:], checks))
+        c_beyond, d_beyond, e_beyond = c < a, d > b, e < c
+        c_holds, d_holds, e_holds = c >= a, d <= b, e >= c
+    from config import FIB_TOLERANCE
+
+    span = abs(b - a) or abs(a) * FIB_TOLERANCE
+    top = abs(d - b) <= span * FIB_TOLERANCE
+    bottom = abs(c - a) <= span * FIB_TOLERANCE
+    if c_beyond and d_beyond and e_beyond:
+        return "expanding"
+    if c_holds and e_holds and top:
+        return "ascending"
+    if d_holds and e_holds and bottom:
+        return "descending"
+    if c_holds and d_holds and e_holds:
+        return "symmetric"
+    return None
+
+
+def _triangle_items(count: WaveCount, labels: tuple[str, ...]) -> list[dict[str, str]]:
+    rules = _rule_map(count)
+    items = [_item(labels[0], _from_rule(rules, "triangle_internal"))]
+    if len(count.points) < 6:
+        items.append(_item(labels[1], "UNKNOWN"))
+        return items
+    kind = _triangle_kind(count)
+    items.append(_item(labels[1], "PASS" if kind in {"symmetric", "ascending", "descending", "expanding"} else "FAIL"))
     return items
 
 
@@ -389,21 +474,26 @@ def evaluate_checklist(count: WaveCount) -> dict:
     direction = "UP" if str(count.direction).upper() == "UP" else "DOWN"
     if tab is None or count.status == "unlabeled" or len(count.points) < 2:
         return {"tab": tab, "direction": direction, "verdict": "none", "items": []}
-    labels = PAGE_CHECKLIST[tab][direction]
-    if tab == "impulse":
-        items = _impulse_items(count, labels)
-    elif tab == "leading_diagonal":
-        items = _diagonal_items(count, labels, ending=False)
-    elif tab == "ending_diagonal":
-        items = _diagonal_items(count, labels, ending=True)
-    elif tab == "zigzag":
-        items = _zigzag_items(count, labels)
-    elif tab == "double_zigzag":
-        items = _double_items(count, labels)
-    elif tab == "flat":
-        items = _flat_items(count, labels)
-    else:
+    if tab == "regular_flat":
+        labels = REGULAR_FLAT_CHECKLIST[direction]
+        items = _regular_flat_items(count, labels)
+    elif tab == "triangle":
+        labels = GUIDE_TRIANGLE_CHECKLIST[direction]
         items = _triangle_items(count, labels)
+    else:
+        labels = PAGE_CHECKLIST[tab][direction]
+        if tab == "impulse":
+            items = _impulse_items(count, labels)
+        elif tab == "leading_diagonal":
+            items = _diagonal_items(count, labels, ending=False)
+        elif tab == "ending_diagonal":
+            items = _diagonal_items(count, labels, ending=True)
+        elif tab == "zigzag":
+            items = _zigzag_items(count, labels)
+        elif tab == "double_zigzag":
+            items = _double_items(count, labels)
+        else:
+            items = _flat_items(count, labels)
     if any(item["result"] == "FAIL" for item in items) or count.status == "invalid":
         verdict = "fail"
     elif count.status == "complete" and all(item["result"] in {"PASS", "UNKNOWN"} for item in items) and all(
@@ -425,6 +515,9 @@ def _is_internal_label(label: str) -> bool:
         "Внутренние",
         "Волна W",
         "Волна Y -",
+        "трёхволновая",
+        "пятиволновая",
+        "около окончания",
     )
     return any(marker in label for marker in markers)
 

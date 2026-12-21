@@ -96,7 +96,7 @@ def parallel_readings(found: list[WaveCount]) -> list[str]:
     correction = next(
         (
             item for item in found
-            if item.pattern in {"zigzag", "expanded_flat", "running_flat"}
+            if item.pattern in {"zigzag", "expanded_flat", "running_flat", "regular_flat"}
             and item.status == "developing"
             and str(item.current_wave) in {"A", "B"}
         ),

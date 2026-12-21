@@ -21,10 +21,15 @@ def awesome_oscillator(df: pd.DataFrame, fast: int = 5, slow: int = 34) -> pd.Se
     return line
 
 
-def oscillator_confirmation(df: pd.DataFrame | None, points: list[dict], direction: str) -> float | None:
+def oscillator_confirmation(
+    df: pd.DataFrame | None,
+    points: list[dict],
+    direction: str,
+    pattern: str = "impulse",
+) -> float | None:
     """
     Рекомендация, не правило.
-    1.0 — пик MACD/AO у конца волны 3 или дивергенция между волнами 3 и 5.
+    1.0 — пик MACD/AO у конца волны 3, дивергенция 3–5, либо дивергенция A–C / W–Y.
     0.0 — ряд достаточен, но подтверждения нет.
     None — данных мало.
     """
@@ -32,6 +37,16 @@ def oscillator_confirmation(df: pd.DataFrame | None, points: list[dict], directi
         return None
     macd = macd_line(df["close"])
     ao = awesome_oscillator(df)
+    if pattern in {"zigzag", "double_zigzag", "expanded_flat", "running_flat", "regular_flat"}:
+        left_end = int(points[1]["idx"])
+        right_end = int(points[3]["idx"])
+        if right_end >= len(df) or pd.isna(macd.iloc[right_end]) or pd.isna(ao.iloc[right_end]):
+            return None
+        divergence = (
+            _diverges_pair(macd, points, direction, 1, 3)
+            or _diverges_pair(ao, points, direction, 1, 3)
+        )
+        return 1.0 if divergence else 0.0
     w3_end = int(points[3]["idx"])
     if w3_end >= len(df) or pd.isna(macd.iloc[w3_end]) or pd.isna(ao.iloc[w3_end]):
         return None
@@ -43,7 +58,7 @@ def oscillator_confirmation(df: pd.DataFrame | None, points: list[dict], directi
     if len(points) >= 6:
         w5_end = int(points[5]["idx"])
         if w5_end < len(df):
-            divergence = _diverges(macd, points, direction, w3_end, w5_end) or _diverges(ao, points, direction, w3_end, w5_end)
+            divergence = _diverges_pair(macd, points, direction, 3, 5) or _diverges_pair(ao, points, direction, 3, 5)
     return 1.0 if peak or divergence else 0.0
 
 
@@ -55,13 +70,15 @@ def _is_peak(series: pd.Series, start: int, end: int, direction: str) -> bool:
     return abs(float(series.iloc[end]) - extreme) <= 1e-12
 
 
-def _diverges(series: pd.Series, points: list[dict], direction: str, w3_end: int, w5_end: int) -> bool:
-    if w5_end >= len(series) or pd.isna(series.iloc[w3_end]) or pd.isna(series.iloc[w5_end]):
+def _diverges_pair(series: pd.Series, points: list[dict], direction: str, left: int, right: int) -> bool:
+    left_end = int(points[left]["idx"])
+    right_end = int(points[right]["idx"])
+    if right_end >= len(series) or pd.isna(series.iloc[left_end]) or pd.isna(series.iloc[right_end]):
         return False
-    price3 = float(points[3]["price"])
-    price5 = float(points[5]["price"])
-    value3 = float(series.iloc[w3_end])
-    value5 = float(series.iloc[w5_end])
+    price_left = float(points[left]["price"])
+    price_right = float(points[right]["price"])
+    value_left = float(series.iloc[left_end])
+    value_right = float(series.iloc[right_end])
     if direction == "UP":
-        return price5 > price3 and value5 < value3
-    return price5 < price3 and value5 > value3
+        return price_right > price_left and value_right < value_left
+    return price_right < price_left and value_right > value_left

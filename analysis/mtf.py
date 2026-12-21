@@ -6,7 +6,7 @@ import pandas as pd
 from analysis.models import WaveCount
 
 _MOTIVE = {"impulse", "leading_diagonal", "ending_diagonal"}
-_CORRECTIVE = {"zigzag", "double_zigzag", "expanded_flat", "running_flat", "triangle"}
+_CORRECTIVE = {"zigzag", "double_zigzag", "expanded_flat", "running_flat", "regular_flat", "triangle"}
 _CORRECTIVE_WAVES = {"2", "4", "B", "X"}
 _MOTIVE_WAVES = {"1", "3", "5", "A", "C", "Y"}
 

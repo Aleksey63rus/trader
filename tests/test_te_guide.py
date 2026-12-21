@@ -15,7 +15,17 @@ def results(pattern, points):
 
 
 def test_all_requested_topics_and_cards_present():
-    assert [len(topics) for _, topics in SECTIONS] == [6, 10, 4, 5]
+    assert [len(topics) for _, topics in SECTIONS] == [1, 6, 10, 4, 5]
+    titles = [title for _, topics in SECTIONS for title, *_ in topics]
+    assert "Общие правила волн" in titles
+    assert "Обычный флет" in titles
+    assert "Расширяющийся треугольник" in titles
+    assert "Дивергенция" in titles
+    assert "Кластер" in titles
+    for _, topics in SECTIONS:
+        for title, rules, recommendations, engine in topics:
+            assert title and engine
+            assert rules or recommendations
     assert set(WAVE_CARDS) == set("12345ABCDEWXY")
     assert "треугольник" in WAVE_CARDS["X"][0][1]
     assert "диагональ" in WAVE_CARDS["A"][0][1]
@@ -72,7 +82,11 @@ def test_correction_geometries(pattern, points, rule):
 
 def test_ordinary_flat_and_horizontal_side_remain_honest():
     flat = results("regular_flat", [150, 130, 149, 131])
-    assert flat["Близость B к началу A и C к концу A"] == "UNKNOWN"
+    assert flat["B не проходит начало A"] == "PASS"
+    assert flat["B откатывает не меньше 90% A"] == "PASS"
+    assert flat["C около окончания A"] == "PASS"
+    shallow = results("regular_flat", [150, 130, 140, 131])
+    assert shallow["B откатывает не меньше 90% A"] == "FAIL"
     approximate = results("horizontal_triangle", [160, 140, 155, 145, 154.9, 148])
     assert approximate["Сторона B–D горизонтальна"] == "UNKNOWN"
     exact = results("horizontal_triangle", [160, 140, 155, 145, 155, 148])
@@ -182,6 +196,10 @@ def test_page_and_local_manual_endpoint():
     page = client.get("/te-guide")
     assert page.status_code == 200
     assert "Методичка и проверка волн" in page.text
+    assert "Общие правила волн" in page.text
+    assert "Обычный флет" in page.text
+    assert "Расширяющийся треугольник" in page.text
+    assert "Рекомендации" in page.text
     assert all(pattern.title in page.text for pattern in PATTERNS.values())
     assert "/te-guide" in client.get("/").text
     response = client.post("/api/te-guide/check", json={"pattern": "zigzag", "prices": [150, 120, 140, 100]})

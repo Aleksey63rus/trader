@@ -285,6 +285,7 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
         correction_slot,
         evaluate_double_zigzag,
         evaluate_flat,
+        evaluate_regular_flat,
         evaluate_triangle,
         evaluate_zigzag,
     )
@@ -326,6 +327,8 @@ def _refresh_structure(count: WaveCount, fine: list, frame: pd.DataFrame | None,
         updated = evaluate_zigzag(points, points, frame, check_children=True, **common)
     elif count.pattern in {"expanded_flat", "running_flat"}:
         updated = evaluate_flat(points, points, frame, check_children=True, **common)
+    elif count.pattern == "regular_flat":
+        updated = evaluate_regular_flat(points, points, frame, check_children=True, **common)
     elif count.pattern == "double_zigzag":
         updated = evaluate_double_zigzag(points, points, frame, check_children=True, **common)
     elif count.pattern == "triangle":
@@ -376,7 +379,7 @@ def _apply_context(count: WaveCount, frame: pd.DataFrame, fine: list, htf: WaveC
         return fallback
 
     alternation: float | None | str = "NOT_APPLICABLE" if count.pattern in {"leading_diagonal", "ending_diagonal"} else _alternation(count, fine)
-    oscillator = oscillator_confirmation(frame, count.points, count.direction)
+    oscillator = oscillator_confirmation(frame, count.points, count.direction, count.pattern)
     htf_part: float | None | str = "NOT_APPLICABLE" if htf is None else htf_alignment(count, htf)
     parts = [
         (0.30, value_of("fib_cluster", None)),
@@ -418,7 +421,7 @@ def _alternation(count: WaveCount, fine: list) -> float | None:
 
 
 def _family(start: dict, end: dict, fine: list) -> str | None:
-    from analysis.corrections_te import evaluate_flat, evaluate_triangle, evaluate_zigzag
+    from analysis.corrections_te import evaluate_flat, evaluate_regular_flat, evaluate_triangle, evaluate_zigzag
 
     inside = [point for point in fine if start["idx"] <= point.idx <= end["idx"]]
     if len(inside) < 4:
@@ -428,6 +431,9 @@ def _family(start: dict, end: dict, fine: list) -> str | None:
         return "sharp"
     flat = evaluate_flat(inside[:4], inside[:4], None, check_children=False)
     if flat is not None and flat.status == "complete":
+        return "sideways"
+    regular = evaluate_regular_flat(inside[:4], inside[:4], None, check_children=False)
+    if regular is not None and regular.status == "complete":
         return "sideways"
     if len(inside) >= 6:
         triangle = evaluate_triangle(inside[:6], atr=1.0, check_children=False)

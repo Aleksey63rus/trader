@@ -7,6 +7,7 @@ import pandas as pd
 
 from analysis.fib_te import FibConfig, FibLevel, build_clusters, construction_id, extension_price, fib_tolerance
 from analysis.models import WaveCount, guideline_score
+from analysis.rules_te import retracement_ratio
 from analysis.swing_detector import SwingPoint
 from config import (
     CLUSTER_MIN_HITS,
@@ -109,9 +110,9 @@ def _count(
 
 def _targets_for(pattern: str, points: list[SwingPoint], atr: float | None) -> list[dict[str, Any]]:
     levels: list[FibLevel] = []
-    if len(points) >= 3 and pattern in {"zigzag", "expanded_flat", "running_flat", "double_zigzag"}:
+    if len(points) >= 3 and pattern in {"zigzag", "expanded_flat", "running_flat", "regular_flat", "double_zigzag"}:
         origin, start, end = points[2].price, points[0].price, points[1].price
-        if pattern == "running_flat":
+        if pattern in {"running_flat", "regular_flat"}:
             ratios = (1.0,)
         elif pattern == "expanded_flat":
             ratios = (1.0, 1.618)
@@ -262,6 +263,79 @@ def evaluate_flat(
     )
 
 
+def _near_price(price: float, target: float, wave_length: float, atr: float | None) -> bool | None:
+    """Допуск программы для слова «около». Методичка числа не задаёт."""
+    tol = fib_tolerance(abs(wave_length), atr, TICK_SIZE, _FIB)
+    if tol is None:
+        if wave_length <= 0:
+            return None
+        tol = max(abs(wave_length) * FIB_TOLERANCE, TICK_SIZE)
+    return abs(price - target) <= tol
+
+
+def evaluate_regular_flat(
+    points: list[SwingPoint],
+    swings: list[SwingPoint] | None = None,
+    df: pd.DataFrame | None = None,
+    *,
+    fine_swings: list[SwingPoint] | None = None,
+    atr: float | None = None,
+    check_children: bool = False,
+    symbol: str = "",
+    timeframe: str = "D",
+    degree: str = "intermediate",
+) -> WaveCount | None:
+    """Обычный флет. Автор считает модель редкой, поэтому приоритет ниже других коррекций."""
+    direction = _fit(points)
+    if direction is None or len(points) < 3:
+        return None
+    if _passed(points[2].price, points[0].price, points[2].kind):
+        return None
+    retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
+    if retrace is None or retrace < 0.90:
+        return None
+    rules = [
+        _rule("b_not_beyond_a_start", "PASS"),
+        _rule("b_retraces_ninety", "PASS"),
+    ]
+    failed = False
+    if len(points) < 4:
+        rules.append(_rule("c_near_a_end", "UNKNOWN"))
+    else:
+        near = _near_price(points[3].price, points[1].price, points[1].price - points[0].price, atr)
+        if near is None:
+            rules.append(_rule("c_near_a_end", "UNKNOWN"))
+        elif not near:
+            return None
+        else:
+            rules.append(_rule("c_near_a_end", "PASS"))
+    rules.extend(_children(points, fine_swings, df, direction, check_children, flat=True))
+    failed = any(item["result"] == "FAIL" for item in rules)
+    status = "invalid" if failed else ("complete" if len(points) >= 4 else "developing")
+    if points and _closed_break(df, direction, points[0].price, "B" if len(points) < 4 else "C", points[-1].idx):
+        status = "invalid"
+    return _count(
+        points,
+        pattern="regular_flat",
+        direction=direction,
+        status=status,
+        rules=rules,
+        current="C" if len(points) >= 3 else "B",
+        current_status="complete" if len(points) >= 4 else "developing",
+        invalidation_price=points[0].price,
+        invalidation_rule="b_beyond_a_start",
+        invalidation_reason="обычный флет ломается, если B проходит начало A",
+        targets=_targets_for("regular_flat", points, atr),
+        evidence=[
+            "обычный флет: B не проходит начало A и откатывает не меньше 90% A",
+            "близость C к концу A измерена допуском программы; автор считает модель редкой",
+        ],
+        symbol=symbol,
+        timeframe=timeframe,
+        degree=degree,
+    )
+
+
 def _children(
     points: list[SwingPoint],
     fine_swings: list[SwingPoint] | None,
@@ -318,6 +392,10 @@ def _flat_a(points: list[SwingPoint], df: pd.DataFrame | None) -> str:
     motive = _motive_leg(points, df)
     if motive == "PASS":
         return "FAIL"
+    if len(points) >= 6:
+        triangle = evaluate_triangle(points[:6], atr=1.0, check_children=False)
+        if triangle is not None and triangle.status == "complete":
+            return "FAIL"
     corrective = _corrective_leg(points)
     if corrective == "PASS":
         return "PASS"
@@ -344,6 +422,9 @@ def _corrective_leg(points: list[SwingPoint]) -> str:
         return "PASS"
     flat = evaluate_flat(points[:4], points[:4], None, check_children=False)
     if flat and flat.status == "complete":
+        return "PASS"
+    regular = evaluate_regular_flat(points[:4], points[:4], None, check_children=False)
+    if regular and regular.status == "complete":
         return "PASS"
     if len(points) >= 6:
         triangle = evaluate_triangle(points[:6], atr=1.0, check_children=False)
@@ -527,6 +608,9 @@ def mark_combination(points: list[SwingPoint]) -> WaveCount | None:
     flat = evaluate_flat(points[:4], check_children=False)
     if flat and flat.status == "complete":
         return None
+    regular = evaluate_regular_flat(points[:4], check_children=False)
+    if regular and regular.status == "complete":
+        return None
     return _count(
         points[:4],
         pattern="combination_candidate",
@@ -572,6 +656,7 @@ def search_corrections(
         for builder in (
             lambda pts: evaluate_zigzag(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
             lambda pts: evaluate_flat(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
+            lambda pts: evaluate_regular_flat(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
             lambda pts: evaluate_double_zigzag(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
             lambda pts: evaluate_triangle(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
         ):

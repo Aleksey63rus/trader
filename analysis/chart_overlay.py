@@ -10,11 +10,12 @@ from analysis.models import WaveCount
 from analysis.rules_te import retracement_ratio
 
 MOTIVE = {"impulse", "leading_diagonal", "ending_diagonal"}
-ABC = {"zigzag", "expanded_flat", "running_flat"}
+ABC = {"zigzag", "expanded_flat", "running_flat", "regular_flat"}
 LETTERS = {
     "zigzag": ("", "A", "B", "C"),
     "expanded_flat": ("", "A", "B", "C"),
     "running_flat": ("", "A", "B", "C"),
+    "regular_flat": ("", "A", "B", "C"),
     "triangle": ("", "A", "B", "C", "D", "E"),
     "double_zigzag": ("", "W", "X", "Y"),
 }

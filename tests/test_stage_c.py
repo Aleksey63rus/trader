@@ -7,6 +7,7 @@ from analysis.corrections_te import (
     correction_slot,
     evaluate_double_zigzag,
     evaluate_flat,
+    evaluate_regular_flat,
     evaluate_triangle,
     evaluate_zigzag,
     mark_combination,
@@ -67,6 +68,33 @@ def test_expanded_and_running_flats_and_touch() -> None:
     assert running is not None and running.pattern == "running_flat"
     assert touch is None
     assert mirror is not None and mirror.pattern == "expanded_flat" and mirror.direction == "UP"
+
+
+def test_regular_flat_is_recognized_and_ranked_below_zigzag() -> None:
+    regular = evaluate_regular_flat([
+        _sp(0, 150, "HIGH"), _sp(10, 130, "LOW"), _sp(20, 149, "HIGH"), _sp(30, 131, "LOW"),
+    ])
+    shallow = evaluate_regular_flat([
+        _sp(0, 150, "HIGH"), _sp(10, 130, "LOW"), _sp(20, 140, "HIGH"), _sp(30, 131, "LOW"),
+    ])
+    broken = evaluate_regular_flat([
+        _sp(0, 150, "HIGH"), _sp(10, 130, "LOW"), _sp(20, 155, "HIGH"), _sp(30, 131, "LOW"),
+    ])
+    far_c = evaluate_regular_flat([
+        _sp(0, 150, "HIGH"), _sp(10, 130, "LOW"), _sp(20, 149, "HIGH"), _sp(30, 120, "LOW"),
+    ])
+    assert regular is not None and regular.pattern == "regular_flat" and regular.status == "complete"
+    assert shallow is None
+    assert broken is None
+    assert far_c is None
+    found = search_corrections([
+        _sp(0, 150, "HIGH"), _sp(10, 130, "LOW"), _sp(20, 149, "HIGH"), _sp(30, 131, "LOW"),
+    ])
+    assert any(item.pattern == "regular_flat" and item.status == "complete" for item in found)
+    from config import PATTERN_PRIORITY
+
+    assert PATTERN_PRIORITY["regular_flat"] > PATTERN_PRIORITY["zigzag"]
+    assert PATTERN_PRIORITY["regular_flat"] > PATTERN_PRIORITY["expanded_flat"]
 
 
 def test_running_flat_end_need_not_be_interval_extreme() -> None:

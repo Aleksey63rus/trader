@@ -204,9 +204,13 @@ def test_confirmed_diagonals_and_rejected_leading_sequence() -> None:
     ending_outer, ending_fine = _ending_fine()
     ending = evaluate_diagonal(ending_outer, ending_outer, None, kind="ending", fine_swings=ending_fine, developing_tail=False)
     assert ending is not None and ending.structure_confirmed is True
-    rejected = evaluate_diagonal(ending_outer, ending_outer, None, kind="leading", fine_swings=ending_fine, developing_tail=False)
-    assert rejected is not None and rejected.structure_confirmed is False
-    assert any(item["rule"] == "leading_internal_sequence" and item["result"] == "FAIL" for item in rejected.rule_results)
+    leading_zigzag = evaluate_diagonal(ending_outer, ending_outer, None, kind="leading", fine_swings=ending_fine, developing_tail=False)
+    assert leading_zigzag is not None
+    assert any(item["rule"] == "leading_internal_sequence" and item["result"] == "PASS" for item in leading_zigzag.rule_results)
+    from analysis.diagonal_te import _LEADING_SEQUENCES
+
+    assert ("3", "3", "3") in _LEADING_SEQUENCES
+    assert ("3", "5", "3") not in _LEADING_SEQUENCES
 
 
 def test_touch_counts_as_overlap_for_impulse_and_diagonal() -> None:

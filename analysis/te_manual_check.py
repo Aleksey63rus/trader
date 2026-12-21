@@ -134,7 +134,22 @@ def check_points(pattern: str, prices: list[float]) -> dict:
         results.append(_strict(q[2], 0, False, "B проходит начало A"))
         results.append(_strict(q[3], q[1], pattern == "expanded_flat", "C относительно окончания A"))
     elif pattern == "regular_flat":
-        results.append(_result("Близость B к началу A и C к концу A", "UNKNOWN", "Источник описывает близость ориентировочно; автоматический допуск не задан."))
+        from config import FIB_TOLERANCE
+
+        span = abs(prices[1] - prices[0])
+        retrace = abs(prices[2] - prices[1]) / span if span else None
+        results.append(_result("B не проходит начало A", "PASS" if q[2] >= 0 else "FAIL"))
+        results.append(_result(
+            "B откатывает не меньше 90% A",
+            "PASS" if retrace is not None and retrace >= 0.90 else "FAIL",
+            "Порог 90% взят из слова «обычно» методички.",
+        ))
+        near = span > 0 and abs(prices[3] - prices[1]) <= span * FIB_TOLERANCE
+        results.append(_result(
+            "C около окончания A",
+            "PASS" if near else "FAIL",
+            "Методичка не задаёт число для слова «около»; программа измеряет его допуском длины волны.",
+        ))
     elif pattern in {"symmetric_triangle", "horizontal_triangle", "expanding_triangle"}:
         expanding = pattern == "expanding_triangle"
         results.append(_strict(q[3], q[1], expanding, "C относительно A"))

@@ -57,11 +57,20 @@ def test_down_zigzag_requires_c_to_break_a_low() -> None:
     assert evaluate_checklist(broken)["verdict"] == "pass"
 
 
-def test_expanding_triangle_fails_page_triangle() -> None:
+def test_guide_triangle_types_pass_and_broken_bounds_fail() -> None:
     contracting = _count("triangle", [160, 140, 155, 145, 152, 148], "DOWN")
     expanding = _count("triangle", [160, 140, 155, 130, 165, 120], "DOWN")
+    broken = _count("triangle", [160, 140, 155, 130, 150, 148], "DOWN")
     assert evaluate_checklist(contracting)["verdict"] == "pass"
-    assert evaluate_checklist(expanding)["verdict"] == "fail"
+    assert evaluate_checklist(expanding)["verdict"] == "pass"
+    assert evaluate_checklist(broken)["verdict"] == "fail"
+
+
+def test_regular_flat_uses_guide_rules_not_expanded_flat_tab() -> None:
+    regular = _count("regular_flat", [150, 130, 149, 131], "DOWN")
+    shallow = _count("regular_flat", [150, 130, 140, 131], "DOWN")
+    assert evaluate_checklist(regular)["verdict"] == "pass"
+    assert evaluate_checklist(shallow)["verdict"] == "fail"
 
 
 def test_failed_checklist_marks_count_invalid() -> None:

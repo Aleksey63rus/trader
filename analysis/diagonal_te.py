@@ -218,7 +218,7 @@ def _invalidation(points: list[SwingPoint], current: str, complete: bool) -> tup
     return None, None, None
 
 
-_LEADING_SEQUENCES = {("5", "5", "5"), ("5", "3", "3"), ("3", "3", "5")}
+_LEADING_SEQUENCES = {("5", "5", "5"), ("5", "3", "3"), ("3", "3", "5"), ("3", "3", "3")}
 
 
 def _leg_form(inside: list[SwingPoint], allow_impulse: bool) -> str:

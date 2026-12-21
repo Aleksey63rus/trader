@@ -5,21 +5,30 @@
 """
 from __future__ import annotations
 
-from analysis.corrections_te import evaluate_flat, evaluate_triangle, evaluate_zigzag
+from analysis.corrections_te import evaluate_flat, evaluate_regular_flat, evaluate_triangle, evaluate_zigzag
 from analysis.swing_detector import SwingPoint
 
-SIMPLE = {"zigzag", "expanded_flat", "running_flat", "triangle"}
+SIMPLE = {"zigzag", "expanded_flat", "running_flat", "regular_flat", "triangle"}
 PAIRS = {
     ("zigzag", "expanded_flat"),
     ("zigzag", "running_flat"),
+    ("zigzag", "regular_flat"),
     ("expanded_flat", "expanded_flat"),
     ("expanded_flat", "running_flat"),
+    ("expanded_flat", "regular_flat"),
     ("running_flat", "expanded_flat"),
+    ("running_flat", "running_flat"),
+    ("running_flat", "regular_flat"),
+    ("regular_flat", "expanded_flat"),
+    ("regular_flat", "running_flat"),
+    ("regular_flat", "regular_flat"),
     ("expanded_flat", "zigzag"),
     ("running_flat", "zigzag"),
+    ("regular_flat", "zigzag"),
     ("zigzag", "triangle"),
     ("expanded_flat", "triangle"),
     ("running_flat", "triangle"),
+    ("regular_flat", "triangle"),
 }
 
 
@@ -36,6 +45,9 @@ def leg_pattern(points: list[SwingPoint]) -> str | None:
         flat = evaluate_flat(points[:4])
         if _complete(flat):
             return flat.pattern
+        regular = evaluate_regular_flat(points[:4])
+        if _complete(regular):
+            return "regular_flat"
     return None
 
 

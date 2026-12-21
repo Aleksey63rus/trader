@@ -22,6 +22,7 @@ CANONICAL_POINTS = {
     "zigzag": 4,
     "expanded_flat": 4,
     "running_flat": 4,
+    "regular_flat": 4,
     "double_zigzag": 4,
 }
 HIGHER_TIMEFRAME = {
