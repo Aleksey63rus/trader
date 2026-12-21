@@ -1,0 +1,440 @@
+[
+  {
+    "ticker": "ABRD",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 27588,
+      "2H": 12302,
+      "4H": 5135,
+      "D": 3473
+    }
+  },
+  {
+    "ticker": "DELI",
+    "hourly_days_without_daily": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 1,
+    "added_daily_from_hours": 1,
+    "still_missing": [],
+    "counts": {
+      "1H": 11852,
+      "2H": 5854,
+      "4H": 2567,
+      "D": 864
+    }
+  },
+  {
+    "ticker": "GAZP",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47643,
+      "2H": 22886,
+      "4H": 9921,
+      "D": 5386
+    }
+  },
+  {
+    "ticker": "GEMC",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 17533,
+      "2H": 8544,
+      "4H": 3761,
+      "D": 1467
+    }
+  },
+  {
+    "ticker": "IMOEX2",
+    "hourly_days_without_daily": [
+      "2025-07-07",
+      "2025-07-21",
+      "2025-08-25",
+      "2025-09-08",
+      "2025-11-17",
+      "2026-03-02",
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 7,
+    "added_daily_from_hours": 1,
+    "still_missing": [],
+    "counts": {
+      "1H": 21738,
+      "2H": 10356,
+      "4H": 4817,
+      "D": 1753
+    }
+  },
+  {
+    "ticker": "IMOEXF",
+    "hourly_days_without_daily": [
+      "2025-08-23",
+      "2025-08-24",
+      "2025-08-30",
+      "2025-08-31",
+      "2025-09-06",
+      "2025-09-07",
+      "2025-09-13",
+      "2025-09-14",
+      "2025-09-27",
+      "2025-09-28",
+      "2025-10-04",
+      "2025-10-05",
+      "2025-10-11",
+      "2025-10-12",
+      "2025-10-18",
+      "2025-10-19",
+      "2025-11-08",
+      "2025-11-09",
+      "2025-11-15",
+      "2025-11-16",
+      "2025-11-29",
+      "2025-11-30",
+      "2025-12-13",
+      "2025-12-14",
+      "2025-12-20",
+      "2025-12-21",
+      "2025-12-27",
+      "2025-12-28",
+      "2026-01-17",
+      "2026-01-18",
+      "2026-01-24",
+      "2026-01-25",
+      "2026-01-31",
+      "2026-02-01",
+      "2026-02-07",
+      "2026-02-08",
+      "2026-02-21",
+      "2026-02-22",
+      "2026-02-23",
+      "2026-02-28",
+      "2026-03-01",
+      "2026-03-14",
+      "2026-03-15",
+      "2026-03-28",
+      "2026-03-29",
+      "2026-04-04",
+      "2026-04-05",
+      "2026-04-11",
+      "2026-04-12",
+      "2026-04-18",
+      "2026-04-19",
+      "2026-04-25",
+      "2026-04-26",
+      "2026-05-01",
+      "2026-05-02",
+      "2026-05-03",
+      "2026-05-16",
+      "2026-05-17",
+      "2026-05-23",
+      "2026-05-24",
+      "2026-05-30",
+      "2026-05-31",
+      "2026-06-06",
+      "2026-06-07",
+      "2026-06-12",
+      "2026-06-13",
+      "2026-06-14",
+      "2026-06-27",
+      "2026-06-28",
+      "2026-07-04",
+      "2026-07-05",
+      "2026-07-11",
+      "2026-07-12",
+      "2026-07-18",
+      "2026-07-19",
+      "2026-07-25",
+      "2026-07-26",
+      "2026-08-08",
+      "2026-08-09",
+      "2026-08-22",
+      "2026-08-23",
+      "2026-08-29",
+      "2026-08-30",
+      "2026-09-05",
+      "2026-09-06",
+      "2026-09-19",
+      "2026-09-20",
+      "2026-09-26",
+      "2026-09-27",
+      "2026-10-03",
+      "2026-10-04",
+      "2026-10-10",
+      "2026-10-11",
+      "2026-10-17",
+      "2026-10-18",
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-04",
+      "2026-11-07",
+      "2026-11-08",
+      "2026-11-14",
+      "2026-11-15",
+      "2026-11-21",
+      "2026-11-22",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 108,
+    "still_missing": [],
+    "counts": {
+      "1H": 13668,
+      "2H": 6706,
+      "4H": 3124,
+      "D": 899
+    }
+  },
+  {
+    "ticker": "KAZT",
+    "hourly_days_without_daily": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 1,
+    "added_daily_from_hours": 1,
+    "still_missing": [],
+    "counts": {
+      "1H": 24089,
+      "2H": 10658,
+      "4H": 4438,
+      "D": 3170
+    }
+  },
+  {
+    "ticker": "LKOH",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47636,
+      "2H": 22880,
+      "4H": 9920,
+      "D": 5986
+    }
+  },
+  {
+    "ticker": "MGNT",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47579,
+      "2H": 22822,
+      "4H": 9921,
+      "D": 5243
+    }
+  },
+  {
+    "ticker": "MTLR",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 44635,
+      "2H": 21585,
+      "4H": 9316,
+      "D": 4654
+    }
+  },
+  {
+    "ticker": "NLMK",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47595,
+      "2H": 22838,
+      "4H": 9921,
+      "D": 5326
+    }
+  },
+  {
+    "ticker": "NVTK",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47518,
+      "2H": 22783,
+      "4H": 9912,
+      "D": 5236
+    }
+  },
+  {
+    "ticker": "OZON",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 23559,
+      "2H": 11257,
+      "4H": 4847,
+      "D": 1575
+    }
+  },
+  {
+    "ticker": "OZPH",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 10256,
+      "2H": 5118,
+      "4H": 2225,
+      "D": 685
+    }
+  },
+  {
+    "ticker": "ROSN",
+    "hourly_days_without_daily": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 1,
+    "added_daily_from_hours": 1,
+    "still_missing": [],
+    "counts": {
+      "1H": 47632,
+      "2H": 22877,
+      "4H": 9917,
+      "D": 5264
+    }
+  },
+  {
+    "ticker": "SAGO",
+    "hourly_days_without_daily": [
+      "2026-11-11",
+      "2026-11-12"
+    ],
+    "added_daily_iss": 2,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 19179,
+      "2H": 7385,
+      "4H": 2498,
+      "D": 4034
+    }
+  },
+  {
+    "ticker": "SBER",
+    "hourly_days_without_daily": [
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    "added_daily_iss": 2,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 47640,
+      "2H": 22884,
+      "4H": 9920,
+      "D": 5014
+    }
+  },
+  {
+    "ticker": "SMLT",
+    "hourly_days_without_daily": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 2,
+    "still_missing": [],
+    "counts": {
+      "1H": 22932,
+      "2H": 11158,
+      "4H": 4806,
+      "D": 1684
+    }
+  },
+  {
+    "ticker": "T",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 27872,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1905
+    }
+  },
+  {
+    "ticker": "TGKA",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 41965,
+      "2H": 19875,
+      "4H": 8861,
+      "D": 5084
+    }
+  },
+  {
+    "ticker": "VSEH",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 10970,
+      "2H": 5451,
+      "4H": 2378,
+      "D": 761
+    }
+  },
+  {
+    "ticker": "X5",
+    "hourly_days_without_daily": [],
+    "added_daily_iss": 0,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 10242,
+      "2H": 5118,
+      "4H": 2242,
+      "D": 640
+    }
+  },
+  {
+    "ticker": "YDEX",
+    "hourly_days_without_daily": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_daily_iss": 2,
+    "added_daily_from_hours": 0,
+    "still_missing": [],
+    "counts": {
+      "1H": 12045,
+      "2H": 5955,
+      "4H": 2603,
+      "D": 754
+    }
+  }
+]

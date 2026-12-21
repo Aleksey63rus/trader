@@ -1,0 +1,13 @@
+{
+"history": {
+	"columns": ["BOARDID", "SECID", "TRADEDATE", "SHORTNAME", "NAME", "CLOSE", "OPEN", "HIGH", "LOW", "VALUE", "DURATION", "YIELD", "DECIMALS", "CAPITALIZATION", "CURRENCYID", "DIVISOR", "TRADINGSESSION", "VOLUME", "TRADE_SESSION_DATE", "RECALC_DATE"], 
+	"data": [
+		["SNDX", "IMOEX2", "2025-07-07", "Индекс МосБиржи (все сессии)", "IMOEX2 – значения индекса МосБиржи за весь торговый день, включая дополнительные сессии", 2755.38, 2803.4, 2794.88, 2753.69, 65675492062.88, 0, 0, 2, 5968482342752.085, "RUB", 2166121356.4056, "3", null, "2025-07-07", null]
+	]
+},
+"history.cursor": {
+	"columns": ["INDEX", "TOTAL", "PAGESIZE"], 
+	"data": [
+		[0, 1, 100]
+	]
+}}

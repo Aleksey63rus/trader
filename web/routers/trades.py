@@ -40,7 +40,7 @@ async def trades_page() -> str:
 <h1>Журнал сделок</h1>
 <p><a href="/">На главную</a></p>
 <table><thead><tr>
-<th>id</th><th>symbol</th><th>side</th><th>qty lots</th><th>entry</th><th>exit</th><th>pnl</th><th>status</th><th>reason</th>
+<th>Номер</th><th>Инструмент</th><th>Сторона</th><th>Лоты</th><th>Вход</th><th>Выход</th><th>Результат</th><th>Состояние</th><th>Причина</th>
 </tr></thead><tbody>{body_rows or '<tr><td colspan="9">Нет данных</td></tr>'}</tbody></table>
 </body></html>"""
 

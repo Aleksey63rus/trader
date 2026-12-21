@@ -1,0 +1,142 @@
+[
+  {
+    "ticker": "SBER",
+    "missing_days_before": [
+      "2026-11-07"
+    ],
+    "added_hourly": 10,
+    "unresolved": [],
+    "details": [
+      {
+        "day": "2026-11-07",
+        "inserted": 10,
+        "source": "ISS candles interval 60 board TQBR",
+        "window": {
+          "url": "board",
+          "from": "2026-11-06",
+          "till": "2026-11-07"
+        }
+      }
+    ],
+    "counts": {
+      "1H": 47660,
+      "2H": 22894,
+      "4H": 9924,
+      "D": 5014
+    },
+    "built_2h": 22894,
+    "built_4h": 9924
+  },
+  {
+    "ticker": "OZON",
+    "missing_days_before": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_hourly": 20,
+    "unresolved": [],
+    "details": [
+      {
+        "day": "2026-11-07",
+        "inserted": 10,
+        "source": "ISS candles interval 60 board TQBR",
+        "window": {
+          "url": "board",
+          "from": "2026-11-06",
+          "till": "2026-11-08"
+        }
+      },
+      {
+        "day": "2026-11-08",
+        "inserted": 10,
+        "source": "ISS candles interval 60 board TQBR",
+        "window": {
+          "url": "board",
+          "from": "2026-11-08",
+          "till": "2026-11-08"
+        }
+      }
+    ],
+    "counts": {
+      "1H": 23579,
+      "2H": 11267,
+      "4H": 4851,
+      "D": 1575
+    },
+    "built_2h": 11267,
+    "built_4h": 4851
+  },
+  {
+    "ticker": "TGKA",
+    "missing_days_before": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "added_hourly": 20,
+    "unresolved": [],
+    "details": [
+      {
+        "day": "2026-11-07",
+        "inserted": 10,
+        "source": "ISS candles interval 60 board TQBR",
+        "window": {
+          "url": "board",
+          "from": "2026-11-07",
+          "till": "2026-11-08"
+        }
+      },
+      {
+        "day": "2026-11-08",
+        "inserted": 10,
+        "source": "ISS candles interval 60 board TQBR",
+        "window": {
+          "url": "board",
+          "from": "2026-11-08",
+          "till": "2026-11-09"
+        }
+      }
+    ],
+    "counts": {
+      "1H": 41985,
+      "2H": 19885,
+      "4H": 8865,
+      "D": 5086
+    },
+    "built_2h": 19885,
+    "built_4h": 8865
+  },
+  {
+    "ticker": "SAGO",
+    "missing_days_before": [
+      "2014-07-01",
+      "2014-07-14"
+    ],
+    "added_hourly": 0,
+    "unresolved": [
+      "2014-07-01",
+      "2014-07-14"
+    ],
+    "details": [
+      {
+        "day": "2014-07-01",
+        "inserted": 0,
+        "source": null,
+        "window": null
+      },
+      {
+        "day": "2014-07-14",
+        "inserted": 0,
+        "source": null,
+        "window": null
+      }
+    ],
+    "counts": {
+      "1H": 19199,
+      "2H": 7395,
+      "4H": 2503,
+      "D": 4034
+    },
+    "built_2h": 7395,
+    "built_4h": 2503
+  }
+]

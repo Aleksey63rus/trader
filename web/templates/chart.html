@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{ symbol }} — график</title>
+<script src="/static/scenarios-ru.js?v=scenario"></script>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --panel:#111a2b; --line:#243044; --text:#e8edf5; --dim:#93a0b5; --up:#26a69a; --down:#ef5350; --gold:#f0b429; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 "Segoe UI", sans-serif; }
+  a { color:#9ec5ff; text-decoration:none; }
+  button, select, input[type=date] { font:inherit; color:var(--text); background:#182338; border:1px solid var(--line); border-radius:6px; }
+  input[type=date] { padding:4px 6px; color-scheme:dark; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #3d8ec4; outline-offset:2px; }
+  .shell { display:grid; grid-template-columns:248px minmax(0,1fr) 360px; height:100vh; }
+  aside, .side { background:var(--panel); border-color:var(--line); overflow:auto; }
+  aside { border-right:1px solid var(--line); }
+  .side { border-left:1px solid var(--line); padding:12px; }
+  .brand { padding:12px 14px; border-bottom:1px solid var(--line); font-weight:700; }
+  .brand span { display:block; color:var(--dim); font-weight:500; font-size:12px; }
+  .tickers { list-style:none; margin:0; padding:6px; }
+  .tickers button { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; padding:8px 10px; margin-bottom:4px; cursor:pointer; background:transparent; }
+  .tickers button[aria-current=true] { background:#1b2c46; border-color:#3d5f8a; }
+  .tickers small { color:var(--dim); display:block; overflow-wrap:anywhere; }
+  .tickers .pending { color:var(--dim); padding:8px 10px; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .stage { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .toolbar, .periods { display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .periods { border-bottom:0; border-top:1px solid var(--line); }
+  .toolbar button, .periods button, .checks label { cursor:pointer; padding:6px 9px; }
+  button[aria-pressed=true] { background:#1d4f73; border-color:#3d8ec4; }
+  .checks { margin-left:auto; display:flex; gap:8px; color:var(--dim); }
+  #g { flex:1; min-height:420px; cursor:grab; touch-action:none; }
+  #g:active { cursor:grabbing; }
+  #g .modebar { display:none !important; }
+  .chart-nav { display:flex; align-items:center; gap:8px; padding:6px 12px 2px; flex:0 0 auto; }
+  .chart-nav button { width:32px; height:32px; padding:0; cursor:pointer; font-size:18px; line-height:1; }
+  .chart-nav button:disabled { opacity:.45; cursor:default; }
+  #chart-scroll { flex:1; min-width:0; accent-color:#3d8ec4; }
+  #chart-scroll:disabled { opacity:.45; }
+  #page-slider { flex:1; min-width:80px; accent-color:#3d8ec4; }
+  .note { color:var(--dim); padding:4px 12px; min-height:1.4em; flex:0 0 auto; white-space:normal; overflow-wrap:anywhere; }
+  .periods { flex:0 0 auto; }
+  .page-nav[hidden] { display:none !important; }
+  .side h2 { margin:0 0 8px; font-size:16px; }
+  .card { background:#0d1626; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
+  .card b { display:block; margin-bottom:4px; }
+  #wave-notes-box summary { cursor:pointer; font-weight:700; }
+  #wave-notes-box[open] summary { margin-bottom:8px; }
+  .warn { color:#f5d38a; }
+  wave-scenarios-ru[hidden] { display:none !important; }
+  .tickers-toggle { display:none; margin:8px 12px; }
+  .count-switch { display:flex; gap:6px; }
+  @media (max-width:1100px) {
+    .shell { display:flex; flex-direction:column; height:auto; }
+    .stage { order:1; min-height:70vh; }
+    aside { order:2; border:0; max-height:none; }
+    .side { order:3; border:0; max-height:none; }
+    .tickers-toggle { display:inline-block; }
+    aside.collapsed .tickers { display:none; }
+    .checks { margin-left:0; width:100%; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="collapsed" id="ticker-pane">
+    <div class="brand">Инструменты<span>Локальная история, без заявок</span></div>
+    <button type="button" class="tickers-toggle" id="tickers-toggle" aria-expanded="false">Показать список инструментов</button>
+    <ul class="tickers" id="tickers"></ul>
+  </aside>
+  <main class="stage">
+    <div class="toolbar">
+      <a href="/">Главная</a>
+      <a href="/scenarios">Архив</a>
+      <a href="/scan">Обзор</a>
+      <a href="/calendar?symbol={{ symbol }}">Календарь и свечи</a>
+      {% for code, label in timeframes.items() %}
+      <button type="button" data-tf="{{ code }}" aria-pressed="false">{{ label }}</button>
+      {% endfor %}
+      <div class="checks">
+        <label><input type="checkbox" id="show-fib" checked> Фибоначчи</label>
+        <label><input type="checkbox" id="show-zigzag" checked> Зигзаг</label>
+        <label><input type="checkbox" id="show-projection" checked> Проекция</label>
+        <label><input type="checkbox" id="show-channel" checked> Канал</label>
+      </div>
+      <div class="count-switch" role="group" aria-label="Какой счёт показать">
+        <button type="button" data-count="primary" aria-pressed="true">Основной счёт</button>
+        <button type="button" data-count="alternate" aria-pressed="false">Другие варианты</button>
+        <button type="button" data-count="combination" aria-pressed="false">Комбинация</button>
+      </div>
+      <button type="button" id="refresh-history">Обновить историю</button>
+    </div>
+    {% if demo == 1 %}
+    <p class="note warn">Демонстрационный режим: свечи синтетические, это не рыночные данные.</p>
+    {% endif %}
+    <div id="g"></div>
+    <div class="chart-nav" role="group" aria-label="Масштаб и прокрутка графика">
+      <button type="button" id="zoom-out" aria-label="Уменьшить свечи">−</button>
+      <button type="button" id="zoom-in" aria-label="Увеличить свечи">+</button>
+      <input type="range" id="chart-scroll" min="0" max="0" value="0" aria-label="Прокрутка графика" disabled>
+    </div>
+    <div class="periods page-nav" id="page-nav" role="group" aria-label="Части выбранного периода" hidden>
+      <button type="button" id="older-page">Более ранние свечи</button>
+      <input type="range" id="page-slider" min="0" max="0" value="0" aria-label="Переход между частями периода" disabled>
+      <span class="note" id="page-caption"></span>
+      <button type="button" id="newer-page">Более поздние свечи</button>
+    </div>
+    <div class="periods">
+      <label>Участок с (дд.мм.гггг) <input type="date" id="segment-start" lang="ru"></label>
+      <label>по (дд.мм.гггг) <input type="date" id="segment-end" lang="ru"></label>
+      <span class="note" id="segment-dates"></span>
+      <button type="button" id="segment-run">Проверить участок</button>
+    </div>
+    <p class="note" id="segment-note"></p>
+    <p class="note" id="status">Загружаем график…</p>
+    <div class="periods" id="periods">
+      {% for code, label in periods.items() %}
+      <button type="button" data-period="{{ code }}" aria-pressed="false">{{ label }}</button>
+      {% endfor %}
+    </div>
+  </main>
+  <section class="side">
+    <h2>Варианты</h2>
+    <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
+    <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются.</div>
+    <details class="card" id="wave-notes-box">
+      <summary>Пояснения к счёту</summary>
+      <div id="wave-notes"></div>
+    </details>
+  </section>
+</div>
+<script src="/assets/plotly.min.js"></script>
+<script src="/static/plot-ru.js"></script>
+<script src="/static/history-request.js"></script>
+<script src="/static/chart-data-guard.js"></script>
+<script>
+const symbol = {{ symbol|tojson }};
+const demo = {{ demo|tojson }};
+const allowedTf = {{ timeframes.keys()|list|tojson }};
+const allowedPeriod = {{ periods.keys()|list|tojson }};
+const params = new URLSearchParams(location.search);
+function normalizeChoice(value, allowed, fallback, upper) {
+  const code = String(value || '').trim();
+  const normalized = upper ? code.toUpperCase() : code.toLowerCase();
+  return allowed.includes(normalized) ? normalized : fallback;
+}
+let tf = normalizeChoice(params.get('tf'), allowedTf, 'D', true);
+let period = normalizeChoice(params.get('period'), allowedPeriod, '1y', false);
+let page = /^\d+$/.test(params.get('page') || '') ? Math.min(Number(params.get('page')), 1000000) : 0;
+let figure = null;
+let loadSeq = 0;
+const chartRequestGate = new HistoryRequestGate();
+let cachedAnalysis = null;
+let cachedExtra = null;
+let cachedKey = '';
+let extraRequestKey = '';
+let countView = 'primary';
+let selectedScenario = 0;
+function analysisKey() {
+  return tf + '|' + period + '|' + page + '|' + (params.get('as_of') || '');
+}
+
+function money(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  const digits = Math.abs(number) < 1 ? 4 : 2;
+  return number.toLocaleString('ru-RU', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+}
+function dated(value) {
+  return /^\d{4}-\d{2}-\d{2}/.test(String(value || '')) ? String(value).slice(0, 10).split('-').reverse().join('.') : '';
+}
+function clearScenarios() {
+  const scenarios = document.getElementById('scenarios');
+  scenarios.hidden = true;
+  scenarios.data = null;
+  selectedScenario = 0;
+}
+function reconstructionNote(payload) {
+  const state = payload && payload.reconstruction && payload.reconstruction.status;
+  if (state === 'saved') return 'Реконструкция автоматически сохранена в локальном журнале.';
+  if (state === 'reused') return 'Показана ранее сохранённая реконструкция.';
+  if (state === 'code_changed') return 'Версия программы изменилась: перезапустите приложение для сохранения реконструкции.';
+  if (state === 'unavailable') return 'Реконструкцию не удалось сохранить в локальном журнале.';
+  return '';
+}
+function selectedScenarioData() {
+  const panel = cachedAnalysis && cachedAnalysis.scenario_panel;
+  if (!panel || panel.policy !== 'level-until-event-v1' || panel.horizon !== null) return null;
+  const list = panel && Array.isArray(panel.scenarios) ? panel.scenarios : [];
+  return list[selectedScenario] || null;
+}
+function scenarioLevelOverlay(scenario) {
+  const shapes = [];
+  const annotations = [];
+  if (!scenario) return {shapes, annotations};
+  const target = typeof scenario.target === 'number' && scenario.target > 0 ? scenario.target : null;
+  const cancel = typeof scenario.cancel === 'number' && scenario.cancel > 0 ? scenario.cancel : null;
+  if (Number.isFinite(target)) {
+    shapes.push({type:'line', xref:'paper', x0:0, x1:1, y0:target, y1:target, line:{color:'#26a69a', width:1.2, dash:'dash'}});
+    annotations.push({xref:'paper', x:1, xanchor:'right', y:target, yanchor:'bottom', text:'Цель ' + money(target), showarrow:false, font:{color:'#26a69a', size:12}, name:'Уровень сценария'});
+  }
+  if (Number.isFinite(cancel)) {
+    shapes.push({type:'line', xref:'paper', x0:0, x1:1, y0:cancel, y1:cancel, line:{color:'#ef5350', width:1.2, dash:'dash'}});
+    annotations.push({xref:'paper', x:0, xanchor:'left', y:cancel, yanchor:'top', text:'Отмена ' + money(cancel), showarrow:false, font:{color:'#ef5350', size:12}, name:'Уровень сценария'});
+  }
+  return {shapes, annotations};
+}
+function fitLayout(layout) {
+  const next = Object.assign({}, layout || {});
+  const titleText = typeof next.title === 'string' ? next.title : ((next.title && next.title.text) || '');
+  next.title = {text: titleText, font: {size: innerWidth < 700 ? 12 : 16, color: '#e8edf5'}};
+  const box = document.getElementById('g');
+  const room = box && box.clientHeight ? box.clientHeight : 640;
+  next.height = innerWidth < 700 ? Math.max(420, Math.round(innerHeight * 0.58)) : Math.max(420, room);
+  next.autosize = true;
+  return next;
+}
+const plotConfig = {responsive:true, locale:'ru', displaylogo:false, displayModeBar:false, scrollZoom:false, doubleClick:false};
+const MIN_CANDLE_PX = 6;
+const MIN_VISIBLE_BARS = 24;
+let viewStart = 0;
+let viewCount = 0;
+let dragPan = null;
+function candleTrace() {
+  const plotted = document.getElementById('g');
+  const live = plotted && plotted.data ? plotted.data.find(trace => trace.name === 'Свечи') : null;
+  if (live) return live;
+  return ((figure && figure.data) || []).find(trace => trace.name === 'Свечи') || null;
+}
+function seriesList(series) {
+  if (series == null) return [];
+  if (Array.isArray(series) || ArrayBuffer.isView(series)) return series;
+  if (series._inputArray) return seriesList(series._inputArray);
+  if (series.bdata && series.dtype) {
+    try {
+      const binary = atob(series.bdata);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      const typed = {f8:Float64Array, f4:Float32Array, i4:Int32Array, i2:Int16Array, i1:Int8Array, u4:Uint32Array, u2:Uint16Array, u1:Uint8Array}[series.dtype];
+      if (typed) return new typed(bytes.buffer);
+    } catch (error) {
+      return [];
+    }
+  }
+  return typeof series.length === 'number' ? Array.from(series) : [];
+}
+function seriesValue(series, index) {
+  return Number(seriesList(series)[index]);
+}
+function candleTimes() {
+  const trace = candleTrace();
+  if (!trace || trace.x == null) return [];
+  return Array.from(seriesList(trace.x));
+}
+function plotInnerWidth() {
+  const box = document.getElementById('g');
+  return Math.max(240, (box && box.clientWidth ? box.clientWidth : 800) - 128);
+}
+function readableCount(total) {
+  const fit = Math.max(MIN_VISIBLE_BARS, Math.floor(plotInnerWidth() / MIN_CANDLE_PX));
+  return Math.min(total, fit);
+}
+function clampView() {
+  const total = candleTimes().length;
+  if (!total) { viewStart = 0; viewCount = 0; return; }
+  viewCount = Math.max(1, Math.min(total, viewCount || readableCount(total)));
+  viewStart = Math.max(0, Math.min(total - viewCount, viewStart));
+}
+function visiblePriceRange(start, count) {
+  const trace = candleTrace();
+  if (!trace) return null;
+  let low = Infinity;
+  let high = -Infinity;
+  const times = candleTimes();
+  const last = Math.min(times.length, start + count);
+  for (let index = start; index < last; index += 1) {
+    const candleLow = seriesValue(trace.low, index);
+    const candleHigh = seriesValue(trace.high, index);
+    if (Number.isFinite(candleLow)) low = Math.min(low, candleLow);
+    if (Number.isFinite(candleHigh)) high = Math.max(high, candleHigh);
+  }
+  const leftMs = new Date(times[start]).getTime();
+  const rightMs = new Date(times[Math.max(start, last - 1)]).getTime();
+  const includeFuture = last === times.length;
+  const plotted = document.getElementById('g');
+  ((plotted && plotted.data) || []).forEach(item => {
+    if (!item || item.visible === false || item.name === 'Свечи' || item.name === 'Объём') return;
+    if (item.yaxis && item.yaxis !== 'y') return;
+    const xs = seriesList(item.x);
+    const ys = seriesList(item.y);
+    const size = Math.min(xs.length, ys.length);
+    for (let index = 0; index < size; index += 1) {
+      const stamp = new Date(xs[index]).getTime();
+      if (!Number.isFinite(stamp) || stamp < leftMs) continue;
+      if (!includeFuture && stamp > rightMs) continue;
+      const value = Number(ys[index]);
+      if (!Number.isFinite(value)) continue;
+      low = Math.min(low, value);
+      high = Math.max(high, value);
+    }
+  });
+  if (!Number.isFinite(low) || !Number.isFinite(high)) return null;
+  const span = Math.max(high - low, Math.abs(high) * 0.02, 1e-6);
+  return [low - span * 0.08, high + span * 0.12];
+}
+function visibleVolumeRange(start, count) {
+  const plotted = document.getElementById('g');
+  const volume = ((plotted && plotted.data) || []).find(trace => trace.name === 'Объём');
+  if (!volume) return null;
+  const values = seriesList(volume.y);
+  let high = 0;
+  const last = Math.min(values.length, start + count);
+  for (let index = start; index < last; index += 1) {
+    const value = Number(values[index]);
+    if (Number.isFinite(value)) high = Math.max(high, value);
+  }
+  if (high <= 0) return [0, 1];
+  return [0, high * 1.12];
+}
+function syncChartNav() {
+  const total = candleTimes().length;
+  const scroll = document.getElementById('chart-scroll');
+  const maxStart = Math.max(0, total - viewCount);
+  scroll.max = String(maxStart);
+  scroll.value = String(viewStart);
+  scroll.disabled = maxStart <= 0;
+  document.getElementById('zoom-in').disabled = viewCount <= Math.min(total, MIN_VISIBLE_BARS);
+  document.getElementById('zoom-out').disabled = viewCount >= total;
+}
+function applyChartView() {
+  if (!figure || !document.getElementById('g').data) return;
+  const times = candleTimes();
+  if (!times.length) return;
+  clampView();
+  const last = viewStart + viewCount - 1;
+  const left = times[viewStart];
+  let right = times[last];
+  if (last === times.length - 1 && times.length > 1) {
+    const step = new Date(times[last]).getTime() - new Date(times[last - 1]).getTime();
+    if (Number.isFinite(step) && step > 0) right = new Date(new Date(times[last]).getTime() + step * 8).toISOString();
+  }
+  const price = visiblePriceRange(viewStart, viewCount);
+  const volume = visibleVolumeRange(viewStart, viewCount);
+  const update = {'xaxis.range': [left, right], 'xaxis2.range': [left, right]};
+  if (price) update['yaxis.range'] = price;
+  if (volume) update['yaxis2.range'] = volume;
+  Plotly.relayout('g', update);
+  syncChartNav();
+}
+function periodBars(total) {
+  const meta = figure && figure.layout && figure.layout.meta;
+  const bars = Number(meta && meta.display_bars);
+  if (Number.isFinite(bars) && bars > 0) return Math.min(total, Math.round(bars));
+  return total;
+}
+function resetChartView() {
+  const total = candleTimes().length;
+  const preferred = periodBars(total);
+  const readable = readableCount(total);
+  viewCount = preferred <= readable ? preferred : readable;
+  viewStart = Math.max(0, total - viewCount);
+  applyChartView();
+}
+function zoomChart(direction) {
+  const total = candleTimes().length;
+  if (!total) return;
+  const atRight = viewStart + viewCount >= total;
+  const center = viewStart + viewCount / 2;
+  const next = direction > 0
+    ? Math.max(Math.min(total, MIN_VISIBLE_BARS), Math.round(viewCount * 0.8))
+    : Math.min(total, Math.round(viewCount * 1.25));
+  viewCount = next;
+  viewStart = atRight ? total - viewCount : Math.round(center - viewCount / 2);
+  applyChartView();
+}
+function panChart(deltaBars) {
+  viewStart += deltaBars;
+  applyChartView();
+}
+function withLimit(text, limitNote) {
+  return [text, limitNote].filter(Boolean).join(' ');
+}
+function syncPressed(selector, attr, value) {
+  document.querySelectorAll(selector).forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset[attr] === value));
+  });
+}
+function query() {
+  const next = new URLSearchParams();
+  if (demo) next.set('demo', '1');
+  next.set('tf', tf);
+  next.set('period', period);
+  if (page) next.set('page', String(page));
+  const asOf = params.get('as_of');
+  if (asOf) next.set('as_of', asOf);
+  const start = document.getElementById('segment-start').value || params.get('start');
+  const end = document.getElementById('segment-end').value || params.get('end');
+  if (start) next.set('start', start);
+  if (end) next.set('end', end);
+  return next;
+}
+function updatePageNav(nextFigure) {
+  const info = nextFigure && nextFigure.layout && nextFigure.layout.meta && nextFigure.layout.meta.window_page;
+  const nav = document.getElementById('page-nav');
+  if (!info) { nav.hidden = true; return; }
+  page = info.page;
+  nav.hidden = info.pages <= 1;
+  document.getElementById('older-page').disabled = !info.has_older;
+  document.getElementById('newer-page').disabled = !info.has_newer;
+  const pageSlider = document.getElementById('page-slider');
+  pageSlider.max = String(info.pages - 1);
+  pageSlider.value = String(info.pages - 1 - info.page);
+  pageSlider.disabled = info.pages <= 1;
+  document.getElementById('page-caption').textContent =
+    'Часть ' + (info.page + 1) + ' из ' + info.pages + ': ' + dated(info.start) + ' — ' + dated(info.end) +
+    ', свечей ' + info.bars.toLocaleString('ru-RU') + ' из ' + info.period_bars.toLocaleString('ru-RU') + '.';
+  history.replaceState(null, '', location.pathname + '?' + query().toString());
+}
+async function checkedJson(url) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const response = await fetch(url);
+    if (response.status === 503 && attempt < 7) {
+      await new Promise(resolve => setTimeout(resolve, 750));
+      continue;
+    }
+    if (!response.ok) {
+      let detail = 'Не удалось загрузить данные.';
+      try {
+        const body = await response.json();
+        if (typeof body.detail === 'string' && body.detail) detail = body.detail;
+      } catch (error) {}
+      throw new Error(detail);
+    }
+    return response.json();
+  }
+  throw new Error('Расчёт ещё не готов. Повторите запрос.');
+}
+function traceIndexes(name) {
+  return (figure.data || []).map((trace, index) => trace.name === name ? index : -1).filter(index => index >= 0);
+}
+function applyToggles() {
+  if (!figure) return;
+  const groups = [
+    ['Фибоначчи', document.getElementById('show-fib').checked],
+    ['Зигзаг', document.getElementById('show-zigzag').checked],
+    ['Проекция', document.getElementById('show-projection').checked],
+    ['Канал', document.getElementById('show-channel').checked],
+  ];
+  for (const [name, visible] of groups) {
+    const indexes = traceIndexes(name);
+    if (indexes.length) Plotly.restyle('g', {visible: visible}, indexes);
+  }
+  const showChannel = document.getElementById('show-channel').checked;
+  const primaryCountVisible = countView === 'primary' && selectedScenario === 0;
+  const primaryIndexes = [];
+  const alternateIndexes = [];
+  (figure.data || []).forEach((trace, index) => {
+    const name = String(trace.name || '');
+    if (name === 'Канал' && trace.legendgroup === 'alternate') {
+      Plotly.restyle('g', {visible: showChannel && countView === 'alternate'}, [index]);
+    }
+    if (name.startsWith('Основной сценарий')) primaryIndexes.push(index);
+    if (name.startsWith('Другой возможный сценарий')) alternateIndexes.push(index);
+    if (name === 'Комбинация') {
+      Plotly.restyle('g', {visible: countView === 'combination'}, [index]);
+    }
+    if (name === 'Предыдущие волны') {
+      const slot = Number(String(trace.legendgroup || '').replace('prior-', ''));
+      let visible = false;
+      if (countView === 'primary') visible = slot === selectedScenario;
+      else if (countView === 'alternate') visible = slot > 0;
+      Plotly.restyle('g', {visible: visible}, [index]);
+    }
+    if (name === 'Старший таймфрейм') {
+      Plotly.restyle('g', {visible: countView !== 'combination'}, [index]);
+    }
+    if (name === 'Проекция' || name === 'Канал') {
+      const channelOn = document.getElementById('show-channel').checked;
+      const projectionOn = document.getElementById('show-projection').checked;
+      if (name === 'Проекция') Plotly.restyle('g', {visible: projectionOn && primaryCountVisible}, [index]);
+      if (name === 'Канал' && trace.legendgroup !== 'alternate') {
+        Plotly.restyle('g', {visible: channelOn && primaryCountVisible}, [index]);
+      }
+    }
+  });
+  primaryIndexes.concat(alternateIndexes).forEach((index, order) => {
+    let visible = false;
+    if (countView === 'primary') visible = order === selectedScenario;
+    else if (countView === 'alternate') visible = alternateIndexes.includes(index);
+    Plotly.restyle('g', {visible: visible}, [index]);
+  });
+  const scenarios = document.getElementById('scenarios');
+  if (countView === 'combination' || tf !== 'D' || !(cachedAnalysis && cachedAnalysis.scenario_panel)) {
+    scenarios.hidden = true;
+  } else {
+    scenarios.hidden = false;
+  }
+  const showLevels = countView === 'primary' && tf === 'D' && selectedScenarioData();
+  const annotations = ((figure && figure.layout && figure.layout.annotations) || []).map(item => {
+    const name = String(item.name || '');
+    if (name === 'Проекция') {
+      return Object.assign({}, item, {visible: document.getElementById('show-projection').checked && primaryCountVisible});
+    }
+    if (name === 'Фибоначчи') {
+      return Object.assign({}, item, {visible: document.getElementById('show-fib').checked});
+    }
+    if (name === 'Старший таймфрейм') {
+      return Object.assign({}, item, {visible: countView !== 'combination'});
+    }
+    if (name.startsWith('Основной сценарий')) {
+      return Object.assign({}, item, {visible: primaryCountVisible});
+    }
+    if (String(item.text || '') === 'отмена') {
+      return Object.assign({}, item, {visible: primaryCountVisible && !showLevels});
+    }
+    if (name === 'Уровень сценария') return null;
+    return item;
+  }).filter(Boolean);
+  const overlay = showLevels ? scenarioLevelOverlay(selectedScenarioData()) : {shapes: [], annotations: []};
+  const baseShapes = ((figure.layout && figure.layout.shapes) || []).filter(shape => {
+    const sameLevel = shape && shape.type === 'line' && Number(shape.y0) === Number(shape.y1);
+    const primaryCancel = sameLevel && shape.line && String(shape.line.color) === '#ef5350';
+    if (primaryCancel && (showLevels || !primaryCountVisible)) return false;
+    return true;
+  });
+  Plotly.relayout('g', {
+    annotations: annotations.concat(overlay.annotations),
+    shapes: baseShapes.concat(overlay.shapes),
+  }).then(() => applyChartView());
+}
+function writeNotes(payload) {
+  const box = document.getElementById('wave-notes');
+  if (!payload) { box.textContent = ''; return; }
+  const overlay = payload.overlay || {};
+  const review = payload.review || {};
+  const lines = [
+    review.rank_reason,
+    review.previous_waves,
+    review.higher_timeframe,
+    review.higher_previous,
+    review.stability,
+    ...(review.parallel || []),
+    review.discriminator,
+    ...(review.combination_items || []).length ? [] : (review.combinations || []),
+    review.nest_4h,
+    review.channel,
+    review.truncation,
+    review.atr_note,
+    overlay.alternation,
+    overlay.projection_note,
+    overlay.volume,
+  ].filter(Boolean);
+  box.replaceChildren();
+  for (const line of [...(payload.screen_notes || []), ...lines]) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    box.appendChild(paragraph);
+  }
+  if ((payload.wave_points || []).length) {
+    const heading = document.createElement('p');
+    heading.textContent = 'Опорные точки: метка свечи экстремума и когда он мог стать известен по алгоритму. Метка свечи не указывает точное время достижения цены. Это не запись прогноза, сделанного в прошлом.';
+    box.appendChild(heading);
+    for (const group of payload.wave_points) {
+      const title = document.createElement('p');
+      title.textContent = group.role === 'primary' ? 'Основной вариант' : 'Другой вариант';
+      box.appendChild(title);
+      const list = document.createElement('ul');
+      const waveTime = (value, dateOnly = false) => {
+        if (!value) return '';
+        const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/);
+        return match ? match[3] + '.' + match[2] + '.' + match[1] + (match[4] && !dateOnly ? ' ' + match[4] + ' МСК' : '') : String(value);
+      };
+      for (const point of group.points) {
+        const li = document.createElement('li');
+        const kind = point.kind === 'HIGH' ? 'Максимум' : point.kind === 'LOW' ? 'Минимум' : 'Точка';
+        const price = point.price != null && Number.isFinite(Number(point.price)) ? Number(point.price).toLocaleString('ru-RU') : 'цена не указана';
+        li.textContent = kind + ' ' + price + ' · свеча экстремума: ' + (waveTime(point.extremum_at, ['D', 'W', 'M'].includes(payload.timeframe)) || 'неизвестно') +
+          ' · доступна с: ' + (waveTime(point.earliest_confirmation_at) || 'время не установлено');
+        list.appendChild(li);
+      }
+      box.appendChild(list);
+    }
+  }
+  for (const item of review.combination_items || []) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = item.text + ' ';
+    if (item.start && item.end) {
+      const link = document.createElement('a');
+      const segmentQuery = new URLSearchParams({tf: tf, period: period, start: item.start, end: item.end});
+      if (params.get('as_of')) segmentQuery.set('as_of', params.get('as_of'));
+      link.href = '/chart/' + encodeURIComponent(symbol) + '/view?' + segmentQuery.toString();
+      link.textContent = 'Проверить участок';
+      paragraph.appendChild(link);
+    }
+    box.appendChild(paragraph);
+  }
+}
+function requestExtraNotes() {
+  if (!document.getElementById('wave-notes-box').open || !cachedAnalysis || !cachedKey || cachedExtra || extraRequestKey === cachedKey) return;
+  const extraKey = cachedKey;
+  extraRequestKey = extraKey;
+  const pending = document.createElement('p');
+  pending.textContent = 'Дополнительные пояснения рассчитываются…';
+  document.getElementById('wave-notes').appendChild(pending);
+  const extraQuery = new URLSearchParams();
+  extraQuery.set('tf', tf);
+  if (params.get('as_of')) extraQuery.set('as_of', params.get('as_of'));
+  checkedJson('/chart/' + symbol + '/review-extra?' + extraQuery.toString()).then(extra => {
+    if (cachedKey !== extraKey) return;
+    cachedExtra = extra;
+    const current = Object.assign({}, cachedAnalysis);
+    current.review = Object.assign({}, current.review || {}, extra);
+    writeNotes(current);
+  }).catch(error => {
+    if (cachedKey !== extraKey) return;
+    pending.textContent = 'Дополнительные пояснения не загрузились. ' + (error && error.message ? error.message : 'Откройте пояснения ещё раз.');
+  }).finally(() => {
+    if (extraRequestKey === extraKey) extraRequestKey = '';
+  });
+}
+async function loadTickers() {
+  const list = document.getElementById('tickers');
+  const pending = document.createElement('li');
+  pending.className = 'pending';
+  pending.textContent = 'Загружаем список…';
+  list.replaceChildren(pending);
+  try {
+    const payload = await checkedJson('/api/instruments');
+    const items = (payload.instruments || []).filter(item => item.loaded);
+    list.replaceChildren();
+    if (!items.length) {
+      pending.textContent = 'Сохранённых инструментов нет.';
+      list.appendChild(pending);
+      return;
+    }
+    for (const item of items) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      if (item.symbol === symbol) button.setAttribute('aria-current', 'true');
+      const change = Number(item.change || 0);
+      const sign = change > 0 ? 'up' : change < 0 ? 'down' : '';
+      const title = document.createElement('b');
+      title.textContent = item.symbol || '';
+      const caption = document.createElement('small');
+      caption.textContent = item.name || '';
+      const left = document.createElement('span');
+      left.append(title, caption);
+      const price = document.createElement('span');
+      price.className = sign;
+      price.textContent = money(item.last);
+      button.append(left, price);
+      button.addEventListener('click', () => {
+        const next = query();
+        location.href = '/chart/' + encodeURIComponent(item.symbol) + '/view?' + next.toString();
+      });
+      li.appendChild(button);
+      list.appendChild(li);
+    }
+  } catch (error) {
+    pending.textContent = error && error.message ? error.message : 'Список инструментов не загрузился.';
+    list.replaceChildren(pending);
+  }
+}
+async function loadChart() {
+  const token = chartRequestGate.begin();
+  loadSeq = token;
+  const status = document.getElementById('status');
+  document.getElementById('g').style.visibility = 'hidden';
+  document.getElementById('older-page').disabled = true;
+  document.getElementById('newer-page').disabled = true;
+  document.getElementById('page-slider').disabled = true;
+  syncPressed('[data-tf]', 'tf', tf);
+  syncPressed('[data-period]', 'period', period);
+  status.textContent = 'Загружаем график…';
+  const search = query();
+  history.replaceState(null, '', location.pathname + '?' + search.toString());
+  try {
+    const key = analysisKey();
+    if (cachedKey && cachedKey !== key) {
+      cachedAnalysis = null;
+      cachedExtra = null;
+      cachedKey = '';
+    }
+    const reuse = !demo && cachedAnalysis && cachedKey === key;
+    const limitNote = dated(params.get('as_of')) ? 'Расчёт ограничен датой ' + dated(params.get('as_of')) + '.' : '';
+    if (!reuse) {
+      writeNotes(null);
+      clearScenarios();
+    }
+    if (reuse) {
+      status.textContent = 'Обновляю окно графика…';
+      const refreshedFigure = await checkedJson('/chart/' + symbol + '/figure?' + search.toString());
+      if (token !== loadSeq) return;
+      if (!sameChartAnalysis(refreshedFigure, cachedAnalysis)) {
+        cachedAnalysis = null;
+        cachedExtra = null;
+        cachedKey = '';
+        clearScenarios();
+        writeNotes(null);
+        status.textContent = 'Данные изменились. Обновляю расчёт…';
+        return loadChart();
+      }
+      updatePageNav(refreshedFigure);
+      figure = refreshedFigure;
+      await chartRequestGate.render(token, () => {
+        const plotReady = document.getElementById('g').data ? Plotly.react : Plotly.newPlot;
+        return plotReady('g', refreshedFigure.data, fitLayout(refreshedFigure.layout), plotConfig);
+      });
+      if (token !== loadSeq) return;
+      document.getElementById('g').style.visibility = '';
+      Plotly.Plots.resize('g');
+      resetChartView();
+      const payload = Object.assign({}, cachedAnalysis, {figure: figure});
+      if (cachedExtra) payload.review = Object.assign({}, payload.review || {}, cachedExtra);
+      writeNotes(payload);
+      const scenarios = document.getElementById('scenarios');
+      if (payload.scenario_panel) {
+        scenarios.data = payload.scenario_panel;
+      } else {
+        scenarios.data = null;
+        selectedScenario = 0;
+      }
+      applyToggles();
+      const notes = ((figure.layout && figure.layout.meta && figure.layout.meta.screen_notes) || []).join(' ');
+      status.textContent = withLimit([payload.timeframe === 'D' ? '' : 'Сценарии показаны на дневном графике. На этом интервале виден волновой счёт.', notes, reconstructionNote(payload)].filter(Boolean).join(' '), limitNote);
+      return;
+    }
+    const candlesPromise = checkedJson('/chart/' + symbol + '/candles?' + search.toString());
+    let analysisUrl = null;
+    if (!demo) {
+      const analysisQuery = new URLSearchParams();
+      analysisQuery.set('tf', tf);
+      analysisQuery.set('period', period);
+      if (page) analysisQuery.set('page', String(page));
+      if (params.get('as_of')) analysisQuery.set('as_of', params.get('as_of'));
+      analysisUrl = '/chart/' + symbol + '/analysis?' + analysisQuery.toString();
+    }
+    const candleFigure = await candlesPromise;
+    if (token !== loadSeq) return;
+    updatePageNav(candleFigure);
+    figure = candleFigure;
+    await chartRequestGate.render(token, () => {
+      const plot = document.getElementById('g').data ? Plotly.react : Plotly.newPlot;
+      return plot('g', candleFigure.data, fitLayout(candleFigure.layout), plotConfig);
+    });
+    if (token !== loadSeq) return;
+    document.getElementById('g').style.visibility = '';
+    Plotly.Plots.resize('g');
+    resetChartView();
+    applyToggles();
+    const firstNotes = ((figure.layout && figure.layout.meta && figure.layout.meta.screen_notes) || []).join(' ');
+    if (demo) { status.textContent = firstNotes; return; }
+    writeNotes(null);
+    status.textContent = withLimit(['Свечи уже на экране. Считаю волновой счёт…', firstNotes].filter(Boolean).join(' '), limitNote);
+    const payload = await checkedJson(analysisUrl);
+    if (token !== loadSeq) return;
+    if (!payload.analysis_id || !sameChartPage(figure, payload.figure)) {
+      status.textContent = 'Данные изменились во время расчёта. Обновите страницу.';
+      return;
+    }
+    if (payload.figure) {
+      const analyzedFigure = payload.figure;
+      figure = analyzedFigure;
+      await chartRequestGate.render(token, () => Plotly.react('g', analyzedFigure.data, fitLayout(analyzedFigure.layout), plotConfig));
+      if (token !== loadSeq) return;
+      resetChartView();
+    }
+    writeNotes(payload);
+    status.textContent = withLimit([payload.timeframe === 'D' ? '' : 'Сценарии показаны на дневном графике. На этом интервале виден волновой счёт.', ...(payload.screen_notes || []), reconstructionNote(payload)].filter(Boolean).join(' '), limitNote);
+    const scenarios = document.getElementById('scenarios');
+    cachedAnalysis = payload;
+    cachedKey = analysisKey();
+    cachedExtra = null;
+    if (payload.scenario_panel) {
+      scenarios.data = payload.scenario_panel;
+    } else {
+      scenarios.data = null;
+      selectedScenario = 0;
+    }
+    applyToggles();
+    requestExtraNotes();
+  } catch (error) {
+    if (token !== loadSeq) return;
+    writeNotes(null);
+    clearScenarios();
+    status.textContent = error && error.message ? error.message : 'Не удалось загрузить график.';
+  }
+}
+document.querySelectorAll('[data-tf]').forEach(button => button.addEventListener('click', () => { tf = button.dataset.tf; page = 0; loadChart(); }));
+document.querySelectorAll('[data-period]').forEach(button => button.addEventListener('click', () => { period = button.dataset.period; page = 0; loadChart(); }));
+document.getElementById('older-page').addEventListener('click', () => { page += 1; loadChart(); });
+document.getElementById('newer-page').addEventListener('click', () => { page = Math.max(0, page - 1); loadChart(); });
+document.getElementById('page-slider').addEventListener('change', event => {
+  page = Math.max(0, Number(event.target.max) - Number(event.target.value));
+  loadChart();
+});
+document.getElementById('wave-notes-box').addEventListener('toggle', requestExtraNotes);
+for (const id of ['show-fib', 'show-zigzag', 'show-projection', 'show-channel']) document.getElementById(id).addEventListener('change', applyToggles);
+document.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click', () => {
+  countView = button.dataset.count;
+  document.querySelectorAll('[data-count]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  applyToggles();
+}));
+document.getElementById('scenarios').addEventListener('scenario-selection', event => {
+  const panel = cachedAnalysis && cachedAnalysis.scenario_panel;
+  const list = panel && Array.isArray(panel.scenarios) ? panel.scenarios : [];
+  const key = event.detail && event.detail.key;
+  const index = list.findIndex(item => item.key === key);
+  selectedScenario = index >= 0 ? index : 0;
+  if (event.detail && event.detail.user && countView !== 'combination') {
+    countView = 'primary';
+    document.querySelectorAll('[data-count]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.count === 'primary')));
+  }
+  applyToggles();
+});
+document.getElementById('tickers-toggle').addEventListener('click', () => {
+  const pane = document.getElementById('ticker-pane');
+  const collapsed = pane.classList.toggle('collapsed');
+  document.getElementById('tickers-toggle').setAttribute('aria-expanded', String(!collapsed));
+  document.getElementById('tickers-toggle').textContent = collapsed ? 'Показать список инструментов' : 'Скрыть список инструментов';
+});
+function showSegmentDates() {
+  const start = dated(document.getElementById('segment-start').value);
+  const end = dated(document.getElementById('segment-end').value);
+  document.getElementById('segment-dates').textContent = start && end ? start + ' — ' + end : '';
+}
+document.getElementById('segment-start').addEventListener('change', showSegmentDates);
+document.getElementById('segment-end').addEventListener('change', showSegmentDates);
+document.getElementById('refresh-history').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  status.textContent = 'Обновляю локальную историю…';
+  try {
+    const response = await fetch('/api/markets/refresh', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ticker: symbol})});
+    const payload = await response.json();
+    if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Не удалось обновить историю.');
+    const row = (payload.journal || [])[0] || {};
+    status.textContent = 'История обновлена до ' + dated(String(row.daily_end || '').slice(0, 10)) + '. Дописано дневных свечей: ' + (row.added_daily ?? 0) + '.';
+    cachedAnalysis = null;
+    cachedExtra = null;
+    cachedKey = '';
+    loadChart();
+  } catch (error) {
+    status.textContent = error && error.message ? error.message : 'Не удалось обновить историю.';
+  }
+});
+document.getElementById('segment-run').addEventListener('click', async () => {
+  const note = document.getElementById('segment-note');
+  const button = document.getElementById('segment-run');
+  const start = document.getElementById('segment-start').value;
+  const end = document.getElementById('segment-end').value;
+  if (!start || !end) { note.textContent = 'Укажите начало и конец участка.'; return; }
+  note.textContent = 'Проверяем участок…';
+  button.disabled = true;
+  try {
+    const search = new URLSearchParams({tf: tf, start: start, end: end});
+    if (params.get('as_of')) search.set('as_of', params.get('as_of'));
+    const payload = await checkedJson('/chart/' + symbol + '/segment?' + search.toString());
+    const variants = (payload.variants || []).map(item => [item.pattern, item.direction, item.current_wave ? 'волна ' + item.current_wave : ''].filter(Boolean).join(', ')).join('; ');
+    note.textContent = (payload.note || '') + ' Варианты: ' + (variants || 'на этом участке опубликованного счёта нет') + '. ' + (payload.rank_reason || '');
+  } catch (error) {
+    note.textContent = error && error.message ? error.message : 'Не удалось проверить участок.';
+  } finally {
+    button.disabled = false;
+  }
+});
+if (params.get('start')) document.getElementById('segment-start').value = params.get('start');
+if (params.get('end')) document.getElementById('segment-end').value = params.get('end');
+showSegmentDates();
+if (params.get('start') && params.get('end')) {
+  document.getElementById('segment-run').click();
+}
+document.getElementById('zoom-in').addEventListener('click', () => zoomChart(1));
+document.getElementById('zoom-out').addEventListener('click', () => zoomChart(-1));
+document.getElementById('chart-scroll').addEventListener('input', event => {
+  viewStart = Number(event.target.value) || 0;
+  applyChartView();
+});
+document.getElementById('g').addEventListener('wheel', event => {
+  if (!figure) return;
+  event.preventDefault();
+  if (event.shiftKey) panChart(event.deltaY > 0 ? 8 : -8);
+  else zoomChart(event.deltaY < 0 ? 1 : -1);
+}, {passive:false});
+document.getElementById('g').addEventListener('pointerdown', event => {
+  if (!figure || event.button !== 0) return;
+  dragPan = {x: event.clientX, start: viewStart};
+  document.getElementById('g').setPointerCapture(event.pointerId);
+});
+document.getElementById('g').addEventListener('pointermove', event => {
+  if (!dragPan || !viewCount) return;
+  const shift = Math.round((dragPan.x - event.clientX) / Math.max(1, plotInnerWidth() / viewCount));
+  viewStart = dragPan.start + shift;
+  applyChartView();
+});
+document.getElementById('g').addEventListener('pointerup', () => { dragPan = null; });
+document.getElementById('g').addEventListener('pointercancel', () => { dragPan = null; });
+window.addEventListener('resize', () => {
+  if (!figure || !document.getElementById('g').data) return;
+  Plotly.relayout('g', fitLayout(figure.layout)).then(() => applyChartView());
+});
+loadTickers();
+loadChart();
+</script>
+</body>
+</html>

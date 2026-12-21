@@ -1,0 +1,324 @@
+[
+  {
+    "ticker": "ABRD",
+    "added_daily_iss": 2,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 27588,
+      "2H": 12302,
+      "4H": 5135,
+      "D": 3475
+    },
+    "built_2h": 12302,
+    "built_4h": 5135
+  },
+  {
+    "ticker": "DELI",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 11852,
+      "2H": 5854,
+      "4H": 2567,
+      "D": 864
+    },
+    "built_2h": 5854,
+    "built_4h": 2567
+  },
+  {
+    "ticker": "GAZP",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47665,
+      "2H": 22897,
+      "4H": 9925,
+      "D": 5386
+    },
+    "built_2h": 22897,
+    "built_4h": 9925
+  },
+  {
+    "ticker": "GEMC",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 42,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 17575,
+      "2H": 8565,
+      "4H": 3771,
+      "D": 1467
+    },
+    "built_2h": 8565,
+    "built_4h": 3771
+  },
+  {
+    "ticker": "IMOEX2",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 21738,
+      "2H": 10356,
+      "4H": 4817,
+      "D": 1753
+    },
+    "built_2h": 10356,
+    "built_4h": 4817
+  },
+  {
+    "ticker": "IMOEXF",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 24,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 13692,
+      "2H": 6719,
+      "4H": 3129,
+      "D": 899
+    },
+    "built_2h": 6719,
+    "built_4h": 3129
+  },
+  {
+    "ticker": "KAZT",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 4,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 24093,
+      "2H": 10660,
+      "4H": 4439,
+      "D": 3170
+    },
+    "built_2h": 10660,
+    "built_4h": 4439
+  },
+  {
+    "ticker": "LKOH",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47636,
+      "2H": 22880,
+      "4H": 9920,
+      "D": 5986
+    },
+    "built_2h": 22880,
+    "built_4h": 9920
+  },
+  {
+    "ticker": "MGNT",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47601,
+      "2H": 22833,
+      "4H": 9925,
+      "D": 5243
+    },
+    "built_2h": 22833,
+    "built_4h": 9925
+  },
+  {
+    "ticker": "MTLR",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 44635,
+      "2H": 21585,
+      "4H": 9316,
+      "D": 4654
+    },
+    "built_2h": 21585,
+    "built_4h": 9316
+  },
+  {
+    "ticker": "NLMK",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47617,
+      "2H": 22849,
+      "4H": 9925,
+      "D": 5326
+    },
+    "built_2h": 22849,
+    "built_4h": 9925
+  },
+  {
+    "ticker": "NVTK",
+    "added_daily_iss": 2,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47518,
+      "2H": 22783,
+      "4H": 9912,
+      "D": 5238
+    },
+    "built_2h": 22783,
+    "built_4h": 9912
+  },
+  {
+    "ticker": "OZON",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 23559,
+      "2H": 11257,
+      "4H": 4847,
+      "D": 1575
+    },
+    "built_2h": 11257,
+    "built_4h": 4847
+  },
+  {
+    "ticker": "OZPH",
+    "added_daily_iss": 2,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 10278,
+      "2H": 5129,
+      "4H": 2229,
+      "D": 687
+    },
+    "built_2h": 5129,
+    "built_4h": 2229
+  },
+  {
+    "ticker": "ROSN",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47654,
+      "2H": 22888,
+      "4H": 9922,
+      "D": 5264
+    },
+    "built_2h": 22888,
+    "built_4h": 9922
+  },
+  {
+    "ticker": "SAGO",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 20,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 19199,
+      "2H": 7395,
+      "4H": 2503,
+      "D": 4034
+    },
+    "built_2h": 7395,
+    "built_4h": 2503
+  },
+  {
+    "ticker": "SBER",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 47640,
+      "2H": 22884,
+      "4H": 9920,
+      "D": 5014
+    },
+    "built_2h": 22884,
+    "built_4h": 9920
+  },
+  {
+    "ticker": "SMLT",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 22954,
+      "2H": 11169,
+      "4H": 4811,
+      "D": 1684
+    },
+    "built_2h": 11169,
+    "built_4h": 4811
+  },
+  {
+    "ticker": "T",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 27872,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1905
+    },
+    "built_2h": 13439,
+    "built_4h": 5802
+  },
+  {
+    "ticker": "TGKA",
+    "added_daily_iss": 2,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 41965,
+      "2H": 19875,
+      "4H": 8861,
+      "D": 5086
+    },
+    "built_2h": 19875,
+    "built_4h": 8861
+  },
+  {
+    "ticker": "VSEH",
+    "added_daily_iss": 2,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 10970,
+      "2H": 5451,
+      "4H": 2378,
+      "D": 763
+    },
+    "built_2h": 5451,
+    "built_4h": 2378
+  },
+  {
+    "ticker": "X5",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 22,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 10264,
+      "2H": 5129,
+      "4H": 2246,
+      "D": 640
+    },
+    "built_2h": 5129,
+    "built_4h": 2246
+  },
+  {
+    "ticker": "YDEX",
+    "added_daily_iss": 0,
+    "added_hourly_iss": 0,
+    "added_daily_from_hours": 0,
+    "counts": {
+      "1H": 12045,
+      "2H": 5955,
+      "4H": 2603,
+      "D": 754
+    },
+    "built_2h": 5955,
+    "built_4h": 2603
+  }
+]

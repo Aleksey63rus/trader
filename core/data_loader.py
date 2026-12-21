@@ -18,6 +18,7 @@ import requests
 
 from config import ISS_MAX_RETRIES, ISS_TIMEOUT_SEC
 from core.market_data import compare_candle_border, validate_ohlcv
+from core.tls import explain_tls, verified_session
 
 log = logging.getLogger("investor.data")
 
@@ -87,8 +88,14 @@ def fetch_moex(ticker: str,
     Returns:
         DataFrame с DatetimeIndex, колонки open/high/low/close/volume
     """
-    iv_code = _INTERVAL_MAP.get(interval, 60)
-    url     = f"{ISS_BASE}/{ticker}/candles.json"
+    code = str(ticker or "").strip().upper()
+    if not code.isalnum() or not (1 <= len(code) <= 16):
+        raise ValueError("Некорректный код инструмента.")
+    interval_code = str(interval or "1H").strip().upper()
+    if interval_code not in _INTERVAL_MAP:
+        raise ValueError("Такой интервал загрузки не поддерживается.")
+    iv_code = _INTERVAL_MAP[interval_code]
+    url     = f"{ISS_BASE}/{code}/candles.json"
     frames  = []
     start   = 0
 
@@ -120,12 +127,12 @@ def fetch_moex(ticker: str,
             .sort_index()
             [["open", "high", "low", "close", "volume"]]
             .astype(float))
-    borders = fetch_candle_borders(ticker)
-    for message in compare_candle_border(ticker, borders.get("from"), borders.get("till")):
+    borders = fetch_candle_borders(code)
+    for message in compare_candle_border(code, borders.get("from"), borders.get("till")):
         log.warning(message)
     clean, warnings = validate_ohlcv(df)
     for message in warnings:
-        log.warning("%s: %s", ticker, message)
+        log.warning("%s: %s", code, message)
     return clean
 
 
@@ -134,7 +141,7 @@ def _iss_get(url: str, params: dict) -> requests.Response:
     last_error: Exception | None = None
     for attempt in range(ISS_MAX_RETRIES):
         try:
-            resp = requests.get(url, params=params, headers=_HEADERS, timeout=ISS_TIMEOUT_SEC)
+            resp = verified_session(_HEADERS["User-Agent"]).get(url, params=params, timeout=ISS_TIMEOUT_SEC)
             if resp.status_code in (429, 503) and attempt + 1 < ISS_MAX_RETRIES:
                 log.warning("ISS %s для %s, повтор %s", resp.status_code, url, attempt + 1)
                 time.sleep(delay)
@@ -149,11 +156,15 @@ def _iss_get(url: str, params: dict) -> requests.Response:
                 break
             time.sleep(delay)
             delay *= 2
-    raise requests.RequestException(f"ISS не ответил: {url}") from last_error
+    raise requests.RequestException(explain_tls(last_error) if last_error else f"ISS не ответил: {url}") from last_error
 
 
 def fetch_candle_borders(ticker: str) -> dict[str, str | None]:
     """Границы свечей ISS. Ошибка сети не останавливает уже скачанный ряд."""
+    code = str(ticker or "").strip().upper()
+    if not code.isalnum() or not (1 <= len(code) <= 16):
+        raise ValueError("Некорректный код инструмента.")
+    ticker = code
     url = (
         "https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/"
         f"securities/{ticker}/candleborders.json"

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Сценарии движения цены · Investor</title>
+  <link rel="stylesheet" href="/static/timeline.css?v=visual">
+  <script defer src="/assets/plotly.min.js"></script>
+  <script defer src="/static/plot-ru.js"></script>
+  <script defer src="/static/timeline.js?v=visual"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <span class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="9" fill="#087769"/>
+        <path d="M5 21 12 12 18 18 26 8M20 8H26V14" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>Investor</span>
+      <span class="current">Сценарии</span>
+      <a href="/">Главная</a>
+      <a href="/check">Проверка стратегии</a>
+      <button class="plain" id="help" aria-haspopup="dialog">Как читать график</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="controls">
+      <div class="segmented" aria-label="Инструмент" role="group" id="symbols">
+        <button data-symbol="SBER">Сбербанк</button><button data-symbol="IMOEX">Индекс Мосбиржи</button>
+      </div>
+      <p class="hint">Эта вкладка хранит снимок этапа E для Сбербанка и индекса Мосбиржи. Полная история всех 23 инструментов открывается отдельно.</p>
+      <p><a href="/history">Сценарии на полной истории</a></p>
+      <div class="dates">
+        <label for="date">Дата расчёта</label>
+        <div class="picker">
+          <button id="prev" aria-label="Предыдущая свеча" title="Предыдущая свеча">‹</button>
+          <span class="datebox"><span id="dayText" aria-hidden="true">Выбрать дату</span>
+            <input type="date" id="date" lang="ru" aria-label="Дата расчёта">
+          </span>
+          <button id="next" aria-label="Следующая свеча" title="Следующая свеча">›</button>
+        </div>
+        <button class="plain" id="latest">К последней дате</button>
+      </div>
+    </div>
+    <div id="live" class="live-list"></div>
+    <div role="status" id="message">Загружаем дневные свечи и сценарии…</div>
+    <div id="result" hidden>
+      <div class="headline">
+        <div><h1 id="name"></h1><span class="symbol" id="ticker"></span></div>
+        <div class="quote"><strong id="lastClose"></strong><span id="change"></span></div>
+        <span id="asOf"></span>
+      </div>
+      <div class="cards" id="cards" role="group" aria-label="Варианты движения цены"></div>
+      <div class="workspace">
+        <section class="plot" aria-label="График цены">
+          <div class="plotbar">
+            <h2>Дневные свечи</h2>
+            <div role="group" aria-label="Свечей на графике" id="bars" class="segmented small">
+              <button data-size="60">60</button><button data-size="120">120</button><button data-size="220">220</button>
+            </div>
+            <button id="reset" class="plain">Сбросить масштаб</button>
+          </div>
+          <div id="chart"></div>
+          <div class="legend">
+            <span><i class="wave"></i>Волны</span>
+            <span id="goalKey"><i class="goal"></i>Цель</span>
+            <span id="cancelKey"><i class="cancel"></i>Отмена</span>
+            <span id="issueKey"><i class="issue"></i>Дата прогноза</span>
+            <label><input type="checkbox" id="levels" checked> Включить уровни в масштаб</label>
+          </div>
+        </section>
+        <section class="facts" id="facts" aria-live="polite"></section>
+      </div>
+      <section class="foot">
+        <div id="source"></div>
+        <a id="full" href="/chart/SBER/view">Открыть полную историю</a>
+      </section>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog"><button class="plain" aria-label="Закрыть">×</button></form>
+    <h2 id="guide">Как читать сценарии</h2>
+    <p>Выберите акцию или индекс и дату. Программа покажет только те сведения, которые уже были доступны к закрытию этого дня. Стрелки переходят между торговыми днями.</p>
+    <p><b>Свеча</b> показывает цену открытия и закрытия, максимум и минимум за день. Зелёная свеча означает, что цена закрытия выше цены открытия. Линии волн соединяют поворотные точки одного из возможных объяснений движения цены.</p>
+    <p><b>Основной сценарий</b> идёт первым по правилам волнового анализа. При загрузке открыт первый ещё действующий вариант, если он есть. Выбор карточки меняет разметку на графике.</p>
+    <p><b>Цель</b> — ближайший уровень в нужную сторону, который цена ещё не достигала с начала этой волны на дату выпуска. Уровни на экране округлены. Расчёт использует точные значения.</p>
+    <p><b>Отмена</b> прекращает проверку сценария. Если цена коснулась обеих границ в один день, дневная свеча не позволяет определить порядок. Такой случай входит в общее число наблюдений без зачёта успеха.</p>
+    <p><b>Вероятность</b> относится только к достижению цели раньше отмены. Варианты могут исполняться одновременно. Складывать их проценты нельзя. Здесь показаны результаты прошлого, без торговых рекомендаций.</p>
+  </dialog>
+</body>
+</html>

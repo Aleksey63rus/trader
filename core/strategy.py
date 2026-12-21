@@ -65,8 +65,8 @@ SCHEMES: dict[str, SteppedTPScheme] = {
     "C": SteppedTPScheme((0.25, 0.25, 0.25, 0.25), (1.0, 1.8, 3.0, 5.0), "25/25/25/25 @ R1/1.8/3/5"),
     "D": SteppedTPScheme((0.50, 0.20, 0.20, 0.10), (1.0, 1.8, 3.0, 5.0), "50/20/20/10 @ R1/1.8/3/5"),
     "E": SteppedTPScheme((0.40, 0.35, 0.25),       (1.0, 2.0, 4.0),       "40/35/25 @ R1/2/4"),
-    "F": SteppedTPScheme((0.50, 0.30, 0.20),       (0.8, 1.8, 3.5),       "50/30/20 @ R0.8/1.8/3.5 [BEST WR]"),
-    "G": SteppedTPScheme((0.60, 0.40),             (0.8, 2.0),             "60/40 @ R0.8/2.0 [Early]"),
+    "F": SteppedTPScheme((0.50, 0.30, 0.20),       (0.8, 1.8, 3.5),       "50/30/20 при отношении 0,8/1,8/3,5"),
+    "G": SteppedTPScheme((0.60, 0.40),             (0.8, 2.0),             "60/40 при отношении 0,8/2,0"),
 }
 
 
@@ -110,8 +110,9 @@ class SignalGenerator:
         vol_r = volume_ratio(df, 20)
         at_r  = at5 / at14
 
-        hour = pd.Series(df.index.hour,       index=df.index)
-        dow  = pd.Series(df.index.dayofweek,  index=df.index)
+        stamps = pd.DatetimeIndex(df.index)
+        hour = pd.Series(stamps.hour, index=df.index)
+        dow  = pd.Series(stamps.day_of_week, index=df.index)
 
         ema20_slope = (e20 - e20.shift(3)) / e20.shift(3).replace(0, np.nan) * 100
 
@@ -147,7 +148,8 @@ class SignalGenerator:
         signal_raw = er_base & (cl_a | cl_b | cl_c)
 
         # Deduplicate consecutive signals
-        signal = signal_raw & ~signal_raw.shift(1).fillna(False)
+        previous_signal = signal_raw.shift(1, fill_value=False).astype(bool)
+        signal = signal_raw.astype(bool) & ~previous_signal
 
         # ── SL / risk ─────────────────────────────────────────────────────────
         sl_raw = c - self.VOL_SL * at14

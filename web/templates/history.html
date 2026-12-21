@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Сценарии на полной истории</title>
+<script src="/static/scenarios-ru.js?v=scenario"></script>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --panel:#111a2b; --line:#243044; --text:#e8edf5; --dim:#93a0b5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Segoe UI", sans-serif; }
+  a { color:#9ec5ff; }
+  button, select, input[type=date] { font:inherit; color:var(--text); background:#182338; border:1px solid var(--line); border-radius:6px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid #3d8ec4; outline-offset:2px; }
+  main { max-width:1280px; margin:0 auto; padding:20px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  .bar button, .bar select { padding:6px 10px; cursor:pointer; }
+  .bar button, .bar label { white-space:nowrap; flex:0 0 auto; }
+  #chart { min-height:520px; height:58vh; }
+  .note { color:var(--dim); }
+  .warn { color:#f5d38a; }
+  wave-scenarios-ru[hidden] { display:none !important; }
+  .journal { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:16px 0; }
+  .journal summary { cursor:pointer; font-weight:600; }
+  .journal textarea { display:block; width:100%; max-width:720px; min-height:72px; padding:8px; margin-top:6px; color:var(--text); background:#182338; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .journal button { padding:6px 10px; cursor:pointer; }
+  .journal button:disabled { opacity:.5; cursor:not-allowed; }
+  .journal li { margin:8px 0; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Главная</a> · <a href="/scenarios">Снимок этапа E</a> · <a href="/scan">Обзор</a> · <a href="/chart/SBER/view">График</a></p>
+  <h1>Сценарии на полной истории</h1>
+  <p class="note">Это историческая реконструкция текущей версией программы по сохранённым свечам, а не запись прогноза, сделанная в прошлом. Расчёт на выбранную дату берёт только свечи, доступные к этому закрытию. Снимок этапа E для Сбербанка и индекса Мосбиржи открывается отдельно.</p>
+  <p class="note">Кнопки переходят по сохранённым дневным свечам, включая выходные сессии. Отсутствие свечи само по себе не означает, что биржа была закрыта.</p>
+  <div class="bar">
+    <label>Инструмент
+      <select id="symbol"></select>
+    </label>
+    <button type="button" id="prev">Предыдущая свеча</button>
+    <label>Дата расчёта (дд.мм.гггг)
+      <input type="date" id="as-of" lang="ru"/>
+    </label>
+    <button type="button" id="next">Следующая свеча</button>
+    <button type="button" id="latest">К последней дате</button>
+  </div>
+  <p class="note" id="date-ru"></p>
+  <p id="status" role="status">Загружаем полную историю…</p>
+  <p class="note" id="reconstruction-status" role="status"></p>
+  <p class="warn" id="quality-notes" role="status"></p>
+  <div id="chart"></div>
+  <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
+  <p class="note" id="source"></p>
+  <details class="journal" id="journal">
+    <summary>Локальный журнал</summary>
+    <p class="note">Реконструкция сохраняется на этом компьютере автоматически при первом открытии даты. Запись «сейчас» фиксирует текущую разметку по последней доступной свече и не делает её прошлым прогнозом. Существующие записи не перезаписываются.</p>
+    <div class="bar">
+      <button type="button" id="save-reconstruction" disabled>Сохранить реконструкцию</button>
+      <button type="button" id="save-current" disabled>Зафиксировать сейчас</button>
+    </div>
+    <label for="journal-note">Отдельная заметка</label>
+    <textarea id="journal-note" maxlength="2000" placeholder="Ваше наблюдение о выбранной дате"></textarea>
+    <p><button type="button" id="save-note" disabled>Сохранить заметку</button></p>
+    <p id="journal-status" class="note" role="status" aria-live="polite"></p>
+    <ul id="journal-entries"></ul>
+  </details>
+</main>
+<script src="/assets/plotly.min.js"></script>
+<script src="/static/plot-ru.js"></script>
+<script src="/static/history-request.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const status = document.getElementById('status');
+const symbolBox = document.getElementById('symbol');
+const dateBox = document.getElementById('as-of');
+let current = null;
+const requestGate = new HistoryRequestGate();
+const journal = document.getElementById('journal');
+const journalStatus = document.getElementById('journal-status');
+let journalBusy = false;
+
+function dated(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) ? String(value).split('-').reverse().join('.') : '';
+}
+function historyPriceRange(candles, points) {
+  const lows = candles.map(row => Number(row[3]));
+  const highs = candles.map(row => Number(row[2]));
+  let low = Math.min.apply(null, lows);
+  let high = Math.max.apply(null, highs);
+  const span = Math.max(high - low, Math.abs(high) * 0.02, 1e-6);
+  points.forEach(point => {
+    const price = Number(point[1]);
+    if (price >= low - span * 0.2 && price <= high + span * 0.2) {
+      low = Math.min(low, price);
+      high = Math.max(high, price);
+    }
+  });
+  const pad = span * 0.08;
+  return [low - pad, high + pad];
+}
+function wavePositions(points) {
+  return points.map((point, index, all) => {
+    const price = point[1];
+    const previous = index ? all[index - 1][1] : price;
+    const following = index + 1 < all.length ? all[index + 1][1] : price;
+    return (price <= previous && price <= following) ? 'bottom center' : 'top center';
+  });
+}
+async function drawHistoryChart(candles, scenario, panel) {
+  const traces = [{
+    type: 'candlestick',
+    x: candles.map(row => row[0]),
+    open: candles.map(row => row[1]),
+    high: candles.map(row => row[2]),
+    low: candles.map(row => row[3]),
+    close: candles.map(row => row[4]),
+    name: 'Свечи',
+    increasing: {line: {color: '#26a69a'}, fillcolor: '#26a69a'},
+    decreasing: {line: {color: '#ef5350'}, fillcolor: '#ef5350'},
+  }];
+  const first = candles.length ? candles[0][0] : '';
+  const last = candles.length ? candles[candles.length - 1][0] : '';
+  const rawPoints = (scenario && scenario.points) || [];
+  const labeled = rawPoints.map((point, index) => [point[0], point[1], index ? String(index) : '']);
+  const points = labeled.filter((point, index, all) => {
+    if (point[0] >= first && point[0] <= last) return true;
+    const previous = index ? all[index - 1][0] : '';
+    const following = index + 1 < all.length ? all[index + 1][0] : '';
+    return (point[0] < first && following >= first) || (point[0] > last && previous <= last);
+  });
+  if (points.length) {
+    traces.push({
+      type: 'scatter',
+      x: points.map(point => point[0]),
+      y: points.map(point => point[1]),
+      mode: 'lines+markers+text',
+      name: 'Волны',
+      text: points.map(point => point[2]),
+      textposition: wavePositions(points),
+      textfont: {color: '#e8edf5', size: 13},
+      cliponaxis: false,
+      line: {color: '#f8fafc', width: 2},
+      marker: {size: 7, color: '#f8fafc'},
+    });
+  }
+  const target = typeof scenario?.target === 'number' && scenario.target > 0 ? scenario.target : null;
+  const cancel = typeof scenario?.cancel === 'number' && scenario.cancel > 0 ? scenario.cancel : null;
+  const levelPoints = points.slice();
+  if (Number.isFinite(target)) levelPoints.push([last, target]);
+  if (Number.isFinite(cancel)) levelPoints.push([last, cancel]);
+  const shapes = [];
+  const annotations = [];
+  if (Number.isFinite(target) && first && last) {
+    shapes.push({type: 'line', xref: 'x', yref: 'y', x0: first, x1: last, y0: target, y1: target, line: {color: '#26a69a', width: 1, dash: 'dash'}});
+    annotations.push({x: first, y: target, xref: 'x', yref: 'y', text: 'Цель ' + target.toFixed(2).replace('.', ','), showarrow: false, xanchor: 'left', yanchor: 'bottom', font: {color: '#26a69a', size: 12}});
+  }
+  if (Number.isFinite(cancel) && first && last) {
+    shapes.push({type: 'line', xref: 'x', yref: 'y', x0: first, x1: last, y0: cancel, y1: cancel, line: {color: '#ef5350', width: 1, dash: 'dash'}});
+    annotations.push({x: first, y: cancel, xref: 'x', yref: 'y', text: 'Отмена ' + cancel.toFixed(2).replace('.', ','), showarrow: false, xanchor: 'left', yanchor: 'top', font: {color: '#ef5350', size: 12}});
+  }
+  const volumes = candles.map(row => Number(row[5] || 0));
+  const zeroVolume = volumes.every(value => !value);
+  traces.push({
+    type: zeroVolume ? 'scatter' : 'bar',
+    x: candles.map(row => row[0]),
+    y: zeroVolume ? volumes.map(() => 0) : volumes,
+    name: 'Объём',
+    yaxis: 'y2',
+    marker: {color: candles.map(row => Number(row[4]) >= Number(row[1]) ? '#26a69a' : '#ef5350')},
+    hovertemplate: zeroVolume ? 'Объём нулевой<extra></extra>' : 'Объём %{y:,.0f}<extra></extra>',
+  });
+  const layout = {
+    paper_bgcolor: '#0b1220',
+    plot_bgcolor: '#0b1220',
+    font: {color: '#e8edf5'},
+    margin: {t: 24, b: 32, l: 48, r: 16},
+    grid: {rows: 2, columns: 1, pattern: 'independent', roworder: 'top to bottom'},
+    xaxis: {rangeslider: {visible: false}, domain: [0, 1], anchor: 'y'},
+    yaxis: {title: panel.unit === 'POINT' ? 'Цена, пункты' : 'Цена, ₽', domain: [0.28, 1], range: historyPriceRange(candles, levelPoints)},
+    yaxis2: {title: 'Объём', domain: [0, 0.22], showgrid: false, showticklabels: !zeroVolume},
+    showlegend: false,
+    shapes: shapes,
+    annotations: annotations.concat(zeroVolume ? [{text: 'Объём в этом ряду нулевой', xref: 'paper', yref: 'paper', x: 0.5, y: 0.08, showarrow: false, font: {color: '#f5d38a', size: 13}}] : []),
+  };
+  await Plotly.react('chart', traces, layout, {responsive: true, locale: 'ru', displaylogo: false, displayModeBar: false});
+}
+function showDate() {
+  document.getElementById('date-ru').textContent = dated(dateBox.value) ? 'Выбрано ' + dated(dateBox.value) : '';
+}
+async function checkedJson(url) {
+  const response = await fetch(url);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(typeof payload.detail === 'string' ? payload.detail : 'Не удалось загрузить расчёт.');
+  return payload;
+}
+async function loadSymbols() {
+  const payload = await checkedJson('/api/instruments');
+  const items = (payload.instruments || []).filter(item => item.loaded);
+  symbolBox.replaceChildren();
+  for (const item of items) {
+    const option = document.createElement('option');
+    option.value = item.symbol;
+    option.textContent = (item.name || item.symbol) + ' · ' + item.symbol;
+    symbolBox.appendChild(option);
+  }
+  const wanted = (params.get('symbol') || 'SBER').toUpperCase();
+  if ([...symbolBox.options].some(option => option.value === wanted)) symbolBox.value = wanted;
+}
+async function loadDay(asOf) {
+  const token = requestGate.begin();
+  const requestedSymbol = symbolBox.value;
+  current = null;
+  updateJournalButtons();
+  document.getElementById('journal-entries').replaceChildren();
+  journalStatus.textContent = '';
+  document.getElementById('prev').disabled = true;
+  document.getElementById('next').disabled = true;
+  document.getElementById('scenarios').hidden = true;
+  document.getElementById('chart').style.visibility = 'hidden';
+  document.getElementById('quality-notes').textContent = '';
+  document.getElementById('reconstruction-status').textContent = '';
+  document.getElementById('source').textContent = '';
+  status.textContent = 'Считаю сценарии на выбранную дату…';
+  try {
+    const query = new URLSearchParams();
+    if (asOf) query.set('as_of', asOf);
+    const payload = await checkedJson('/api/live-scenarios/' + encodeURIComponent(requestedSymbol) + '?' + query.toString());
+    if (!requestGate.isCurrent(token)) return;
+    const panel = payload.scenario_panel;
+    const candles = payload.candles || [];
+    const chosen = (panel.scenarios || [])[0] || {};
+    await requestGate.render(token, () => drawHistoryChart(candles, chosen, panel));
+    if (!requestGate.isCurrent(token)) return;
+    current = payload;
+    updateJournalButtons();
+    dateBox.min = payload.first;
+    dateBox.max = payload.last;
+    dateBox.value = panel.asOf;
+    showDate();
+    document.getElementById('prev').disabled = !payload.previous;
+    document.getElementById('next').disabled = !payload.next;
+    const scenarios = document.getElementById('scenarios');
+    scenarios.hidden = false;
+    scenarios.data = panel;
+    scenarios.onscenario = chosen;
+    document.getElementById('chart').style.visibility = '';
+    document.getElementById('source').textContent =
+      'Полная история Мосбиржи до ' + dated(payload.last) + '. Цены без поправок на выплаты. Свеча выпуска и последняя свеча расчёта указаны в карточке.';
+    document.getElementById('quality-notes').textContent = (payload.quality_notes || []).join(' ');
+    const reconstruction = payload.reconstruction || {};
+    const saved = reconstruction.saved_at ? ' ' + journalTime(reconstruction.saved_at) + '.' : '';
+    document.getElementById('reconstruction-status').textContent =
+      reconstruction.status === 'saved' ? 'Реконструкция автоматически сохранена.' + saved :
+      reconstruction.status === 'reused' ? 'Показана ранее сохранённая реконструкция.' + saved :
+      reconstruction.status === 'code_changed' ? 'Версия программы изменилась: перезапустите приложение для сохранения реконструкции.' :
+      reconstruction.status === 'unavailable' ? 'Реконструкцию не удалось сохранить в локальном журнале.' : '';
+    status.textContent = 'Расчёт на ' + dated(panel.asOf) + '. Более поздние свечи в этот разбор не входят.';
+    history.replaceState(null, '', '/history?symbol=' + encodeURIComponent(requestedSymbol) + '&as_of=' + panel.asOf);
+    if (journal.open) refreshJournal(requestedSymbol, token);
+  } catch (error) {
+    if (requestGate.isCurrent(token)) status.textContent = error.message || 'Не удалось загрузить расчёт.';
+  }
+}
+function updateJournalButtons() {
+  const ready = Boolean(current) && !journalBusy;
+  document.getElementById('save-reconstruction').disabled = !ready;
+  document.getElementById('save-note').disabled = !ready;
+  document.getElementById('save-current').disabled = !ready || current.scenario_panel.asOf !== current.last;
+}
+function journalTime(value) {
+  const stamp = new Date(value);
+  return Number.isNaN(stamp.getTime()) ? 'время не установлено' :
+    stamp.toLocaleString('ru-RU', {timeZone:'Europe/Moscow', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}) + ' МСК';
+}
+function renderJournal(entries) {
+  const list = document.getElementById('journal-entries');
+  list.replaceChildren();
+  if (!entries.length) { const li=document.createElement('li'); li.textContent='Записей для этого инструмента пока нет.'; list.appendChild(li); return; }
+  const names={reconstruction:'Реконструкция',captured_now:'Зафиксировано сейчас',note:'Ручная заметка'};
+  for (const entry of entries) {
+    const li=document.createElement('li'), details=document.createElement('details'), summary=document.createElement('summary');
+    summary.textContent=((entry.kind === 'reconstruction' && entry.payload?.automatic) ? 'Автоматическая реконструкция' : (names[entry.kind] || 'Запись'))+' · свеча '+dated(entry.as_of)+' · сохранено '+journalTime(entry.saved_at);
+    details.appendChild(summary);
+    const content=entry.payload || {};
+    if (entry.kind === 'note') { const p=document.createElement('p'); p.textContent=content.text || ''; details.appendChild(p); }
+    else {
+      const panel=content.panel || {};
+      for (const [index, scenario] of (panel.scenarios || []).entries()) {
+        const p=document.createElement('p');
+        const direction=scenario.direction==='up'?'рост':scenario.direction==='down'?'снижение':'направление не определено';
+        const unit=panel.unit==='POINT'?' п.':' ₽';
+        const digits=Number.isInteger(panel.decimals)?panel.decimals:2;
+        const number=value=>typeof value==='number'&&Number.isFinite(value)?value.toLocaleString('ru-RU', {maximumFractionDigits:digits})+unit:'не указана';
+        p.textContent=(index===0?'Основной вариант':'Другой вариант')+': '+direction+'; цель '+number(scenario.target)+'; отмена '+number(scenario.cancel)+'.';
+        details.appendChild(p);
+      }
+      if (!(panel.scenarios || []).length) { const p=document.createElement('p'); p.textContent='На сохранённом срезе варианты не найдены.'; details.appendChild(p); }
+      const label=document.createElement('p'); label.className='note';
+      label.textContent='Это сохранённая разметка, а не проверенная вероятность и не подтверждение будущего движения.';
+      details.appendChild(label);
+    }
+    for (const warning of content.data_quality_notes || []) { const p=document.createElement('p'); p.className='warn'; p.textContent=warning; details.appendChild(p); }
+    li.appendChild(details); list.appendChild(li);
+  }
+}
+async function refreshJournal(symbol, token) {
+  try {
+    const result=await checkedJson('/api/replay-journal?symbol='+encodeURIComponent(symbol));
+    if (requestGate.isCurrent(token) && current && symbolBox.value===symbol) renderJournal(result.entries || []);
+  } catch(error) { if(requestGate.isCurrent(token)) journalStatus.textContent=error.message; }
+}
+async function saveJournal(kind) {
+  if (!current || journalBusy) return;
+  const selected=current, symbol=symbolBox.value, token=requestGate.version, note=document.getElementById('journal-note').value;
+  if (kind==='note' && !note.trim()) { journalStatus.textContent='Введите текст заметки.'; return; }
+  journalBusy=true; updateJournalButtons(); journalStatus.textContent='Сверяем срез и сохраняем…';
+  try {
+    const response=await fetch('/api/replay-journal', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind, symbol, as_of:selected.scenario_panel.asOf, daily_sha256:selected.scenario_panel.daily_data_sha256,
+                           code_sha256:selected.code_sha256, panel_sha256:selected.panel_sha256, note:kind==='note'?note:''})});
+    const payload=await response.json();
+    if (!response.ok) throw new Error(typeof payload.detail==='string'?payload.detail:'Не удалось сохранить запись.');
+    if (requestGate.isCurrent(token) && symbolBox.value===symbol) {
+      journalStatus.textContent='Запись сохранена. Дата сохранения и дата свечи указаны отдельно.';
+      if(kind==='note') document.getElementById('journal-note').value='';
+      await refreshJournal(symbol, token);
+    }
+  } catch(error) { if(requestGate.isCurrent(token)) journalStatus.textContent=error.message || 'Не удалось сохранить запись.'; }
+  finally { journalBusy=false; updateJournalButtons(); }
+}
+journal.addEventListener('toggle', () => { if(journal.open && current) refreshJournal(symbolBox.value, requestGate.version); });
+document.getElementById('save-reconstruction').addEventListener('click', () => saveJournal('reconstruction'));
+document.getElementById('save-current').addEventListener('click', () => saveJournal('captured_now'));
+document.getElementById('save-note').addEventListener('click', () => saveJournal('note'));
+symbolBox.addEventListener('change', () => loadDay());
+dateBox.addEventListener('change', () => { showDate(); loadDay(dateBox.value); });
+document.getElementById('prev').addEventListener('click', () => current && current.previous && loadDay(current.previous));
+document.getElementById('next').addEventListener('click', () => current && current.next && loadDay(current.next));
+document.getElementById('latest').addEventListener('click', () => loadDay());
+document.getElementById('scenarios').addEventListener('scenario-selection', event => {
+  if (!current) return;
+  const key = event.detail && event.detail.key;
+  const chosen = (current.scenario_panel.scenarios || []).find(item => item.key === key) || (current.scenario_panel.scenarios || [])[0] || {};
+  const selected = current;
+  const token = requestGate.version;
+  requestGate.render(token, () => drawHistoryChart(selected.candles || [], chosen, selected.scenario_panel))
+    .catch(error => { if (requestGate.isCurrent(token)) status.textContent = error.message; });
+});
+loadSymbols().then(() => loadDay(params.get('as_of'))).catch(error => { status.textContent = error.message; });
+</script>
+</body>
+</html>

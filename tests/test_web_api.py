@@ -25,14 +25,18 @@ CSV_CONTENT = textwrap.dedent("""\
 
 
 @pytest.fixture(autouse=True)
-def reset_state():
-    """Reset global state between tests."""
+def reset_state(tmp_path, monkeypatch):
+    """Reset global state between tests and keep the user's uploaded.csv untouched."""
+    monkeypatch.setenv("INVESTOR_UPLOAD_PATH", str(tmp_path / "uploaded.csv"))
     _state["df"]      = None
     _state["ticker"]  = ""
     _state["result"]  = None
     _state["compare"] = None
     _state["equity"]  = []
     _state["trades"]  = []
+    _state["result_json"] = None
+    _state["compare_json"] = None
+    _state["scheme"] = ""
     yield
 
 
@@ -58,7 +62,16 @@ class TestIndex:
 
     def test_contains_title(self):
         r = client.get("/")
-        assert "Momentum Filter Trader" in r.text
+        assert "Волновой анализ" in r.text
+        assert "/scan" in r.text
+        assert "/chart/SBER/view" in r.text
+        assert "/chart/X5/view" not in r.text
+        assert "Открыть график" in r.text
+        assert "/check" in r.text
+        check = client.get("/check")
+        assert check.status_code == 200
+        assert "fitHomeChart" in check.text
+        assert "displayModeBar:false" in check.text
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -116,6 +129,39 @@ class TestUpload:
             files={"file": ("bad.csv", b"not,a,valid,file\n", "text/csv")},
         )
         assert r.status_code == 400
+
+    def test_instruments_lists_loaded_history(self):
+        response = client.get("/api/instruments")
+        assert response.status_code == 200
+        symbols = {row["symbol"] for row in response.json()["instruments"] if row.get("loaded")}
+        assert "X5" in symbols
+        assert "SBER" in symbols
+        assert "IMOEX" not in symbols
+
+    def test_date_after_snapshot_is_not_a_live_quote(self):
+        response = client.get("/chart/X5/analysis", params={"as_of": "2026-12-31"})
+        assert response.status_code == 400
+        assert "котировка" in response.json()["detail"]
+
+    def test_csv_path_outside_data_is_rejected(self):
+        response = client.post("/api/backtest", json={"scheme": "F", "csv_path": "C:/Windows/win.ini"})
+        assert response.status_code == 400
+        assert "CSV" in response.json()["detail"]
+
+    def test_download_rejects_bad_ticker(self):
+        response = client.post("/api/download", json={"ticker": "../SBER", "days": 10, "interval": "1H"})
+        assert response.status_code == 400
+
+    def test_invalid_csv_keeps_previous_file(self, tmp_path, monkeypatch):
+        destination = tmp_path / "uploaded.csv"
+        destination.write_text("прежняя история\n", encoding="utf-8")
+        monkeypatch.setenv("INVESTOR_UPLOAD_PATH", str(destination))
+        response = client.post(
+            "/api/upload",
+            files={"file": ("bad.csv", b"not,a,valid,file\n", "text/csv")},
+        )
+        assert response.status_code == 400
+        assert destination.read_text(encoding="utf-8") == "прежняя история\n"
 
     def test_state_updated_after_upload(self):
         upload_csv()

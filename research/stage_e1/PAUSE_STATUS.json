@@ -1,0 +1,62 @@
+{
+  "status": "paused",
+  "research_complete": false,
+  "paused_at": "2026-12-21T03:39:00+04:00",
+  "reason": "Исследовательский контур E.1 временно приостановлен в пользу разработки хорошей рабочей версии Investor.",
+  "rules_version": "TE-2026-12",
+  "protocol": "docs/STAGE_E1_PROTOCOL.md",
+  "timeframe": "D",
+  "week_policy": "W-FRI",
+  "horizon_bars": 20,
+  "warmup_bars": 80,
+  "rank_working": "score",
+  "mtf": true,
+  "workers_at_pause": 8,
+  "stopped_process": {
+    "command": "python research/run_stage_e1.py --symbols MTLR,SBER,TGKA,MGNT,NVTK,ROSN,NLMK,GAZP,LKOH --workers 8",
+    "python_pid": 31152,
+    "stopped_after": "MGNT",
+    "next_symbol_not_started": "NVTK"
+  },
+  "scenario_queue": {
+    "status": "blocked",
+    "job_id": "c3ff1129ddcc4ca7800464261845c93e",
+    "wait_pid": 31152,
+    "waiter_pid": 27964,
+    "log": "research/scenario_event_v1/queue-c3ff1129ddcc4ca7800464261845c93e.log",
+    "note": "Ожидающий процесс остановлен до завершения E.1, чтобы очередь не стартовала сама."
+  },
+  "completed": [
+    "ABRD", "DELI", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "MGNT", "MTLR", "OZON",
+    "OZPH", "SAGO", "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX"
+  ],
+  "remaining": ["NVTK", "ROSN", "NLMK", "GAZP", "LKOH"],
+  "mgnt_check": {
+    "summary": "research/stage_e1/markets/MGNT_summary.json",
+    "episodes": "research/stage_e1/markets/MGNT_episodes.json",
+    "bars": 5243,
+    "analyzed_bars": 5163,
+    "episodes_count": 1897,
+    "start": "2006-05-16",
+    "end": "2026-12-18",
+    "snapshot": "MGNT:f3ba833cf3f06683:TE-2026-12",
+    "snapshot_matches_live_file": true,
+    "daily_data_sha256_in_summary": null,
+    "live_daily_data_sha256": "daf67fdf4184afe18f33d346a56ac8e6b10e38f53d7c0b1f9bb0a69180f2d65b",
+    "elapsed_sec": 15977.186,
+    "bad_ohlc": 0
+  },
+  "resume": {
+    "skip_rule": "research/run_stage_e1.py пропускает тикер, если уже есть research/stage_e1/markets/{TICKER}_summary.json и не указан --force.",
+    "command": "python research/run_stage_e1.py --symbols NVTK,ROSN,NLMK,GAZP,LKOH --workers 8",
+    "do_not_use_force": true
+  },
+  "preserved": [
+    "research/stage_e1/markets/",
+    "research/stage_e/",
+    "data/research/SBER_ISS_D.csv",
+    "data/research/IMOEX_ISS_D.csv",
+    "docs/STAGE_E1_PROTOCOL.md",
+    "docs/STAGE_E_PROTOCOL.md"
+  ]
+}

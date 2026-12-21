@@ -1,0 +1,385 @@
+{
+  "created_at_utc": "2026-12-20T18:26:26.335316+00:00",
+  "symbol": "IMOEX2",
+  "days": [
+    {
+      "date": "2025-07-07",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2025-07-07 00:00:00",
+          "last_ts": "2025-07-07 00:00:00",
+          "open": 2803.4,
+          "high": 2794.88,
+          "low": 2753.69,
+          "close": 2755.38,
+          "volume": 0.0,
+          "value": 65675492062.88
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2025-07-07 07:00:00",
+          "last_ts": "2025-07-07 23:00:00",
+          "open": 2794.88,
+          "high": 2794.88,
+          "low": 2753.69,
+          "close": 2755.38,
+          "volume": 0.0,
+          "value": 65675492062.88
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2025-07-07 07:00:00",
+          "last_ts": "2025-07-07 23:50:00",
+          "open": 2794.88,
+          "high": 2794.88,
+          "low": 2753.69,
+          "close": 2755.38,
+          "volume": 0.0,
+          "value": 65675492062.88
+        },
+        "1M": {
+          "bars": 988,
+          "first_ts": "2025-07-07 07:00:00",
+          "last_ts": "2025-07-07 23:50:00",
+          "open": 2794.88,
+          "high": 2794.88,
+          "low": 2753.69,
+          "close": 2755.38,
+          "volume": 0.0,
+          "value": 65675492062.88
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2025-07-07-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2025-07-07&till=2025-07-07&iss.meta=off&interval=24",
+          "sha256": "fc98cf6df59a1b9917e08032d7e5c15d3f541a64a4d5bd5acaf0747a7c1b6b01"
+        },
+        {
+          "file": "2025-07-07-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2025-07-07&till=2025-07-07&iss.meta=off",
+          "sha256": "23e5a17416a8075f095ca211c2c28c5625295a5ff237e8695d5d4579f5c8d71a"
+        }
+      ]
+    },
+    {
+      "date": "2025-07-21",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2025-07-21 00:00:00",
+          "last_ts": "2025-07-21 00:00:00",
+          "open": 2801.41,
+          "high": 2839.53,
+          "low": 2804.14,
+          "close": 2820.41,
+          "volume": 0.0,
+          "value": 103211077321.91
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2025-07-21 07:00:00",
+          "last_ts": "2025-07-21 23:00:00",
+          "open": 2821.28,
+          "high": 2839.53,
+          "low": 2804.14,
+          "close": 2820.41,
+          "volume": 0.0,
+          "value": 103211077321.91
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2025-07-21 07:00:00",
+          "last_ts": "2025-07-21 23:50:00",
+          "open": 2821.28,
+          "high": 2839.53,
+          "low": 2804.14,
+          "close": 2820.41,
+          "volume": 0.0,
+          "value": 103211077321.91
+        },
+        "1M": {
+          "bars": 988,
+          "first_ts": "2025-07-21 07:00:00",
+          "last_ts": "2025-07-21 23:50:00",
+          "open": 2821.28,
+          "high": 2839.53,
+          "low": 2804.14,
+          "close": 2820.41,
+          "volume": 0.0,
+          "value": 103211077321.91
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2025-07-21-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2025-07-21&till=2025-07-21&iss.meta=off&interval=24",
+          "sha256": "62f214b0816270a7aeb72fc0eba2efb1db4fe3cd81b13926ba1a0ba52ec56bdf"
+        },
+        {
+          "file": "2025-07-21-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2025-07-21&till=2025-07-21&iss.meta=off",
+          "sha256": "926afe9469f87a8ef857478345d3cbe87dd3a95c95d1545af6fe8b824a182d68"
+        }
+      ]
+    },
+    {
+      "date": "2025-08-25",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2025-08-25 00:00:00",
+          "last_ts": "2025-08-25 00:00:00",
+          "open": 2903.22,
+          "high": 2897.35,
+          "low": 2857.97,
+          "close": 2887.18,
+          "volume": 0.0,
+          "value": 60538064803.15
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2025-08-25 07:00:00",
+          "last_ts": "2025-08-25 23:00:00",
+          "open": 2896.42,
+          "high": 2897.35,
+          "low": 2857.97,
+          "close": 2887.18,
+          "volume": 0.0,
+          "value": 60538064803.15
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2025-08-25 07:00:00",
+          "last_ts": "2025-08-25 23:50:00",
+          "open": 2896.42,
+          "high": 2897.35,
+          "low": 2857.97,
+          "close": 2887.18,
+          "volume": 0.0,
+          "value": 60538064803.15
+        },
+        "1M": {
+          "bars": 988,
+          "first_ts": "2025-08-25 07:00:00",
+          "last_ts": "2025-08-25 23:50:00",
+          "open": 2896.42,
+          "high": 2897.35,
+          "low": 2857.97,
+          "close": 2887.18,
+          "volume": 0.0,
+          "value": 60538064803.15
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2025-08-25-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2025-08-25&till=2025-08-25&iss.meta=off&interval=24",
+          "sha256": "fd4fb03a5d873d79d4ab7c20d6de6fa69f2f7a88d4712393ee039a4899931616"
+        },
+        {
+          "file": "2025-08-25-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2025-08-25&till=2025-08-25&iss.meta=off",
+          "sha256": "8162371ecb4ef5b3cf4081223c931bd58d35151638657ff841a5a087a086c13d"
+        }
+      ]
+    },
+    {
+      "date": "2025-09-08",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2025-09-08 00:00:00",
+          "last_ts": "2025-09-08 00:00:00",
+          "open": 2903.24,
+          "high": 2926.25,
+          "low": 2904.06,
+          "close": 2923.19,
+          "volume": 0.0,
+          "value": 53293667413.38
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2025-09-08 07:00:00",
+          "last_ts": "2025-09-08 23:00:00",
+          "open": 2905.95,
+          "high": 2926.25,
+          "low": 2904.06,
+          "close": 2923.19,
+          "volume": 0.0,
+          "value": 53293667413.38
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2025-09-08 07:00:00",
+          "last_ts": "2025-09-08 23:50:00",
+          "open": 2905.95,
+          "high": 2926.25,
+          "low": 2904.06,
+          "close": 2923.19,
+          "volume": 0.0,
+          "value": 53293667413.38
+        },
+        "1M": {
+          "bars": 988,
+          "first_ts": "2025-09-08 07:00:00",
+          "last_ts": "2025-09-08 23:50:00",
+          "open": 2905.95,
+          "high": 2926.25,
+          "low": 2904.06,
+          "close": 2923.19,
+          "volume": 0.0,
+          "value": 53293667413.38
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2025-09-08-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2025-09-08&till=2025-09-08&iss.meta=off&interval=24",
+          "sha256": "9212476cce5334d80f9072b1abad41a6e4de9243501a20645bef1de9924b3039"
+        },
+        {
+          "file": "2025-09-08-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2025-09-08&till=2025-09-08&iss.meta=off",
+          "sha256": "d324378a8ce18d2748e1121ef28d5e40369feac4e3ce146457cec7cec41957bc"
+        }
+      ]
+    },
+    {
+      "date": "2025-11-17",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2025-11-17 00:00:00",
+          "last_ts": "2025-11-17 00:00:00",
+          "open": 2539.89,
+          "high": 2525.43,
+          "low": 2500.11,
+          "close": 2501.51,
+          "volume": 0.0,
+          "value": 65586573131.97
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2025-11-17 07:00:00",
+          "last_ts": "2025-11-17 23:00:00",
+          "open": 2525.43,
+          "high": 2525.43,
+          "low": 2500.11,
+          "close": 2501.51,
+          "volume": 0.0,
+          "value": 65586573131.97
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2025-11-17 07:00:00",
+          "last_ts": "2025-11-17 23:50:00",
+          "open": 2525.43,
+          "high": 2525.43,
+          "low": 2500.11,
+          "close": 2501.51,
+          "volume": 0.0,
+          "value": 65586573131.97
+        },
+        "1M": {
+          "bars": 993,
+          "first_ts": "2025-11-17 07:00:00",
+          "last_ts": "2025-11-17 23:50:00",
+          "open": 2525.43,
+          "high": 2525.43,
+          "low": 2500.11,
+          "close": 2501.51,
+          "volume": 0.0,
+          "value": 65586573131.97
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2025-11-17-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2025-11-17&till=2025-11-17&iss.meta=off&interval=24",
+          "sha256": "697e021cdc4518458314833598f3a94b97654935ab2bb33da77f685c74cbff9e"
+        },
+        {
+          "file": "2025-11-17-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2025-11-17&till=2025-11-17&iss.meta=off",
+          "sha256": "c76346f31c4104751aaef2a7ffdc214bda13e1693a4bce11c6ad147ff0c4ed47"
+        }
+      ]
+    },
+    {
+      "date": "2026-03-02",
+      "local": {
+        "D": {
+          "bars": 1,
+          "first_ts": "2026-03-02 00:00:00",
+          "last_ts": "2026-03-02 00:00:00",
+          "open": 2805.23,
+          "high": 2851.0,
+          "low": 2815.81,
+          "close": 2842.79,
+          "volume": 0.0,
+          "value": 220883499826.8
+        },
+        "1H": {
+          "bars": 17,
+          "first_ts": "2026-03-02 07:00:00",
+          "last_ts": "2026-03-02 23:00:00",
+          "open": 2825.16,
+          "high": 2851.0,
+          "low": 2815.81,
+          "close": 2842.79,
+          "volume": 0.0,
+          "value": 220883499826.8
+        },
+        "10M": {
+          "bars": 102,
+          "first_ts": "2026-03-02 07:00:00",
+          "last_ts": "2026-03-02 23:50:00",
+          "open": 2825.16,
+          "high": 2851.0,
+          "low": 2815.81,
+          "close": 2842.79,
+          "volume": 0.0,
+          "value": 220883499826.8
+        },
+        "1M": {
+          "bars": 993,
+          "first_ts": "2026-03-02 07:00:00",
+          "last_ts": "2026-03-02 23:50:00",
+          "open": 2825.16,
+          "high": 2851.0,
+          "low": 2815.81,
+          "close": 2842.79,
+          "volume": 0.0,
+          "value": 220883499826.8
+        }
+      },
+      "daily_matches_both_iss_endpoints": true,
+      "open_outside_daily_range": true,
+      "sources": [
+        {
+          "file": "2026-03-02-candles.json",
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2026-03-02&till=2026-03-02&iss.meta=off&interval=24",
+          "sha256": "92c54fb071028e6997ed3d2642a6247dbd7843e9dbbcc39ad239a7f92372b980"
+        },
+        {
+          "file": "2026-03-02-history.json",
+          "url": "https://iss.moex.com/iss/history/engines/stock/markets/index/securities/IMOEX2.json?from=2026-03-02&till=2026-03-02&iss.meta=off",
+          "sha256": "beebeb5758e5f9723669d8c3e070d34638ae184268f52e6ec012b5688f956b67"
+        }
+      ]
+    }
+  ],
+  "note": "Оба сетевых ответа и локальные внутридневные свечи происходят от ISS; это разные представления одного источника, а не независимое подтверждение. Причина расхождения не установлена; правильное дневное открытие не выбирается."
+}

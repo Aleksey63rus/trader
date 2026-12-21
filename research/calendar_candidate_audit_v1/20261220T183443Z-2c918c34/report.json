@@ -1,0 +1,227 @@
+{
+  "created_at_utc": "2026-12-20T18:34:44.867447+00:00",
+  "cases": [
+    {
+      "symbol": "T",
+      "from": "2026-04-11",
+      "through": "2026-04-16",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?from=2026-04-11&till=2026-04-16&interval=24&iss.meta=off",
+          "file": "T-2026-04-11-2026-04-16-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?from=2026-04-11&till=2026-04-16&interval=60&iss.meta=off",
+          "file": "T-2026-04-11-2026-04-16-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    },
+    {
+      "symbol": "T",
+      "from": "2026-11-07",
+      "through": "2026-11-08",
+      "iss": {
+        "D": {
+          "bars": 2,
+          "dates": [
+            "2026-11-07",
+            "2026-11-08"
+          ]
+        },
+        "1H": {
+          "bars": 20,
+          "dates": [
+            "2026-11-07",
+            "2026-11-08"
+          ]
+        }
+      },
+      "local": [
+        {
+          "timeframe": "10M",
+          "date": "2026-11-07",
+          "bars": 55,
+          "volume": 1517296.0
+        },
+        {
+          "timeframe": "1M",
+          "date": "2026-11-07",
+          "bars": 382,
+          "volume": 1203530.0
+        },
+        {
+          "timeframe": "10M",
+          "date": "2026-11-08",
+          "bars": 55,
+          "volume": 774321.0
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?from=2026-11-07&till=2026-11-08&interval=24&iss.meta=off",
+          "file": "T-2026-11-07-2026-11-08-D.json",
+          "sha256": "5fb299671613a0d941a973e487adf717275c011c63caaf917ad05ad5340e43db"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?from=2026-11-07&till=2026-11-08&interval=60&iss.meta=off",
+          "file": "T-2026-11-07-2026-11-08-1H.json",
+          "sha256": "0393554f99cdff20ebaeba7381ec8185323a335c7fcc038714f2b1e38269fc76"
+        }
+      ]
+    },
+    {
+      "symbol": "SAGO",
+      "from": "2026-02-23",
+      "through": "2026-02-23",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-02-23&till=2026-02-23&interval=24&iss.meta=off",
+          "file": "SAGO-2026-02-23-2026-02-23-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-02-23&till=2026-02-23&interval=60&iss.meta=off",
+          "file": "SAGO-2026-02-23-2026-02-23-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    },
+    {
+      "symbol": "SAGO",
+      "from": "2026-04-11",
+      "through": "2026-04-11",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-04-11&till=2026-04-11&interval=24&iss.meta=off",
+          "file": "SAGO-2026-04-11-2026-04-11-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-04-11&till=2026-04-11&interval=60&iss.meta=off",
+          "file": "SAGO-2026-04-11-2026-04-11-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    },
+    {
+      "symbol": "SAGO",
+      "from": "2026-06-14",
+      "through": "2026-06-14",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-06-14&till=2026-06-14&interval=24&iss.meta=off",
+          "file": "SAGO-2026-06-14-2026-06-14-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-06-14&till=2026-06-14&interval=60&iss.meta=off",
+          "file": "SAGO-2026-06-14-2026-06-14-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    },
+    {
+      "symbol": "SAGO",
+      "from": "2026-07-04",
+      "through": "2026-07-04",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-07-04&till=2026-07-04&interval=24&iss.meta=off",
+          "file": "SAGO-2026-07-04-2026-07-04-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/SAGO/candles.json?from=2026-07-04&till=2026-07-04&interval=60&iss.meta=off",
+          "file": "SAGO-2026-07-04-2026-07-04-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    },
+    {
+      "symbol": "IMOEX2",
+      "from": "2026-05-01",
+      "through": "2026-05-01",
+      "iss": {
+        "D": {
+          "bars": 0,
+          "dates": []
+        },
+        "1H": {
+          "bars": 0,
+          "dates": []
+        }
+      },
+      "local": [],
+      "sources": [
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2026-05-01&till=2026-05-01&interval=24&iss.meta=off",
+          "file": "IMOEX2-2026-05-01-2026-05-01-D.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        },
+        {
+          "url": "https://iss.moex.com/iss/engines/stock/markets/index/securities/IMOEX2/candles.json?from=2026-05-01&till=2026-05-01&interval=60&iss.meta=off",
+          "file": "IMOEX2-2026-05-01-2026-05-01-1H.json",
+          "sha256": "ac477f7000eaf15403b98c44d60adc319b618351922853a1cde2624dab0ef6b9"
+        }
+      ]
+    }
+  ],
+  "note": "Пустой ответ ISS не доказывает отсутствия сделок: возможны ограничения инструмента, площадки или источника. Сохранённые ответы и локальные данные не исправляются этим аудитом."
+}

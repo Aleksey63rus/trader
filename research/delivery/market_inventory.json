@@ -1,0 +1,3904 @@
+{
+  "ABRD": {
+    "symbol": "ABRD",
+    "loaded": true,
+    "quality": {
+      "symbol": "ABRD",
+      "bars": 3475,
+      "start": "2012-04-11",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 39,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 10,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 39",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 116619,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 3666,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "10M",
+          "path": "ABRD.sqlite",
+          "bars": 116619,
+          "start": "2012-04-11 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "e8b10edfc87dab0c45223ec0e3c759b3d38e2d454fc8f17d4cd78af95042808d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:10M:e8b10edfc87dab0c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 27607,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1156,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "1H",
+          "path": "ABRD.sqlite",
+          "bars": 27607,
+          "start": "2012-04-11 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "6910dbe5248fd2136faedfc8edd95be48bb450179dbb8d1ad3f7aa9ef524c3aa",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:1H:6910dbe5248fd213:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 441088,
+        "start": "2012-04-11 10:05:00",
+        "end": "2026-12-18 23:45:00",
+        "weekend": 6997,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "1M",
+          "path": "ABRD.sqlite",
+          "bars": 441088,
+          "start": "2012-04-11 10:05:00",
+          "end": "2026-12-18 23:45:00",
+          "ohlcv_sha256": "bd494c2f6c30fd014625246c27e007a4fdf130131f9e8ce116fd35cec5c9dc76",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:1M:bd494c2f6c30fd01:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 12311,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 21:00:00",
+        "weekend": 522,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "2H",
+          "path": "ABRD.sqlite",
+          "bars": 12311,
+          "start": "2012-04-11 10:00:00",
+          "end": "2026-12-18 21:00:00",
+          "ohlcv_sha256": "1699698997fdd3a527a57873df903648fc5f4d84e850a8382e3f35d89a9edb0c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:2H:1699698997fdd3a5:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 5139,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 230,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "4H",
+          "path": "ABRD.sqlite",
+          "bars": 5139,
+          "start": "2012-04-11 10:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "12ba9c2b84ff0c0abb2ab0976f71825279f01b2ea2ccc8578793bec486d71b59",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:4H:12ba9c2b84ff0c0a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 3475,
+        "start": "2012-04-11 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 131,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ABRD",
+          "timeframe": "D",
+          "path": "ABRD.sqlite",
+          "bars": 3475,
+          "start": "2012-04-11 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "32d3198d01b21f42be7bd2aef1607e56142777bbf76cb3adfa9aa2a245df9ca1",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ABRD:D:32d3198d01b21f42:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "DELI": {
+    "symbol": "DELI",
+    "loaded": true,
+    "quality": {
+      "symbol": "DELI",
+      "bars": 864,
+      "start": "2024-02-07",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 1,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 66083,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7172,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "10M",
+          "path": "DELI.sqlite",
+          "bars": 66083,
+          "start": "2024-02-07 11:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "b8e7e5f5239215a6eb2e4947038c6b8d9fae7f234423724b30cebc85d798fccd",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:10M:b8e7e5f5239215a6:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 11852,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1335,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "1H",
+          "path": "DELI.sqlite",
+          "bars": 11852,
+          "start": "2024-02-07 11:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "b0ced1f67181af733eb98422c20adc69e4d3a48573f05d0acbfa65827a974170",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:1H:b0ced1f67181af73:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 460494,
+        "start": "2024-02-07 11:09:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 32473,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "1M",
+          "path": "DELI.sqlite",
+          "bars": 460494,
+          "start": "2024-02-07 11:09:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "8973f082c3eff50a2c19d36cb74380a2b9107452b9c12d33da2ac33345ecb8b1",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:1M:8973f082c3eff50a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 5854,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 21:00:00",
+        "weekend": 661,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "2H",
+          "path": "DELI.sqlite",
+          "bars": 5854,
+          "start": "2024-02-07 11:00:00",
+          "end": "2026-12-18 21:00:00",
+          "ohlcv_sha256": "ac8a64b5807c6c8098469cf65b7c11fd179f50e7a29a668a781505bbf3140fea",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:2H:ac8a64b5807c6c80:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2567,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 270,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "4H",
+          "path": "DELI.sqlite",
+          "bars": 2567,
+          "start": "2024-02-07 11:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "fd66e5866a962c718eb95c6c0215f914b68a98ba4b4de45b0891a5ca3c2b22af",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:4H:fd66e5866a962c71:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 864,
+        "start": "2024-02-07 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 134,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "DELI",
+          "timeframe": "D",
+          "path": "DELI.sqlite",
+          "bars": 864,
+          "start": "2024-02-07 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "1d377fa4bc2ad46138acc8642b1254542056036c6f7fc00fe91fcb826291104e",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "DELI:D:1d377fa4bc2ad461:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "GAZP": {
+    "symbol": "GAZP",
+    "loaded": true,
+    "quality": {
+      "symbol": "GAZP",
+      "bars": 5386,
+      "start": "2006-01-23",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 10,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 6,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 10",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 264316,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8579,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "10M",
+          "path": "GAZP.sqlite",
+          "bars": 264316,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "729c98b2511265b7744cf8749d8fbce4d23d215faf14d60e615ae0a0fa868de0",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:10M:729c98b2511265b7:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47665,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1557,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "1H",
+          "path": "GAZP.sqlite",
+          "bars": 47665,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "2a2074311a2376f40cb82ccc9d4a7e68ac9aea900bc2875cdf22e3c900d71a03",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:1H:2a2074311a2376f4:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2588266,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 83673,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "1M",
+          "path": "GAZP.sqlite",
+          "bars": 2588266,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "76eeea2d77cb46a67f94433734b19c8074fea5883938e1ab5138de5158d45fef",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:1M:76eeea2d77cb46a6:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22897,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 773,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "2H",
+          "path": "GAZP.sqlite",
+          "bars": 22897,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "bfc51f5d5066c2b7d055b3b6f3a4b8d6fa0018b771efc3587d07f0df8e7054cc",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:2H:bfc51f5d5066c2b7:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9925,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "4H",
+          "path": "GAZP.sqlite",
+          "bars": 9925,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "11b315b73fb5166c7e8064d3059c64a641e4c841607d92d6e727607289a5c588",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:4H:11b315b73fb5166c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5386,
+        "start": "2006-01-23 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 165,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GAZP",
+          "timeframe": "D",
+          "path": "GAZP.sqlite",
+          "bars": 5386,
+          "start": "2006-01-23 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "6bf7375097444c610111e5e9a17f07ef199f3013e89e54beb0a7581dd216ab2c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GAZP:D:6bf7375097444c61:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "GEMC": {
+    "symbol": "GEMC",
+    "loaded": true,
+    "quality": {
+      "symbol": "GEMC",
+      "bars": 1467,
+      "start": "2021-07-15",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 3,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 2,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 3",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 94589,
+        "start": "2021-07-15 09:50:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 5774,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "10M",
+          "path": "GEMC.sqlite",
+          "bars": 94589,
+          "start": "2021-07-15 09:50:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "bff1290970815f91416374a44d6ae8e7381f9b6b4c6f73f23bcb00c638d559fe",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:10M:bff1290970815f91:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 17575,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1284,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "1H",
+          "path": "GEMC.sqlite",
+          "bars": 17575,
+          "start": "2021-07-15 09:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "85e21c678ee72c7fcfa9d695d7c6bfb26e745c35494d95cd276d86d26fded52d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:1H:85e21c678ee72c7f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 524909,
+        "start": "2021-07-15 09:59:00",
+        "end": "2026-12-18 23:48:00",
+        "weekend": 15645,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "1M",
+          "path": "GEMC.sqlite",
+          "bars": 524909,
+          "start": "2021-07-15 09:59:00",
+          "end": "2026-12-18 23:48:00",
+          "ohlcv_sha256": "7742d5539750e7feec95dfc97e295836503c6aa0e07e69adf411350445c2ab35",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:1M:7742d5539750e7fe:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 8565,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 21:00:00",
+        "weekend": 612,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "2H",
+          "path": "GEMC.sqlite",
+          "bars": 8565,
+          "start": "2021-07-15 09:00:00",
+          "end": "2026-12-18 21:00:00",
+          "ohlcv_sha256": "b78430c4f09674de0b8b1acedf7ab4dce32beb0f4d7fe761062f4635c3c16826",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:2H:b78430c4f09674de:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 3771,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 269,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "4H",
+          "path": "GEMC.sqlite",
+          "bars": 3771,
+          "start": "2021-07-15 09:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "99e36399ede1648caf6b81b837eb0089258cfc0971db753095a82e16d7a7e20a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:4H:99e36399ede1648c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 1467,
+        "start": "2021-07-15 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 134,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "GEMC",
+          "timeframe": "D",
+          "path": "GEMC.sqlite",
+          "bars": 1467,
+          "start": "2021-07-15 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "c4f4a9937214c09416c4d08fb20f32b78c5cf7d7e9eb806214477a12aaf4668a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "GEMC:D:c4f4a9937214c094:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "IMOEX2": {
+    "symbol": "IMOEX2",
+    "loaded": true,
+    "quality": {
+      "symbol": "IMOEX2",
+      "bars": 1753,
+      "start": "2020-06-22",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 2,
+      "bad_ohlc": 6,
+      "close_jumps_over_20pct": 1,
+      "volume_zero_bars": 1753,
+      "volume_usable": false,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 2",
+        "баров с плохим OHLC: 6",
+        "сопоставимый объём отсутствует, объёмный признак недоступен",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 129689,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 23:50:00",
+        "weekend": 6756,
+        "zero_volume": 129689,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "10M",
+          "path": "IMOEX2.sqlite",
+          "bars": 129689,
+          "start": "2020-06-22 19:00:00",
+          "end": "2026-12-18 23:50:00",
+          "ohlcv_sha256": "1de1b4e27cb38388fcca5ed1b15ecf9b9437da99e1ef8991028d4db40a476505",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:10M:1de1b4e27cb38388:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 21738,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1224,
+        "zero_volume": 21738,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "1H",
+          "path": "IMOEX2.sqlite",
+          "bars": 21738,
+          "start": "2020-06-22 19:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "2aad832163baa158263b4a3304ed9cac9ecba404ab9500a5bc0d7468e725a0c6",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:1H:2aad832163baa158:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 1252432,
+        "start": "2020-06-22 19:05:00",
+        "end": "2026-12-18 23:50:00",
+        "weekend": 66148,
+        "zero_volume": 1252432,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "1M",
+          "path": "IMOEX2.sqlite",
+          "bars": 1252432,
+          "start": "2020-06-22 19:05:00",
+          "end": "2026-12-18 23:50:00",
+          "ohlcv_sha256": "e3ea6c90a746d5e4c4e2413cc359b75942bab88ce221accec6564c51a0d0eec3",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:1M:e3ea6c90a746d5e4:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 10356,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 21:00:00",
+        "weekend": 611,
+        "zero_volume": 10356,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "2H",
+          "path": "IMOEX2.sqlite",
+          "bars": 10356,
+          "start": "2020-06-22 19:00:00",
+          "end": "2026-12-18 21:00:00",
+          "ohlcv_sha256": "801243dcd5067cc1433e86989327f6a4dd573dfdeddffa5d780a4ae9d55c9e4b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:2H:801243dcd5067cc1:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 4817,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 246,
+        "zero_volume": 4817,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "4H",
+          "path": "IMOEX2.sqlite",
+          "bars": 4817,
+          "start": "2020-06-22 19:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "9f36f079d7c7e3ab4e152413860af4a028ad18d97427f48ad7f65e9250293a77",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:4H:9f36f079d7c7e3ab:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 1753,
+        "start": "2020-06-22 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 121,
+        "zero_volume": 1753,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEX2",
+          "timeframe": "D",
+          "path": "IMOEX2.sqlite",
+          "bars": 1753,
+          "start": "2020-06-22 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "f7094e3f003281f84aee07577b62bba3560a74e3ae0b4bf65441c6b25eaa6d72",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEX2:D:f7094e3f003281f8:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "IMOEXF": {
+    "symbol": "IMOEXF",
+    "loaded": true,
+    "quality": {
+      "symbol": "IMOEXF",
+      "bars": 899,
+      "start": "2023-11-14",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 0,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 75876,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 6036,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "10M",
+          "path": "IMOEXF.sqlite",
+          "bars": 75876,
+          "start": "2023-11-14 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "60abbb60a5ddf74c730895a27c49d62c6dd3ba69075081336c475915c586f17c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:10M:60abbb60a5ddf74c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 13692,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1112,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "1H",
+          "path": "IMOEXF.sqlite",
+          "bars": 13692,
+          "start": "2023-11-14 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "7baea9b14548062625893e69dfaed38ea56f3d7d9b012c9ee37decaefcb1273b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:1H:7baea9b145480626:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 655350,
+        "start": "2023-11-14 10:03:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 46286,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "1M",
+          "path": "IMOEXF.sqlite",
+          "bars": 655350,
+          "start": "2023-11-14 10:03:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "4918758c37f230cf18237b8426f38fcc28a04701b365dd16d2cc35faf5e6995d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:1M:4918758c37f230cf:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 6719,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 550,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "2H",
+          "path": "IMOEXF.sqlite",
+          "bars": 6719,
+          "start": "2023-11-14 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "d1e2b68a0e72d0c4d0bf5a51a287d933b161374f90296a7f80fcb0f992a09376",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:2H:d1e2b68a0e72d0c4:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 3129,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 225,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "4H",
+          "path": "IMOEXF.sqlite",
+          "bars": 3129,
+          "start": "2023-11-14 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "a8fffd6f8e26030320d62378de5ab7f368bed71567dbd50eb4be211f67ef9755",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:4H:a8fffd6f8e260303:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 899,
+        "start": "2023-11-14 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 110,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "IMOEXF",
+          "timeframe": "D",
+          "path": "IMOEXF.sqlite",
+          "bars": 899,
+          "start": "2023-11-14 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "86485778f7c4e37f7ba8177523fb59fe3ff3b0fbd7a77a9b202d365911a41bb7",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "IMOEXF:D:86485778f7c4e37f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "KAZT": {
+    "symbol": "KAZT",
+    "loaded": true,
+    "quality": {
+      "symbol": "KAZT",
+      "bars": 3170,
+      "start": "2011-12-14",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 91,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 16,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 91",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 90725,
+        "start": "2011-12-14 10:20:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 2458,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "10M",
+          "path": "KAZT.sqlite",
+          "bars": 90725,
+          "start": "2011-12-14 10:20:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "979d73cbcdc46d2c79005349f02ce391d3ecbbdae0a81ed341ecf2a51dd8e909",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:10M:979d73cbcdc46d2c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 24093,
+        "start": "2011-12-14 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 968,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "1H",
+          "path": "KAZT.sqlite",
+          "bars": 24093,
+          "start": "2011-12-14 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "da8c1f75c89c540f24ce60cb3bab57e3bc734ef4d5612b4d041c649b268539db",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:1H:da8c1f75c89c540f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 277337,
+        "start": "2011-12-15 17:22:00",
+        "end": "2026-12-18 23:42:00",
+        "weekend": 4516,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "1M",
+          "path": "KAZT.sqlite",
+          "bars": 277337,
+          "start": "2011-12-15 17:22:00",
+          "end": "2026-12-18 23:42:00",
+          "ohlcv_sha256": "7c1604abb02c59847b3e485f33bc789a04467a39291f3b11609c97b23ee67eed",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:1M:7c1604abb02c5984:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 10660,
+        "start": "2011-12-14 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 425,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "2H",
+          "path": "KAZT.sqlite",
+          "bars": 10660,
+          "start": "2011-12-14 10:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "4ef2c2e2f9fd664c146a0832a5d914dfb9c73f685175c7efbee49711e5cbe03c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:2H:4ef2c2e2f9fd664c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 4439,
+        "start": "2012-02-01 15:00:00",
+        "end": "2026-12-18 17:00:00",
+        "weekend": 160,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "4H",
+          "path": "KAZT.sqlite",
+          "bars": 4439,
+          "start": "2012-02-01 15:00:00",
+          "end": "2026-12-18 17:00:00",
+          "ohlcv_sha256": "0ef6bb08cbe1b1c1812350c44b9ea7e80cc1333bb293c924ae91425ce087596c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:4H:0ef6bb08cbe1b1c1:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 3170,
+        "start": "2011-12-14 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 125,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "KAZT",
+          "timeframe": "D",
+          "path": "KAZT.sqlite",
+          "bars": 3170,
+          "start": "2011-12-14 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "4a6c39bce444f00dd718050c14caa9a268f9dccb6e947835aa1b7e539136d9aa",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "KAZT:D:4a6c39bce444f00d:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "LKOH": {
+    "symbol": "LKOH",
+    "loaded": true,
+    "quality": {
+      "symbol": "LKOH",
+      "bars": 5986,
+      "start": "2003-08-20",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 13,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 3,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 13",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 264297,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8579,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "10M",
+          "path": "LKOH.sqlite",
+          "bars": 264297,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "02b752033361cfbf93941c7a57132955a088a338c745fb081f3d7bd23e4d2c2f",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:10M:02b752033361cfbf:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47656,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1557,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "1H",
+          "path": "LKOH.sqlite",
+          "bars": 47656,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "a9b92d0003f93f60eda25dbf4904a826a0becd6f72a57f794ab6b18036c1ffc5",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:1H:a9b92d0003f93f60:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2559952,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 81240,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "1M",
+          "path": "LKOH.sqlite",
+          "bars": 2559952,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "3dcaf5b27b8d62a645be759c0c6bd59ebec2e859ebd5716ad9bf02fc6caf5715",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:1M:3dcaf5b27b8d62a6:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22890,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 773,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "2H",
+          "path": "LKOH.sqlite",
+          "bars": 22890,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "74da97ce19770a5f9155ddfc68ce14589156fb474181b79226c86bf42d67c361",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:2H:74da97ce19770a5f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9924,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "4H",
+          "path": "LKOH.sqlite",
+          "bars": 9924,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "492940eb721deb016661968d56a952b4daa2ee76b2679c4132e6b743458b9d2b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:4H:492940eb721deb01:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5986,
+        "start": "2003-08-20 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 167,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "LKOH",
+          "timeframe": "D",
+          "path": "LKOH.sqlite",
+          "bars": 5986,
+          "start": "2003-08-20 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "5dc80b9abbc2eb1fb3c035389ccdb55c36e415bda626fa52fb39e271a61ca15a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "LKOH:D:5dc80b9abbc2eb1f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "MGNT": {
+    "symbol": "MGNT",
+    "loaded": true,
+    "quality": {
+      "symbol": "MGNT",
+      "bars": 5243,
+      "start": "2006-05-16",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 17,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 4,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 17",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 263868,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8513,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "10M",
+          "path": "MGNT.sqlite",
+          "bars": 263868,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "e449978d7af54970cd022d9b3dc889d7d7404b29134f85639f4382931c1c2553",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:10M:e449978d7af54970:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47601,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1556,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "1H",
+          "path": "MGNT.sqlite",
+          "bars": 47601,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "187207de55f7db181e24b4622f50066ac65cbc95f5be77a5332692215d4432c2",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:1H:187207de55f7db18:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2383888,
+        "start": "2011-12-15 10:01:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 58815,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "1M",
+          "path": "MGNT.sqlite",
+          "bars": 2383888,
+          "start": "2011-12-15 10:01:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "5f09bb56087c123f060fc2ec799d3c5a7d640d8aaaa8a4e74a5eb77d2a818461",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:1M:5f09bb56087c123f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22833,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 772,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "2H",
+          "path": "MGNT.sqlite",
+          "bars": 22833,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "14905702f7b6544d45eb454548e9d5d08f0a662c6e36d9c21019f45f079d2314",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:2H:14905702f7b6544d:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9925,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "4H",
+          "path": "MGNT.sqlite",
+          "bars": 9925,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "6988c137d8dcfaeeca3a3df356f627fee7a4364c0d926a0badda7b4ad1392f24",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:4H:6988c137d8dcfaee:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5243,
+        "start": "2006-05-16 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 163,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MGNT",
+          "timeframe": "D",
+          "path": "MGNT.sqlite",
+          "bars": 5243,
+          "start": "2006-05-16 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "daf67fdf4184afe18f33d346a56ac8e6b10e38f53d7c0b1f9bb0a69180f2d65b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MGNT:D:daf67fdf4184afe1:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "MTLR": {
+    "symbol": "MTLR",
+    "loaded": true,
+    "quality": {
+      "symbol": "MTLR",
+      "bars": 4654,
+      "start": "2008-12-26",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 8,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 19,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 8",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 246863,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8539,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "10M",
+          "path": "MTLR.sqlite",
+          "bars": 246863,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "e3bec2fbb49ebe953581f09979f44a85b6fbe7c72eb91c9263ec6bbd5e2af503",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:10M:e3bec2fbb49ebe95:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 44635,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1552,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "1H",
+          "path": "MTLR.sqlite",
+          "bars": 44635,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "aa91bef672b9548401d74177bd4c89e4694a489d3b4774e7a3d0687e051c427e",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:1H:aa91bef672b95484:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2162306,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 68198,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "1M",
+          "path": "MTLR.sqlite",
+          "bars": 2162306,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "d68e6ad5828bc4a5b1572d1b5043c8b8ea32ad6acf4ed81b901ba18416e4a98e",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:1M:d68e6ad5828bc4a5:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 21585,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 771,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "2H",
+          "path": "MTLR.sqlite",
+          "bars": 21585,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "396bca5de114d4e09bbb0113b63f38250bba65ca056c84bdabc9f9f374d7258d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:2H:396bca5de114d4e0:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9316,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 312,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "4H",
+          "path": "MTLR.sqlite",
+          "bars": 9316,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "caf0ba2dcbf3ee5a4f7fe8fec9c5f5090a125b1d44e3420f6937b9ebf9930beb",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:4H:caf0ba2dcbf3ee5a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 4654,
+        "start": "2008-12-26 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 158,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "MTLR",
+          "timeframe": "D",
+          "path": "MTLR.sqlite",
+          "bars": 4654,
+          "start": "2008-12-26 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "8903777828c8bd4a2b7e0b76647baa2c6fb1533e06c4377ebe5c8b9d5f98ab7b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "MTLR:D:8903777828c8bd4a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "NLMK": {
+    "symbol": "NLMK",
+    "loaded": true,
+    "quality": {
+      "symbol": "NLMK",
+      "bars": 5326,
+      "start": "2006-04-18",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 10,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 9,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 10",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 264256,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8573,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "10M",
+          "path": "NLMK.sqlite",
+          "bars": 264256,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "7721208b0ef5387466d312d043f517af77a257381cbca86e42f834b0d82eaa82",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:10M:7721208b0ef53874:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47617,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1556,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "1H",
+          "path": "NLMK.sqlite",
+          "bars": 47617,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "f1c3032cac5582cde36f7cf5e27eac6639291ecd26dd3835c62a9ecd5e0f5f94",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:1H:f1c3032cac5582cd:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2420614,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 65024,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "1M",
+          "path": "NLMK.sqlite",
+          "bars": 2420614,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "b7d3c7047c58e1eed58e737fc8523fd48b11b8904bcf9da805d4a73bd0b1bc7a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:1M:b7d3c7047c58e1ee:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22849,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 772,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "2H",
+          "path": "NLMK.sqlite",
+          "bars": 22849,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "cb64c66dae7fe5ed26c5e979f73edc9c178e3c2658827b70b66d5163f775278c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:2H:cb64c66dae7fe5ed:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9925,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "4H",
+          "path": "NLMK.sqlite",
+          "bars": 9925,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "70d1970f8aeb0fbec8ac1638360fac99ff0bf48fbbe2fd950d025e98cd28c07f",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:4H:70d1970f8aeb0fbe:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5326,
+        "start": "2006-04-18 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 164,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NLMK",
+          "timeframe": "D",
+          "path": "NLMK.sqlite",
+          "bars": 5326,
+          "start": "2006-04-18 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "7d2cf9ea61dbc3af63e7458f1853421116364c8a9887a9a1b933664a5697c1ed",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NLMK:D:7d2cf9ea61dbc3af:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "NVTK": {
+    "symbol": "NVTK",
+    "loaded": true,
+    "quality": {
+      "symbol": "NVTK",
+      "bars": 5238,
+      "start": "2006-08-18",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 10,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 2,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 10",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 263899,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8349,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "10M",
+          "path": "NVTK.sqlite",
+          "bars": 263899,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "180d98caee8e6a88cbd5c5e28e9f90889af8a7bd64ae6f3b7ec361e37e7c4164",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:10M:180d98caee8e6a88:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47538,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1517,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "1H",
+          "path": "NVTK.sqlite",
+          "bars": 47538,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "ed37ff3385561ebca45b0c116277edfde8154e7a60909b40c2a6c62f0fdcdfbe",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:1H:ed37ff3385561ebc:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2379760,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 76066,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "1M",
+          "path": "NVTK.sqlite",
+          "bars": 2379760,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "dbc94252d3cbdb891342000f6b7eab3b9a67555d5d0ac6e667094603c3807a0c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:1M:dbc94252d3cbdb89:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22793,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 753,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "2H",
+          "path": "NVTK.sqlite",
+          "bars": 22793,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "ffd93bbd0600ced3f8968a5ac1e32dbe18df769ad4a77c2319c66b754848f984",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:2H:ffd93bbd0600ced3:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9916,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 305,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "4H",
+          "path": "NVTK.sqlite",
+          "bars": 9916,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "081a9eb71cbaabe71774ad6ab17152e76f5de59481f006d6b347e57ffc36682d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:4H:081a9eb71cbaabe7:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5238,
+        "start": "2006-08-18 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 159,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "NVTK",
+          "timeframe": "D",
+          "path": "NVTK.sqlite",
+          "bars": 5238,
+          "start": "2006-08-18 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "8785c72139f5f49c69a1576a3a88f83d997982fe7935836a2c9217b71fead5e4",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "NVTK:D:8785c72139f5f49c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "OZON": {
+    "symbol": "OZON",
+    "loaded": true,
+    "quality": {
+      "symbol": "OZON",
+      "bars": 1575,
+      "start": "2020-11-24",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 3,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 3,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 3",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 130781,
+        "start": "2020-11-24 18:30:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 4952,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "10M",
+          "path": "OZON.sqlite",
+          "bars": 130781,
+          "start": "2020-11-24 18:30:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "952fe2b5e38f54f91ff24f874948be90bef7838ed3547ff295c40749d753857a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:10M:952fe2b5e38f54f9:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 23579,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 900,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "1H",
+          "path": "OZON.sqlite",
+          "bars": 23579,
+          "start": "2020-11-24 18:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "695c98cf4922d0615d6db1af8f0ec5f6afb69a87feeceb935e1b6278d8156a69",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:1H:695c98cf4922d061:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 1224229,
+        "start": "2020-11-24 18:30:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 42420,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "1M",
+          "path": "OZON.sqlite",
+          "bars": 1224229,
+          "start": "2020-11-24 18:30:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "2e743cf258baf72d51dde29e62906dc5cead8ce1eda5f1e8ea9f970d98d5d7ea",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:1M:2e743cf258baf72d:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 11267,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 448,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "2H",
+          "path": "OZON.sqlite",
+          "bars": 11267,
+          "start": "2020-11-24 18:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "bb804f888c70c4e6c26c5c5a62b2aa26ac16b65c9d64dea497a241c78287c967",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:2H:bb804f888c70c4e6:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 4851,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 180,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "4H",
+          "path": "OZON.sqlite",
+          "bars": 4851,
+          "start": "2020-11-24 18:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "612f0aac43eaae879df2193bf2fd63ec17a9a84434d38a28600f6b14331cc0ef",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:4H:612f0aac43eaae87:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 1575,
+        "start": "2020-11-24 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 88,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZON",
+          "timeframe": "D",
+          "path": "OZON.sqlite",
+          "bars": 1575,
+          "start": "2020-11-24 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "6abbf5b675da38f76aa50dbeac72f73fb2ad2ee7f27cce652408d44a3551c51d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZON:D:6abbf5b675da38f7:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "OZPH": {
+    "symbol": "OZPH",
+    "loaded": true,
+    "quality": {
+      "symbol": "OZPH",
+      "bars": 687,
+      "start": "2024-10-17",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 0,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 57401,
+        "start": "2024-10-17 16:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7349,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "10M",
+          "path": "OZPH.sqlite",
+          "bars": 57401,
+          "start": "2024-10-17 16:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "cfe18f53b723f6346eef2d5a8ec6436be83718fa3cf7ef864eda0cb9cc2c218b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:10M:cfe18f53b723f634:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 10278,
+        "start": "2024-10-17 16:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1337,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "1H",
+          "path": "OZPH.sqlite",
+          "bars": 10278,
+          "start": "2024-10-17 16:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "fd8376f086fcec2220d4f65bda4d4ac864781e97dec0e1bd8affb29b00354041",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:1H:fd8376f086fcec22:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 512014,
+        "start": "2024-10-17 16:09:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 55889,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "1M",
+          "path": "OZPH.sqlite",
+          "bars": 512014,
+          "start": "2024-10-17 16:09:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "b32d2a58476377c27d637062e4e28e6abb4a2c5b700afcd3197456977aa44b9e",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:1M:b32d2a58476377c2:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 5129,
+        "start": "2024-10-17 16:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 668,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "2H",
+          "path": "OZPH.sqlite",
+          "bars": 5129,
+          "start": "2024-10-17 16:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "c72e3a98dff6d55dba2053675552acdb4be221601c95f8bf47832014e1f10f6c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:2H:c72e3a98dff6d55d:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2229,
+        "start": "2024-10-18 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 268,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "4H",
+          "path": "OZPH.sqlite",
+          "bars": 2229,
+          "start": "2024-10-18 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "11434b77043433c1b6cdae99c08fa4f55209c4a11c6beb6a02118115a7bb510d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:4H:11434b77043433c1:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 687,
+        "start": "2024-10-17 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 133,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "OZPH",
+          "timeframe": "D",
+          "path": "OZPH.sqlite",
+          "bars": 687,
+          "start": "2024-10-17 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "277971a433b92c25a88a5cdc0e71b9b5866acc8788c85c46718e015e8dab7159",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "OZPH:D:277971a433b92c25:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "ROSN": {
+    "symbol": "ROSN",
+    "loaded": true,
+    "quality": {
+      "symbol": "ROSN",
+      "bars": 5264,
+      "start": "2006-07-19",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 10,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 6,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 10",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 264274,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8579,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "10M",
+          "path": "ROSN.sqlite",
+          "bars": 264274,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "890a780eee1bfc24ea7c8468f3804c6eeee067777d624ddc4bd0ba68259166f2",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:10M:890a780eee1bfc24:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47654,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1557,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "1H",
+          "path": "ROSN.sqlite",
+          "bars": 47654,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "1957976822f0e4e633c437606bf0c7b654716d0a8f0d60e8b2354e8c8b15ace5",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:1H:1957976822f0e4e6:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2539501,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 82868,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "1M",
+          "path": "ROSN.sqlite",
+          "bars": 2539501,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "313d5a5c2235c87735b8ec9faf4e1495d4750fdf6a49b91b262d26413858f6aa",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:1M:313d5a5c2235c877:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22888,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 773,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "2H",
+          "path": "ROSN.sqlite",
+          "bars": 22888,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "b655d92964ca146dc24d284b5dc7872d7272d5d818192867db6c0a797679a5d0",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:2H:b655d92964ca146d:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9922,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "4H",
+          "path": "ROSN.sqlite",
+          "bars": 9922,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "76fc8f0abef5a5cbc8210c9191e3455696ac720e7fb736da753081213b8fc09d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:4H:76fc8f0abef5a5cb:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5264,
+        "start": "2006-07-19 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 163,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "ROSN",
+          "timeframe": "D",
+          "path": "ROSN.sqlite",
+          "bars": 5264,
+          "start": "2006-07-19 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "df7ebcab67ee2911c5f88a21350861734ebbc5674f506ee5f1284808bb90c87d",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "ROSN:D:df7ebcab67ee2911:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "SAGO": {
+    "symbol": "SAGO",
+    "loaded": true,
+    "quality": {
+      "symbol": "SAGO",
+      "bars": 4034,
+      "start": "2003-07-21",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 65,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 16,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 65",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 46386,
+        "start": "2011-12-08 11:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 1057,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "10M",
+          "path": "SAGO.sqlite",
+          "bars": 46386,
+          "start": "2011-12-08 11:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "1ef0e47406eca07929fc06e03c6a8c60cbd9fd5955bcbca9056dfc6dab4e207b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:10M:1ef0e47406eca079:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 19201,
+        "start": "2011-11-18 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 556,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "Finam export hourly"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "1H",
+          "path": "SAGO.sqlite",
+          "bars": 19201,
+          "start": "2011-11-18 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "1c054a5d204c2f8891e7e0c2d58fb088b9e2d475c6713f0f6d1b3656d974cfee",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:1H:1c054a5d204c2f88:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 92796,
+        "start": "2011-12-15 12:15:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 1689,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "1M",
+          "path": "SAGO.sqlite",
+          "bars": 92796,
+          "start": "2011-12-15 12:15:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "15899a09c894c82128a44155053fa1e70bc82dc7f647931c550cd4c2aa2f387c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:1M:15899a09c894c821:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 7395,
+        "start": "2011-11-25 17:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 198,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "2H",
+          "path": "SAGO.sqlite",
+          "bars": 7395,
+          "start": "2011-11-25 17:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "d792b4925969df2f47ae027e20e8152bfcb7a17e672549a934593e094daad926",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:2H:d792b4925969df2f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2503,
+        "start": "2011-11-28 15:00:00",
+        "end": "2026-12-18 15:00:00",
+        "weekend": 56,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "4H",
+          "path": "SAGO.sqlite",
+          "bars": 2503,
+          "start": "2011-11-28 15:00:00",
+          "end": "2026-12-18 15:00:00",
+          "ohlcv_sha256": "019ed163da920786da09fd054d2c2ffd56c0febe3b242f2012e2804ea174d22a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:4H:019ed163da920786:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 4034,
+        "start": "2003-07-21 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 112,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SAGO",
+          "timeframe": "D",
+          "path": "SAGO.sqlite",
+          "bars": 4034,
+          "start": "2003-07-21 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "2adbbc79a03d6811515e22ee490acac92ac11e99a967d0c4999aaaeb72aa3b15",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SAGO:D:2adbbc79a03d6811:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "SBER": {
+    "symbol": "SBER",
+    "loaded": true,
+    "quality": {
+      "symbol": "SBER",
+      "bars": 5014,
+      "start": "2007-07-20",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 9,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 6,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 9",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 264180,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8469,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "10M",
+          "path": "SBER.sqlite",
+          "bars": 264180,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "ca9b08bf8ff6d6d14c39d560e258556c57241044a1ef23e112eec24c84af5fa1",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:10M:ca9b08bf8ff6d6d1:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 47660,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1557,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "1H",
+          "path": "SBER.sqlite",
+          "bars": 47660,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "b050becb9d3b7273140f0a6c6e421d27840991e704539b77f428f600c3057d5f",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:1H:b050becb9d3b7273:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 2590856,
+        "start": "2011-12-15 10:00:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 84231,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "1M",
+          "path": "SBER.sqlite",
+          "bars": 2590856,
+          "start": "2011-12-15 10:00:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "6e1681507a1cfb900ec49c87b36d11c2d696b4d41ca8321bfc3849449eac1055",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:1M:6e1681507a1cfb90:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 22894,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 773,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "2H",
+          "path": "SBER.sqlite",
+          "bars": 22894,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "d17462b38d415272548518b76ddbedbd800748479988c5d51e8e90b0ec371f03",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:2H:d17462b38d415272:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 9924,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 313,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "4H",
+          "path": "SBER.sqlite",
+          "bars": 9924,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "8dd8f17aae2355f37f9cb0a2a579e9a72eadec8c123ba4057cf539778a38a546",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:4H:8dd8f17aae2355f3:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5014,
+        "start": "2007-07-20 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 161,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SBER",
+          "timeframe": "D",
+          "path": "SBER.sqlite",
+          "bars": 5014,
+          "start": "2007-07-20 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "b7c322c7d067403cdefbbf4907c335db41933aa7f4ca36c43de787b50a0e2b84",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SBER:D:b7c322c7d067403c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "SMLT": {
+    "symbol": "SMLT",
+    "loaded": true,
+    "quality": {
+      "symbol": "SMLT",
+      "bars": 1684,
+      "start": "2020-10-29",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 2,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 6,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 2",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 127509,
+        "start": "2020-10-29 09:50:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 8066,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "10M",
+          "path": "SMLT.sqlite",
+          "bars": 127509,
+          "start": "2020-10-29 09:50:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "2f2717242712c3bebe81e98ee96b87f6135b36c41aaed0e284aee85c6d1edaeb",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:10M:2f2717242712c3be:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 22954,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1466,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "1H",
+          "path": "SMLT.sqlite",
+          "bars": 22954,
+          "start": "2020-10-29 09:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "65da6e42ac40a1f0fe3c1a35f2c0c604b51d5931385f3fad4a74ff4af79ce5f7",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:1H:65da6e42ac40a1f0:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 1142098,
+        "start": "2020-10-29 09:59:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 68820,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "1M",
+          "path": "SMLT.sqlite",
+          "bars": 1142098,
+          "start": "2020-10-29 09:59:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "582f6d53f4715a325e7f59459c2150aa523c0f27e96fb082ecd56c35a3c261e2",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:1M:582f6d53f4715a32:TE-2026-12",
+          "wal_present": false,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 11169,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 730,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "2H",
+          "path": "SMLT.sqlite",
+          "bars": 11169,
+          "start": "2020-10-29 09:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "b0ee01ec0f5676b5b8068272677d22fb8c26dc8e060b0e93d34790e5d602a474",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:2H:b0ee01ec0f5676b5:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 4811,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 294,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "4H",
+          "path": "SMLT.sqlite",
+          "bars": 4811,
+          "start": "2020-10-29 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "dfd939f124c1cd8cdca2d880ce34d935a2abd3abddf6c459441c956b2474de47",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:4H:dfd939f124c1cd8c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 1684,
+        "start": "2020-10-29 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 145,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24",
+          "built from 1H bars of the same calendar day; ISS daily candle was absent"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "SMLT",
+          "timeframe": "D",
+          "path": "SMLT.sqlite",
+          "bars": 1684,
+          "start": "2020-10-29 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "1f03812a2341b324c26aabebff2d568f947cb7621ab11b9452f42cb2a6cf6630",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "SMLT:D:1f03812a2341b324:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "T": {
+    "symbol": "T",
+    "loaded": true,
+    "quality": {
+      "symbol": "T",
+      "bars": 1905,
+      "start": "2019-10-28",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 4,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 3,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 4",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 154988,
+        "start": "2019-10-28 09:50:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7878,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "10M",
+          "path": "T.sqlite",
+          "bars": 154988,
+          "start": "2019-10-28 09:50:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "889ad339bede9bdc9b8a59eb1d2ed153c9c29c8ce5a2e0c4275bea3bd85fa337",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:10M:889ad339bede9bdc:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 27872,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1412,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "1H",
+          "path": "T.sqlite",
+          "bars": 27872,
+          "start": "2019-10-28 09:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "d722b9fef50e13cfa028e83e10366747197a91736a763bf80c2ae7ef24f95589",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:1H:d722b9fef50e13cf:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 1491336,
+        "start": "2019-10-28 09:59:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 74688,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "1M",
+          "path": "T.sqlite",
+          "bars": 1491336,
+          "start": "2019-10-28 09:59:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "ed2d3a88876a2e2e72eafda659d66c7a9d5b12c879a85e43f68cecc321566724",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:1M:ed2d3a88876a2e2e:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 13439,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 703,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "2H",
+          "path": "T.sqlite",
+          "bars": 13439,
+          "start": "2019-10-28 09:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "0857f89f8a51d17398cd28b3a0cdbd7b9c69220e27cc13276a05d26f33a5c1bc",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:2H:0857f89f8a51d173:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 5802,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 283,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "4H",
+          "path": "T.sqlite",
+          "bars": 5802,
+          "start": "2019-10-28 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "daea4203f868d8f22bf64179e022dd9bd4594a534a5bed4f7a071246cb0def67",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:4H:daea4203f868d8f2:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 1905,
+        "start": "2019-10-28 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 139,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "T",
+          "timeframe": "D",
+          "path": "T.sqlite",
+          "bars": 1905,
+          "start": "2019-10-28 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "f8fe11944d729f356240027a9b2d4ce6c6a6a3aa95ddf9293313408470fd25d5",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "T:D:f8fe11944d729f35:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "TGKA": {
+    "symbol": "TGKA",
+    "loaded": true,
+    "quality": {
+      "symbol": "TGKA",
+      "bars": 5086,
+      "start": "2007-03-26",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 9,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 9,
+      "volume_zero_bars": 2,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 9",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 214356,
+        "start": "2011-12-08 10:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7417,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "10M",
+          "path": "TGKA.sqlite",
+          "bars": 214356,
+          "start": "2011-12-08 10:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "8ad4975f0bd251530d8f16192329bc487583304b861a56f9abc249f9cfcfe60a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:10M:8ad4975f0bd25153:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 41985,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1467,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "1H",
+          "path": "TGKA.sqlite",
+          "bars": 41985,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "3a1404fc974b2ecb9b9a404a98153597432998d44870d1b2e695a943fbe3313f",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:1H:3a1404fc974b2ecb:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 1156295,
+        "start": "2011-12-15 10:03:00",
+        "end": "2026-12-18 23:41:00",
+        "weekend": 24551,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "1M",
+          "path": "TGKA.sqlite",
+          "bars": 1156295,
+          "start": "2011-12-15 10:03:00",
+          "end": "2026-12-18 23:41:00",
+          "ohlcv_sha256": "720b70326bacbfad4abce08bc5641b0d75c030d06bfe416f92330c44fc4f3169",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:1M:720b70326bacbfad:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 19885,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 21:00:00",
+        "weekend": 706,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "2H",
+          "path": "TGKA.sqlite",
+          "bars": 19885,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 21:00:00",
+          "ohlcv_sha256": "6f98773396ec82780b0c5018c4e04a85ff10ba48176f82f48d6338529b083e86",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:2H:6f98773396ec8278:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 8865,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "weekend": 303,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "4H",
+          "path": "TGKA.sqlite",
+          "bars": 8865,
+          "start": "2011-11-17 10:00:00",
+          "end": "2026-12-18 19:00:00",
+          "ohlcv_sha256": "d51e766831a9862ccdc1c967c15764e3f69361b2fc1db19681ad98f4b2d37656",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:4H:d51e766831a9862c:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 5086,
+        "start": "2007-03-26 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 159,
+        "zero_volume": 2,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "TGKA",
+          "timeframe": "D",
+          "path": "TGKA.sqlite",
+          "bars": 5086,
+          "start": "2007-03-26 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "3015d19bd29a2b76bf0d7da53e581ba14b68c002851bd853c0d3a979b8eae7e1",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "TGKA:D:3015d19bd29a2b76:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": false,
+    "validated_probability": false
+  },
+  "VSEH": {
+    "symbol": "VSEH",
+    "loaded": true,
+    "quality": {
+      "symbol": "VSEH",
+      "bars": 763,
+      "start": "2024-07-05",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 0,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 61439,
+        "start": "2024-07-05 16:00:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7328,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "10M",
+          "path": "VSEH.sqlite",
+          "bars": 61439,
+          "start": "2024-07-05 16:00:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "922a6a283ec470e3c6ec9acde625536b6d3d54f1bbd873fbbdbc5a944da8ec35",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:10M:922a6a283ec470e3:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 10990,
+        "start": "2024-07-05 16:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1355,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60",
+          "ISS candles interval 60 board TQBR"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "1H",
+          "path": "VSEH.sqlite",
+          "bars": 10990,
+          "start": "2024-07-05 16:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "417f9c029172f3aae6ea8158ade0230623bcae8dd98f11806188b0f01a3e46ff",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:1H:417f9c029172f3aa:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 497522,
+        "start": "2024-07-05 16:09:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 45862,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "1M",
+          "path": "VSEH.sqlite",
+          "bars": 497522,
+          "start": "2024-07-05 16:09:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "b5395665d13ac8d04ba5864ef53095433756cef6a16a77e816c86f70b2420983",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:1M:b5395665d13ac8d0:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 5461,
+        "start": "2024-07-05 16:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 676,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "2H",
+          "path": "VSEH.sqlite",
+          "bars": 5461,
+          "start": "2024-07-05 16:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "8a9956cf918d481a13c65311a1a5d122640cdf8b7f4915ae29b1cc4715472962",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:2H:8a9956cf918d481a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2382,
+        "start": "2024-07-08 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 272,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "4H",
+          "path": "VSEH.sqlite",
+          "bars": 2382,
+          "start": "2024-07-08 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "1ec4fd21f14c3b899c4a1c866d9afb50063f8077c1bc4c3ba579345e3ae91176",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:4H:1ec4fd21f14c3b89:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 763,
+        "start": "2024-07-05 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 135,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "VSEH",
+          "timeframe": "D",
+          "path": "VSEH.sqlite",
+          "bars": 763,
+          "start": "2024-07-05 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "2f4071139c2ab0eaf1707a6987188eddc22170062bb93b3f077a082bf0bf98e5",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "VSEH:D:2f4071139c2ab0ea:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "X5": {
+    "symbol": "X5",
+    "loaded": true,
+    "quality": {
+      "symbol": "X5",
+      "bars": 640,
+      "start": "2025-01-09",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 0,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 57354,
+        "start": "2025-01-09 09:50:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7656,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "10M",
+          "path": "X5.sqlite",
+          "bars": 57354,
+          "start": "2025-01-09 09:50:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "58148188427511aef28a544600ec9fcd84fc796256b84cd17580145e5e0ae6d8",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:10M:58148188427511ae:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 10264,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1412,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "1H",
+          "path": "X5.sqlite",
+          "bars": 10264,
+          "start": "2025-01-09 09:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "dec111e3bf13f0bcf5c1f4f623bd5eb67f2e09faa6b2275376a46b85a6f0d47c",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:1H:dec111e3bf13f0bc:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 560082,
+        "start": "2025-01-09 09:59:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 73132,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "1M",
+          "path": "X5.sqlite",
+          "bars": 560082,
+          "start": "2025-01-09 09:59:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "f9c9ff6637fa1d7aacb9f9641e9114ea12a7f74ed83c471ef05bfee137e82859",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:1M:f9c9ff6637fa1d7a:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 5129,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 705,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "2H",
+          "path": "X5.sqlite",
+          "bars": 5129,
+          "start": "2025-01-09 09:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "71e5532d42a33962a64263fcb902a35eaad6e62a22a6fea63a69af300f4ac8cb",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:2H:71e5532d42a33962:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2246,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 283,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "4H",
+          "path": "X5.sqlite",
+          "bars": 2246,
+          "start": "2025-01-09 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "5aefa7096a55ac111e7fe3aca315fec96be3cc860681dba173183a730764769b",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:4H:5aefa7096a55ac11:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 640,
+        "start": "2025-01-09 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 141,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "X5",
+          "timeframe": "D",
+          "path": "X5.sqlite",
+          "bars": 640,
+          "start": "2025-01-09 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "d17f12ca29d1b25e40ed3553ca31360b4c5730a104df56eefc77caac00bc56b5",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "X5:D:d17f12ca29d1b25e:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  },
+  "YDEX": {
+    "symbol": "YDEX",
+    "loaded": true,
+    "quality": {
+      "symbol": "YDEX",
+      "bars": 754,
+      "start": "2024-07-24",
+      "end": "2026-12-18",
+      "duplicate_timestamps": 0,
+      "long_gaps": 1,
+      "bad_ohlc": 0,
+      "close_jumps_over_20pct": 0,
+      "volume_zero_bars": 0,
+      "volume_usable": true,
+      "adjusted_close": false,
+      "notes": [
+        "календарных разрывов больше 5 дней: 1",
+        "цены нескорректированные, отдельного adjusted close нет"
+      ]
+    },
+    "frames": {
+      "10M": {
+        "bars": 67228,
+        "start": "2024-07-24 09:50:00",
+        "end": "2026-12-18 23:40:00",
+        "weekend": 7712,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 10"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "10M",
+          "path": "YDEX.sqlite",
+          "bars": 67228,
+          "start": "2024-07-24 09:50:00",
+          "end": "2026-12-18 23:40:00",
+          "ohlcv_sha256": "a280a4f4ddb35022f7df1ea39f0713375fc27557bc2dde83fba83d5c2f3c4b40",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:10M:a280a4f4ddb35022:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1H": {
+        "bars": 12045,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "weekend": 1402,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 60"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "1H",
+          "path": "YDEX.sqlite",
+          "bars": 12045,
+          "start": "2024-07-24 09:00:00",
+          "end": "2026-12-18 23:00:00",
+          "ohlcv_sha256": "54368ac17e93b5e7888c8afa97cc8eb9f16b0cfc2d23bf7be311153a61baa148",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:1H:54368ac17e93b5e7:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "1M": {
+        "bars": 651019,
+        "start": "2024-07-24 09:59:00",
+        "end": "2026-12-18 23:49:00",
+        "weekend": 70205,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 1"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "1M",
+          "path": "YDEX.sqlite",
+          "bars": 651019,
+          "start": "2024-07-24 09:59:00",
+          "end": "2026-12-18 23:49:00",
+          "ohlcv_sha256": "8cdc44557a66ef10790024a71c57bb968bae9d6de3bd2ee05b8e39cd55f734d4",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:1M:8cdc44557a66ef10:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "2H": {
+        "bars": 5955,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "weekend": 699,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "2H",
+          "path": "YDEX.sqlite",
+          "bars": 5955,
+          "start": "2024-07-24 09:00:00",
+          "end": "2026-12-18 22:00:00",
+          "ohlcv_sha256": "cb6651e8519c2ee508acd763674f1134445dd11d82376ad89d86869241c61b1a",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:2H:cb6651e8519c2ee5:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "4H": {
+        "bars": 2603,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "weekend": 281,
+        "zero_volume": 0,
+        "sources": [
+          "built from consecutive 1H bars of the same calendar day"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "4H",
+          "path": "YDEX.sqlite",
+          "bars": 2603,
+          "start": "2024-07-24 09:00:00",
+          "end": "2026-12-18 18:00:00",
+          "ohlcv_sha256": "538e60fe0990444ffca2511cc55808c92e8d6c9b541d27606d0c706504d78966",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:4H:538e60fe0990444f:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      },
+      "D": {
+        "bars": 754,
+        "start": "2024-07-24 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "weekend": 139,
+        "zero_volume": 0,
+        "sources": [
+          "ISS candles interval 24"
+        ],
+        "snapshot": {
+          "method": "ohlcv-sqlite-v1",
+          "symbol": "YDEX",
+          "timeframe": "D",
+          "path": "YDEX.sqlite",
+          "bars": 754,
+          "start": "2024-07-24 00:00:00",
+          "end": "2026-12-18 00:00:00",
+          "ohlcv_sha256": "32b8822eabda16bd9adb7de78449de1ee2dbed167f540a8755a0564823f1f05e",
+          "rules_version": "TE-2026-12",
+          "snapshot_id": "YDEX:D:32b8822eabda16bd:TE-2026-12",
+          "wal_present": true,
+          "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+        }
+      }
+    },
+    "research_e1": true,
+    "validated_probability": false
+  }
+}

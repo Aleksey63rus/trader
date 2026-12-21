@@ -27,10 +27,14 @@ ENV/
 # Project
 data/investor.db
 data/investor.db-*
+data/cache/
 *.db
 *.db-*
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+data/certs/
 logs/*.log
 logs/
 backups/

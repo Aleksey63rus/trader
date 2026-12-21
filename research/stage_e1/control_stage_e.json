@@ -1,0 +1,2311 @@
+{
+  "SBER": {
+    "symbol": "SBER",
+    "observations": 1307,
+    "funnels": {
+      "E1": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 0,
+        "already_reached": 0,
+        "completed_structure_episodes": 0,
+        "developing_or_no_target": 114,
+        "new_episodes": 114,
+        "repeats": 1193,
+        "resolved": 114,
+        "pending": 0,
+        "target_first": 9,
+        "invalidated": 26,
+        "expired": 79,
+        "ambiguous": 0,
+        "target_first_rate": 0.07894736842105263,
+        "expired_share_of_resolved": 0.6929824561403509,
+        "expired_more_often_than_target": true
+      },
+      "E2": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 10,
+        "already_reached": 44,
+        "completed_structure_episodes": 412,
+        "developing_or_no_target": 102,
+        "new_episodes": 514,
+        "repeats": 3407,
+        "resolved": 48,
+        "pending": 0,
+        "target_first": 18,
+        "invalidated": 13,
+        "expired": 17,
+        "ambiguous": 0,
+        "target_first_rate": 0.375,
+        "expired_share_of_resolved": 0.3541666666666667,
+        "expired_more_often_than_target": false
+      },
+      "E3": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 34,
+        "already_reached": 101,
+        "completed_structure_episodes": 181,
+        "developing_or_no_target": 306,
+        "new_episodes": 487,
+        "repeats": 3434,
+        "resolved": 171,
+        "pending": 0,
+        "target_first": 25,
+        "invalidated": 36,
+        "expired": 110,
+        "ambiguous": 0,
+        "target_first_rate": 0.14619883040935672,
+        "expired_share_of_resolved": 0.6432748538011696,
+        "expired_more_often_than_target": true
+      },
+      "E4": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 18,
+        "already_reached": 48,
+        "completed_structure_episodes": 628,
+        "developing_or_no_target": 131,
+        "new_episodes": 759,
+        "repeats": 3162,
+        "resolved": 65,
+        "pending": 0,
+        "target_first": 15,
+        "invalidated": 18,
+        "expired": 32,
+        "ambiguous": 0,
+        "target_first_rate": 0.23076923076923078,
+        "expired_share_of_resolved": 0.49230769230769234,
+        "expired_more_often_than_target": true
+      },
+      "E5": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 34,
+        "already_reached": 101,
+        "completed_structure_episodes": 181,
+        "developing_or_no_target": 306,
+        "new_episodes": 487,
+        "repeats": 3434,
+        "resolved": 171,
+        "pending": 0,
+        "target_first": 25,
+        "invalidated": 36,
+        "expired": 110,
+        "ambiguous": 0,
+        "target_first_rate": 0.14619883040935672,
+        "expired_share_of_resolved": 0.6432748538011696,
+        "expired_more_often_than_target": true
+      },
+      "E6": {
+        "observations_after_warmup": 1307,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 18,
+        "already_reached": 48,
+        "completed_structure_episodes": 628,
+        "developing_or_no_target": 131,
+        "new_episodes": 759,
+        "repeats": 3162,
+        "resolved": 65,
+        "pending": 0,
+        "target_first": 15,
+        "invalidated": 18,
+        "expired": 32,
+        "ambiguous": 0,
+        "target_first_rate": 0.23076923076923078,
+        "expired_share_of_resolved": 0.49230769230769234,
+        "expired_more_often_than_target": true
+      }
+    },
+    "roles": {
+      "E1": {
+        "primary": {
+          "episodes": 114,
+          "resolved": 114,
+          "target_first": 9,
+          "rate": 0.07894736842105263
+        },
+        "alternate": {
+          "episodes": 0,
+          "resolved": 0,
+          "target_first": 0,
+          "rate": null
+        }
+      },
+      "E2": {
+        "primary": {
+          "episodes": 27,
+          "resolved": 13,
+          "target_first": 2,
+          "rate": 0.15384615384615385
+        },
+        "alternate": {
+          "episodes": 75,
+          "resolved": 35,
+          "target_first": 16,
+          "rate": 0.45714285714285713
+        }
+      },
+      "E3": {
+        "primary": {
+          "episodes": 73,
+          "resolved": 47,
+          "target_first": 6,
+          "rate": 0.1276595744680851
+        },
+        "alternate": {
+          "episodes": 233,
+          "resolved": 124,
+          "target_first": 19,
+          "rate": 0.1532258064516129
+        }
+      },
+      "E4": {
+        "primary": {
+          "episodes": 26,
+          "resolved": 18,
+          "target_first": 2,
+          "rate": 0.1111111111111111
+        },
+        "alternate": {
+          "episodes": 105,
+          "resolved": 47,
+          "target_first": 13,
+          "rate": 0.2765957446808511
+        }
+      },
+      "E5": {
+        "primary": {
+          "episodes": 77,
+          "resolved": 52,
+          "target_first": 8,
+          "rate": 0.15384615384615385
+        },
+        "alternate": {
+          "episodes": 229,
+          "resolved": 119,
+          "target_first": 17,
+          "rate": 0.14285714285714285
+        }
+      },
+      "E6": {
+        "primary": {
+          "episodes": 26,
+          "resolved": 16,
+          "target_first": 2,
+          "rate": 0.125
+        },
+        "alternate": {
+          "episodes": 105,
+          "resolved": 49,
+          "target_first": 13,
+          "rate": 0.2653061224489796
+        }
+      }
+    },
+    "reproduced": {
+      "E1": {
+        "published_count": 9,
+        "published_denominator": 114,
+        "recomputed_count": 9,
+        "recomputed_denominator": 114,
+        "match": true
+      },
+      "E2": {
+        "published_count": 18,
+        "published_denominator": 48,
+        "recomputed_count": 18,
+        "recomputed_denominator": 48,
+        "match": true
+      },
+      "E3": {
+        "published_count": 25,
+        "published_denominator": 171,
+        "recomputed_count": 25,
+        "recomputed_denominator": 171,
+        "match": true
+      },
+      "E4": {
+        "published_count": 15,
+        "published_denominator": 65,
+        "recomputed_count": 15,
+        "recomputed_denominator": 65,
+        "match": true
+      },
+      "E5": {
+        "published_count": 25,
+        "published_denominator": 171,
+        "recomputed_count": 25,
+        "recomputed_denominator": 171,
+        "match": true
+      },
+      "E6": {
+        "published_count": 15,
+        "published_denominator": 65,
+        "recomputed_count": 15,
+        "recomputed_denominator": 65,
+        "match": true
+      }
+    },
+    "expand_mismatches": {
+      "E2": 0,
+      "E3": 0,
+      "E4": 0,
+      "E5": 0,
+      "E6": 0
+    },
+    "e3_vs_e5": {
+      "dates": 1307,
+      "same_identity_dates": 1229,
+      "changed_identity_dates": 78,
+      "same_event_dates": 1275,
+      "changed_event_dates": 32,
+      "same_role_order_dates": 1059,
+      "changed_role_dates": 248,
+      "score_changed_on_shared_identity_dates": 1085,
+      "identity_match_share": 0.9403213465952563,
+      "examples": [
+        {
+          "date": "2022-05-27",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.25
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ]
+        },
+        {
+          "date": "2022-05-30",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.25
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ]
+        },
+        {
+          "date": "2023-07-27",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "4",
+              "kind": "developing_forecast",
+              "score": 0.6666666666666667
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "4",
+              "kind": "developing_forecast",
+              "score": 0.5454545454545454
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        },
+        {
+          "date": "2023-07-28",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "4",
+              "kind": "developing_forecast",
+              "score": 0.6666666666666667
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "4",
+              "kind": "developing_forecast",
+              "score": 0.5454545454545454
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        },
+        {
+          "date": "2024-01-25",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8749999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        },
+        {
+          "date": "2024-01-26",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8749999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        },
+        {
+          "date": "2024-01-29",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8749999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        },
+        {
+          "date": "2024-01-30",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7777777777777777
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8749999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        }
+      ]
+    },
+    "e4_vs_e6": {
+      "dates": 1307,
+      "same_identity_dates": 1303,
+      "changed_identity_dates": 4,
+      "same_event_dates": 1303,
+      "changed_event_dates": 4,
+      "same_role_order_dates": 1165,
+      "changed_role_dates": 142,
+      "score_changed_on_shared_identity_dates": 1249,
+      "identity_match_share": 0.9969395562356542,
+      "examples": [
+        {
+          "date": "2022-05-27",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.25
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ]
+        },
+        {
+          "date": "2022-05-30",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "2",
+              "kind": "developing_forecast",
+              "score": 0.25
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.0
+            }
+          ]
+        },
+        {
+          "date": "2026-06-22",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5714285714285715
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8125
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ]
+        },
+        {
+          "date": "2026-12-05",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.7857142857142858
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.8125
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6875
+            }
+          ]
+        }
+      ]
+    },
+    "e3_vs_e4_dates": {
+      "common_dates": 1307,
+      "both_have_primary_forecast": 229,
+      "e3_only_primary_forecast": 541,
+      "e4_only_primary_forecast": 0,
+      "neither_primary_forecast": 537,
+      "same_primary_event": 229,
+      "changed_primary_event": 0,
+      "target_distance": {
+        "n": 229,
+        "left_median": 14.316099999999992,
+        "right_median": 14.316099999999992
+      },
+      "cancel_distance": {
+        "n": 229,
+        "left_median": 20.739999999999995,
+        "right_median": 20.739999999999995
+      },
+      "examples": []
+    },
+    "e3_vs_e4_primary_episodes": {
+      "shared_primary_formation_dates": 22,
+      "same_primary_event_on_formation": 22,
+      "resolved_same_event": 17,
+      "e3_target_first": 1,
+      "e4_target_first": 1,
+      "e3_rate": 0.058823529411764705,
+      "e4_rate": 0.058823529411764705
+    },
+    "e3_expired_more_than_target": true,
+    "e3_primary_vs_alternate": {
+      "primary": {
+        "episodes": 73,
+        "resolved": 47,
+        "target_first": 6,
+        "rate": 0.1276595744680851
+      },
+      "alternate": {
+        "episodes": 233,
+        "resolved": 124,
+        "target_first": 19,
+        "rate": 0.1532258064516129
+      }
+    }
+  },
+  "IMOEX": {
+    "symbol": "IMOEX",
+    "observations": 1185,
+    "funnels": {
+      "E1": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 0,
+        "already_reached": 0,
+        "completed_structure_episodes": 0,
+        "developing_or_no_target": 90,
+        "new_episodes": 90,
+        "repeats": 1095,
+        "resolved": 90,
+        "pending": 0,
+        "target_first": 21,
+        "invalidated": 15,
+        "expired": 54,
+        "ambiguous": 0,
+        "target_first_rate": 0.23333333333333334,
+        "expired_share_of_resolved": 0.6,
+        "expired_more_often_than_target": true
+      },
+      "E2": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 0,
+        "already_reached": 12,
+        "completed_structure_episodes": 464,
+        "developing_or_no_target": 28,
+        "new_episodes": 492,
+        "repeats": 3063,
+        "resolved": 16,
+        "pending": 0,
+        "target_first": 0,
+        "invalidated": 5,
+        "expired": 11,
+        "ambiguous": 0,
+        "target_first_rate": 0.0,
+        "expired_share_of_resolved": 0.6875,
+        "expired_more_often_than_target": true
+      },
+      "E3": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 38,
+        "already_reached": 82,
+        "completed_structure_episodes": 83,
+        "developing_or_no_target": 254,
+        "new_episodes": 337,
+        "repeats": 3218,
+        "resolved": 134,
+        "pending": 0,
+        "target_first": 27,
+        "invalidated": 27,
+        "expired": 80,
+        "ambiguous": 0,
+        "target_first_rate": 0.20149253731343283,
+        "expired_share_of_resolved": 0.5970149253731343,
+        "expired_more_often_than_target": true
+      },
+      "E4": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 10,
+        "already_reached": 18,
+        "completed_structure_episodes": 560,
+        "developing_or_no_target": 65,
+        "new_episodes": 625,
+        "repeats": 2930,
+        "resolved": 37,
+        "pending": 0,
+        "target_first": 12,
+        "invalidated": 5,
+        "expired": 20,
+        "ambiguous": 0,
+        "target_first_rate": 0.32432432432432434,
+        "expired_share_of_resolved": 0.5405405405405406,
+        "expired_more_often_than_target": true
+      },
+      "E5": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 38,
+        "already_reached": 82,
+        "completed_structure_episodes": 83,
+        "developing_or_no_target": 254,
+        "new_episodes": 337,
+        "repeats": 3218,
+        "resolved": 134,
+        "pending": 0,
+        "target_first": 27,
+        "invalidated": 27,
+        "expired": 80,
+        "ambiguous": 0,
+        "target_first_rate": 0.20149253731343283,
+        "expired_share_of_resolved": 0.5970149253731343,
+        "expired_more_often_than_target": true
+      },
+      "E6": {
+        "observations_after_warmup": 1185,
+        "unlabeled_episodes": 0,
+        "no_target_episodes": 10,
+        "already_reached": 18,
+        "completed_structure_episodes": 560,
+        "developing_or_no_target": 65,
+        "new_episodes": 625,
+        "repeats": 2930,
+        "resolved": 37,
+        "pending": 0,
+        "target_first": 12,
+        "invalidated": 5,
+        "expired": 20,
+        "ambiguous": 0,
+        "target_first_rate": 0.32432432432432434,
+        "expired_share_of_resolved": 0.5405405405405406,
+        "expired_more_often_than_target": true
+      }
+    },
+    "roles": {
+      "E1": {
+        "primary": {
+          "episodes": 90,
+          "resolved": 90,
+          "target_first": 21,
+          "rate": 0.23333333333333334
+        },
+        "alternate": {
+          "episodes": 0,
+          "resolved": 0,
+          "target_first": 0,
+          "rate": null
+        }
+      },
+      "E2": {
+        "primary": {
+          "episodes": 7,
+          "resolved": 2,
+          "target_first": 0,
+          "rate": 0.0
+        },
+        "alternate": {
+          "episodes": 21,
+          "resolved": 14,
+          "target_first": 0,
+          "rate": 0.0
+        }
+      },
+      "E3": {
+        "primary": {
+          "episodes": 79,
+          "resolved": 42,
+          "target_first": 7,
+          "rate": 0.16666666666666666
+        },
+        "alternate": {
+          "episodes": 175,
+          "resolved": 92,
+          "target_first": 20,
+          "rate": 0.21739130434782608
+        }
+      },
+      "E4": {
+        "primary": {
+          "episodes": 22,
+          "resolved": 10,
+          "target_first": 3,
+          "rate": 0.3
+        },
+        "alternate": {
+          "episodes": 43,
+          "resolved": 27,
+          "target_first": 9,
+          "rate": 0.3333333333333333
+        }
+      },
+      "E5": {
+        "primary": {
+          "episodes": 80,
+          "resolved": 41,
+          "target_first": 6,
+          "rate": 0.14634146341463414
+        },
+        "alternate": {
+          "episodes": 174,
+          "resolved": 93,
+          "target_first": 21,
+          "rate": 0.22580645161290322
+        }
+      },
+      "E6": {
+        "primary": {
+          "episodes": 22,
+          "resolved": 10,
+          "target_first": 3,
+          "rate": 0.3
+        },
+        "alternate": {
+          "episodes": 43,
+          "resolved": 27,
+          "target_first": 9,
+          "rate": 0.3333333333333333
+        }
+      }
+    },
+    "reproduced": {
+      "E1": {
+        "published_count": 21,
+        "published_denominator": 90,
+        "recomputed_count": 21,
+        "recomputed_denominator": 90,
+        "match": true
+      },
+      "E2": {
+        "published_count": 0,
+        "published_denominator": 16,
+        "recomputed_count": 0,
+        "recomputed_denominator": 16,
+        "match": true
+      },
+      "E3": {
+        "published_count": 27,
+        "published_denominator": 134,
+        "recomputed_count": 27,
+        "recomputed_denominator": 134,
+        "match": true
+      },
+      "E4": {
+        "published_count": 12,
+        "published_denominator": 37,
+        "recomputed_count": 12,
+        "recomputed_denominator": 37,
+        "match": true
+      },
+      "E5": {
+        "published_count": 27,
+        "published_denominator": 134,
+        "recomputed_count": 27,
+        "recomputed_denominator": 134,
+        "match": true
+      },
+      "E6": {
+        "published_count": 12,
+        "published_denominator": 37,
+        "recomputed_count": 12,
+        "recomputed_denominator": 37,
+        "match": true
+      }
+    },
+    "expand_mismatches": {
+      "E2": 0,
+      "E3": 0,
+      "E4": 0,
+      "E5": 0,
+      "E6": 0
+    },
+    "e3_vs_e5": {
+      "dates": 1185,
+      "same_identity_dates": 1106,
+      "changed_identity_dates": 79,
+      "same_event_dates": 1106,
+      "changed_event_dates": 79,
+      "same_role_order_dates": 1025,
+      "changed_role_dates": 160,
+      "score_changed_on_shared_identity_dates": 1173,
+      "identity_match_share": 0.9333333333333333,
+      "examples": [
+        {
+          "date": "2025-07-04",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2025-07-07",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2025-07-08",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2026-03-02",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2026-03-03",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2026-03-04",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2026-03-05",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        },
+        {
+          "date": "2026-03-06",
+          "left": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            }
+          ],
+          "right": [
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            },
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 1.0
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "wave": "3",
+              "kind": "developing_forecast",
+              "score": 0.7499999999999999
+            }
+          ]
+        }
+      ]
+    },
+    "e4_vs_e6": {
+      "dates": 1185,
+      "same_identity_dates": 1136,
+      "changed_identity_dates": 49,
+      "same_event_dates": 1136,
+      "changed_event_dates": 49,
+      "same_role_order_dates": 1026,
+      "changed_role_dates": 159,
+      "score_changed_on_shared_identity_dates": 1185,
+      "identity_match_share": 0.9586497890295359,
+      "examples": [
+        {
+          "date": "2023-11-01",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-02",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-03",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-06",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-07",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-08",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-09",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        },
+        {
+          "date": "2023-11-10",
+          "left": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.75
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5624999999999999
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.5
+            }
+          ],
+          "right": [
+            {
+              "role": "primary",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.49999999999999994
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.6428571428571428
+            },
+            {
+              "role": "alternate",
+              "pattern": "impulse",
+              "direction": "UP",
+              "wave": "5",
+              "kind": "completed_structure",
+              "score": 0.4285714285714286
+            }
+          ]
+        }
+      ]
+    },
+    "e3_vs_e4_dates": {
+      "common_dates": 1185,
+      "both_have_primary_forecast": 124,
+      "e3_only_primary_forecast": 660,
+      "e4_only_primary_forecast": 20,
+      "neither_primary_forecast": 381,
+      "same_primary_event": 118,
+      "changed_primary_event": 6,
+      "target_distance": {
+        "n": 124,
+        "left_median": 948.3190400000003,
+        "right_median": 948.3190400000003
+      },
+      "cancel_distance": {
+        "n": 124,
+        "left_median": 131.34000000000015,
+        "right_median": 131.34000000000015
+      },
+      "examples": [
+        {
+          "date": "2023-05-30",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2703.7200000000003,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        },
+        {
+          "date": "2023-06-05",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2703.7200000000003,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        },
+        {
+          "date": "2023-06-06",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2703.7200000000003,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        },
+        {
+          "date": "2023-06-07",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2703.7200000000003,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        },
+        {
+          "date": "2023-06-08",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2703.7200000000003,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        },
+        {
+          "date": "2023-06-09",
+          "e3": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "3",
+            "target": 2716.556740000001,
+            "cancel": 2140.78,
+            "outcome": "already_reached"
+          },
+          "e4": {
+            "pattern": "impulse",
+            "direction": "UP",
+            "wave": "5",
+            "target": 2716.556740000001,
+            "cancel": 2483.79,
+            "outcome": "already_reached"
+          }
+        }
+      ]
+    },
+    "e3_vs_e4_primary_episodes": {
+      "shared_primary_formation_dates": 11,
+      "same_primary_event_on_formation": 9,
+      "resolved_same_event": 6,
+      "e3_target_first": 1,
+      "e4_target_first": 1,
+      "e3_rate": 0.16666666666666666,
+      "e4_rate": 0.16666666666666666
+    },
+    "e3_expired_more_than_target": true,
+    "e3_primary_vs_alternate": {
+      "primary": {
+        "episodes": 79,
+        "resolved": 42,
+        "target_first": 7,
+        "rate": 0.16666666666666666
+      },
+      "alternate": {
+        "episodes": 175,
+        "resolved": 92,
+        "target_first": 20,
+        "rate": 0.21739130434782608
+      }
+    }
+  }
+}

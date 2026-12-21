@@ -1,0 +1,1175 @@
+[
+  {
+    "ticker": "ABRD",
+    "path": "C:\\Investor\\data\\markets\\ABRD.sqlite",
+    "counts": {
+      "1H": 27588,
+      "2H": 12302,
+      "4H": 5135,
+      "D": 3473
+    },
+    "quality": {
+      "1H": {
+        "bars": 27588,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 27588,
+        "weekend_bars": 1137,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 3473,
+        "start": "2012-04-11 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 3473,
+        "weekend_bars": 129,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 12302,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 21:00:00",
+        "volume_zero": 0,
+        "value_present": 12302,
+        "weekend_bars": 513,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 5135,
+        "start": "2012-04-11 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 5135,
+        "weekend_bars": 226,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 25.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "DELI",
+    "path": "C:\\Investor\\data\\markets\\DELI.sqlite",
+    "counts": {
+      "1H": 11852,
+      "2H": 5854,
+      "4H": 2567,
+      "D": 862
+    },
+    "quality": {
+      "1H": {
+        "bars": 11852,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 11852,
+        "weekend_bars": 1335,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 862,
+        "start": "2024-02-07 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 862,
+        "weekend_bars": 132,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 5854,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 21:00:00",
+        "volume_zero": 0,
+        "value_present": 5854,
+        "weekend_bars": 661,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2567,
+        "start": "2024-02-07 11:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 2567,
+        "weekend_bars": 270,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 11.7,
+    "status": "ok"
+  },
+  {
+    "ticker": "GAZP",
+    "path": "C:\\Investor\\data\\markets\\GAZP.sqlite",
+    "counts": {
+      "1H": 47643,
+      "2H": 22886,
+      "4H": 9921,
+      "D": 5386
+    },
+    "quality": {
+      "1H": {
+        "bars": 47643,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47643,
+        "weekend_bars": 1537,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5386,
+        "start": "2006-01-23 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5386,
+        "weekend_bars": 165,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22886,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22886,
+        "weekend_bars": 763,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9921,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9921,
+        "weekend_bars": 309,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 52.4,
+    "status": "ok"
+  },
+  {
+    "ticker": "GEMC",
+    "path": "C:\\Investor\\data\\markets\\GEMC.sqlite",
+    "counts": {
+      "1H": 17533,
+      "2H": 8544,
+      "4H": 3761,
+      "D": 1467
+    },
+    "quality": {
+      "1H": {
+        "bars": 17533,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 17533,
+        "weekend_bars": 1265,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 1467,
+        "start": "2021-07-15 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 1467,
+        "weekend_bars": 134,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 8544,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 21:00:00",
+        "volume_zero": 0,
+        "value_present": 8544,
+        "weekend_bars": 603,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 3761,
+        "start": "2021-07-15 09:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 3761,
+        "weekend_bars": 265,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 14.6,
+    "status": "ok"
+  },
+  {
+    "ticker": "IMOEX2",
+    "path": "C:\\Investor\\data\\markets\\IMOEX2.sqlite",
+    "counts": {
+      "1H": 21738,
+      "2H": 10356,
+      "4H": 4817,
+      "D": 1745
+    },
+    "quality": {
+      "1H": {
+        "bars": 21738,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 21738,
+        "value_present": 21738,
+        "weekend_bars": 1224,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 1745,
+        "start": "2020-06-22 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 1745,
+        "value_present": 1745,
+        "weekend_bars": 119,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 10356,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 21:00:00",
+        "volume_zero": 10356,
+        "value_present": 10356,
+        "weekend_bars": 611,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 4817,
+        "start": "2020-06-22 19:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 4817,
+        "value_present": 4817,
+        "weekend_bars": 246,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "сопоставимый объём в свечах ISS равен 0, оборот сохранён в value",
+    "elapsed_sec": 19.7,
+    "status": "ok"
+  },
+  {
+    "ticker": "IMOEXF",
+    "path": "C:\\Investor\\data\\markets\\IMOEXF.sqlite",
+    "counts": {
+      "1H": 13668,
+      "2H": 6706,
+      "4H": 3124,
+      "D": 791
+    },
+    "quality": {
+      "1H": {
+        "bars": 13668,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 13668,
+        "weekend_bars": 1111,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 791,
+        "start": "2023-11-14 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 791,
+        "weekend_bars": 6,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 6706,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 6706,
+        "weekend_bars": 549,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 3124,
+        "start": "2023-11-14 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 3124,
+        "weekend_bars": 225,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 10.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "KAZT",
+    "path": "C:\\Investor\\data\\markets\\KAZT.sqlite",
+    "counts": {
+      "1H": 24089,
+      "2H": 10658,
+      "4H": 4438,
+      "D": 3168
+    },
+    "quality": {
+      "1H": {
+        "bars": 24089,
+        "start": "2011-12-14 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 24089,
+        "weekend_bars": 966,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 3168,
+        "start": "2011-12-14 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 3168,
+        "weekend_bars": 123,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 10658,
+        "start": "2011-12-14 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 10658,
+        "weekend_bars": 424,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 4438,
+        "start": "2012-02-01 15:00:00",
+        "end": "2026-12-18 17:00:00",
+        "volume_zero": 0,
+        "value_present": 4438,
+        "weekend_bars": 160,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 20.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "LKOH",
+    "path": "C:\\Investor\\data\\markets\\LKOH.sqlite",
+    "counts": {
+      "1H": 47636,
+      "2H": 22880,
+      "4H": 9920,
+      "D": 5986
+    },
+    "quality": {
+      "1H": {
+        "bars": 47636,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47636,
+        "weekend_bars": 1537,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5986,
+        "start": "2003-08-20 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5986,
+        "weekend_bars": 167,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22880,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22880,
+        "weekend_bars": 763,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9920,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9920,
+        "weekend_bars": 309,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 49.4,
+    "status": "ok"
+  },
+  {
+    "ticker": "MGNT",
+    "path": "C:\\Investor\\data\\markets\\MGNT.sqlite",
+    "counts": {
+      "1H": 47579,
+      "2H": 22822,
+      "4H": 9921,
+      "D": 5243
+    },
+    "quality": {
+      "1H": {
+        "bars": 47579,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47579,
+        "weekend_bars": 1536,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5243,
+        "start": "2006-05-16 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5243,
+        "weekend_bars": 163,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22822,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22822,
+        "weekend_bars": 762,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9921,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9921,
+        "weekend_bars": 309,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 49.0,
+    "status": "ok"
+  },
+  {
+    "ticker": "MTLR",
+    "path": "C:\\Investor\\data\\markets\\MTLR.sqlite",
+    "counts": {
+      "1H": 44635,
+      "2H": 21585,
+      "4H": 9316,
+      "D": 4654
+    },
+    "quality": {
+      "1H": {
+        "bars": 44635,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 44635,
+        "weekend_bars": 1552,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 4654,
+        "start": "2008-12-26 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 4654,
+        "weekend_bars": 158,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 21585,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 21585,
+        "weekend_bars": 771,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9316,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9316,
+        "weekend_bars": 312,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 46.6,
+    "status": "ok"
+  },
+  {
+    "ticker": "NLMK",
+    "path": "C:\\Investor\\data\\markets\\NLMK.sqlite",
+    "counts": {
+      "1H": 47595,
+      "2H": 22838,
+      "4H": 9921,
+      "D": 5326
+    },
+    "quality": {
+      "1H": {
+        "bars": 47595,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47595,
+        "weekend_bars": 1536,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5326,
+        "start": "2006-04-18 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5326,
+        "weekend_bars": 164,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22838,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22838,
+        "weekend_bars": 762,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9921,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9921,
+        "weekend_bars": 309,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 46.9,
+    "status": "ok"
+  },
+  {
+    "ticker": "NVTK",
+    "path": "C:\\Investor\\data\\markets\\NVTK.sqlite",
+    "counts": {
+      "1H": 47518,
+      "2H": 22783,
+      "4H": 9912,
+      "D": 5236
+    },
+    "quality": {
+      "1H": {
+        "bars": 47518,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47518,
+        "weekend_bars": 1497,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5236,
+        "start": "2006-08-18 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5236,
+        "weekend_bars": 157,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22783,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22783,
+        "weekend_bars": 743,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9912,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9912,
+        "weekend_bars": 301,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 45.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "OZON",
+    "path": "C:\\Investor\\data\\markets\\OZON.sqlite",
+    "counts": {
+      "1H": 23559,
+      "2H": 11257,
+      "4H": 4847,
+      "D": 1575
+    },
+    "quality": {
+      "1H": {
+        "bars": 23559,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 23559,
+        "weekend_bars": 880,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 1575,
+        "start": "2020-11-24 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 1575,
+        "weekend_bars": 88,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 11257,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 11257,
+        "weekend_bars": 438,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 4847,
+        "start": "2020-11-24 18:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 4847,
+        "weekend_bars": 176,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 19.4,
+    "status": "ok"
+  },
+  {
+    "ticker": "OZPH",
+    "path": "C:\\Investor\\data\\markets\\OZPH.sqlite",
+    "counts": {
+      "1H": 10256,
+      "2H": 5118,
+      "4H": 2225,
+      "D": 685
+    },
+    "quality": {
+      "1H": {
+        "bars": 10256,
+        "start": "2024-10-17 16:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 10256,
+        "weekend_bars": 1317,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 685,
+        "start": "2024-10-17 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 685,
+        "weekend_bars": 131,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 5118,
+        "start": "2024-10-17 16:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 5118,
+        "weekend_bars": 658,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2225,
+        "start": "2024-10-18 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 2225,
+        "weekend_bars": 264,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 8.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "ROSN",
+    "path": "C:\\Investor\\data\\markets\\ROSN.sqlite",
+    "counts": {
+      "1H": 47632,
+      "2H": 22877,
+      "4H": 9917,
+      "D": 5262
+    },
+    "quality": {
+      "1H": {
+        "bars": 47632,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47632,
+        "weekend_bars": 1557,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5262,
+        "start": "2006-07-19 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5262,
+        "weekend_bars": 161,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22877,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22877,
+        "weekend_bars": 773,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9917,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9917,
+        "weekend_bars": 313,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 47.0,
+    "status": "ok"
+  },
+  {
+    "ticker": "SAGO",
+    "path": "C:\\Investor\\data\\markets\\SAGO.sqlite",
+    "counts": {
+      "1H": 19179,
+      "2H": 7385,
+      "4H": 2498,
+      "D": 4032
+    },
+    "quality": {
+      "1H": {
+        "bars": 19179,
+        "start": "2011-11-18 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 19179,
+        "weekend_bars": 548,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 4032,
+        "start": "2003-07-21 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 4032,
+        "weekend_bars": 112,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 7385,
+        "start": "2011-11-25 17:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 7385,
+        "weekend_bars": 194,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2498,
+        "start": "2011-11-28 15:00:00",
+        "end": "2026-12-18 15:00:00",
+        "volume_zero": 0,
+        "value_present": 2498,
+        "weekend_bars": 54,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 19.0,
+    "status": "ok"
+  },
+  {
+    "ticker": "SBER",
+    "path": "C:\\Investor\\data\\markets\\SBER.sqlite",
+    "counts": {
+      "1H": 47640,
+      "2H": 22884,
+      "4H": 9920,
+      "D": 5012
+    },
+    "quality": {
+      "1H": {
+        "bars": 47640,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 47640,
+        "weekend_bars": 1537,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5012,
+        "start": "2007-07-20 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5012,
+        "weekend_bars": 159,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 22884,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 22884,
+        "weekend_bars": 763,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 9920,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 9920,
+        "weekend_bars": 309,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 49.2,
+    "status": "ok"
+  },
+  {
+    "ticker": "SMLT",
+    "path": "C:\\Investor\\data\\markets\\SMLT.sqlite",
+    "counts": {
+      "1H": 22932,
+      "2H": 11158,
+      "4H": 4806,
+      "D": 1682
+    },
+    "quality": {
+      "1H": {
+        "bars": 22932,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 22932,
+        "weekend_bars": 1466,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 1682,
+        "start": "2020-10-29 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 1682,
+        "weekend_bars": 143,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 11158,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 11158,
+        "weekend_bars": 730,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 4806,
+        "start": "2020-10-29 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 4806,
+        "weekend_bars": 294,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 20.3,
+    "status": "ok"
+  },
+  {
+    "ticker": "T",
+    "path": "C:\\Investor\\data\\markets\\T.sqlite",
+    "counts": {
+      "1H": 27872,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1905
+    },
+    "quality": {
+      "1H": {
+        "bars": 27872,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 27872,
+        "weekend_bars": 1412,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 1905,
+        "start": "2019-10-28 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 1905,
+        "weekend_bars": 139,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 13439,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 13439,
+        "weekend_bars": 703,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 5802,
+        "start": "2019-10-28 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 5802,
+        "weekend_bars": 283,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 26.9,
+    "status": "ok"
+  },
+  {
+    "ticker": "TGKA",
+    "path": "C:\\Investor\\data\\markets\\TGKA.sqlite",
+    "counts": {
+      "1H": 41965,
+      "2H": 19875,
+      "4H": 8861,
+      "D": 5084
+    },
+    "quality": {
+      "1H": {
+        "bars": 41965,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 41965,
+        "weekend_bars": 1447,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 5084,
+        "start": "2007-03-26 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 2,
+        "value_present": 5084,
+        "weekend_bars": 157,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 19875,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 21:00:00",
+        "volume_zero": 0,
+        "value_present": 19875,
+        "weekend_bars": 696,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 8861,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 19:00:00",
+        "volume_zero": 0,
+        "value_present": 8861,
+        "weekend_bars": 299,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 38.3,
+    "status": "ok"
+  },
+  {
+    "ticker": "VSEH",
+    "path": "C:\\Investor\\data\\markets\\VSEH.sqlite",
+    "counts": {
+      "1H": 10970,
+      "2H": 5451,
+      "4H": 2378,
+      "D": 761
+    },
+    "quality": {
+      "1H": {
+        "bars": 10970,
+        "start": "2024-07-05 16:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 10970,
+        "weekend_bars": 1335,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 761,
+        "start": "2024-07-05 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 761,
+        "weekend_bars": 133,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 5451,
+        "start": "2024-07-05 16:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 5451,
+        "weekend_bars": 666,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2378,
+        "start": "2024-07-08 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 2378,
+        "weekend_bars": 268,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 8.5,
+    "status": "ok"
+  },
+  {
+    "ticker": "X5",
+    "path": "C:\\Investor\\data\\markets\\X5.sqlite",
+    "counts": {
+      "1H": 10242,
+      "2H": 5118,
+      "4H": 2242,
+      "D": 640
+    },
+    "quality": {
+      "1H": {
+        "bars": 10242,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 10242,
+        "weekend_bars": 1392,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 640,
+        "start": "2025-01-09 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 640,
+        "weekend_bars": 141,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 5118,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 5118,
+        "weekend_bars": 695,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2242,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 2242,
+        "weekend_bars": 279,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 8.2,
+    "status": "ok"
+  },
+  {
+    "ticker": "YDEX",
+    "path": "C:\\Investor\\data\\markets\\YDEX.sqlite",
+    "counts": {
+      "1H": 12045,
+      "2H": 5955,
+      "4H": 2603,
+      "D": 752
+    },
+    "quality": {
+      "1H": {
+        "bars": 12045,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "volume_zero": 0,
+        "value_present": 12045,
+        "weekend_bars": 1402,
+        "duplicate_ts": 0
+      },
+      "D": {
+        "bars": 752,
+        "start": "2024-07-24 00:00:00",
+        "end": "2026-12-18 00:00:00",
+        "volume_zero": 0,
+        "value_present": 752,
+        "weekend_bars": 137,
+        "duplicate_ts": 0
+      },
+      "2H": {
+        "bars": 5955,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 22:00:00",
+        "volume_zero": 0,
+        "value_present": 5955,
+        "weekend_bars": 699,
+        "duplicate_ts": 0
+      },
+      "4H": {
+        "bars": 2603,
+        "start": "2024-07-24 09:00:00",
+        "end": "2026-12-18 18:00:00",
+        "volume_zero": 0,
+        "value_present": 2603,
+        "weekend_bars": 281,
+        "duplicate_ts": 0
+      }
+    },
+    "volume_note": "объём ISS присутствует",
+    "elapsed_sec": 10.7,
+    "status": "ok"
+  }
+]

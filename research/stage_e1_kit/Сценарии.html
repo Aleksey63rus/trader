@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сценарии движения цены и результаты проверки</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f7;color:#192e3d;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+.container{max-width:1100px;padding:0 26px;margin:auto}nav{background:#102f41;color:white}
+.top,.brand,.switch,.row{display:flex;align-items:center;gap:12px}
+.top,.row{justify-content:space-between;flex-wrap:wrap}.top{min-height:72px;padding:10px 0}.brand{font-size:18px;font-weight:650;letter-spacing:-.3px}
+button{border:none;font:inherit;cursor:pointer;transition:all .12s}button:focus-visible,summary:focus-visible{outline:3px solid #dc982d;outline-offset:2px}
+.switch{gap:4px;flex-wrap:wrap}.switch button{padding:9px 15px;font-size:14px;font-weight:600;border-radius:9px;color:#c5dfe8;background:none}
+nav button[aria-pressed=true]{color:#fff;background:#2a5063}.switch button:hover{box-shadow:inset 0 0 0 1px #87b6c5}
+main{padding:30px 0 45px}h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,33px);line-height:1.22;letter-spacing:-.8px;font-weight:680}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;color:#0b677c;margin-bottom:7px}
+.intro,.note,footer{color:#526879;font-size:15px;margin-top:10px;max-width:89ch}
+.intro{margin-bottom:21px}.tabs{width:fit-content;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:15px}
+.tabs button{background:white;border:1px solid #d4e0e6;color:#355268;font-size:14px;font-weight:600;border-radius:30px;padding:8px 16px}
+.tabs button[aria-pressed=true]{background:#145976;border-color:#145976;color:white}
+.tabs button:hover{border-color:#397a91}
+.box{border:1px solid #dce4e9;border-radius:17px;background:white;padding:21px 24px;margin-top:15px}
+h2{font-size:19px;font-weight:660;letter-spacing:-.25px;line-height:1.3}
+.tip{font-size:14px;color:#465f6d;margin-top:16px;padding:0 2px}
+.callout{margin-top:16px;padding:17px 21px;border-radius:12px;border:1px solid #c8dfe4;background:#e6f1f4;font-size:15px;color:#234651}
+.info{margin-top:4px;color:#577180;font-size:14px}.big{font-size:27px;line-height:1.25;margin-top:7px;font-weight:650;color:#0b5970}
+.line{margin-top:18px;padding:14px 0;border-top:1px solid #d9e3e7;font-size:14px;color:#536a7a}.link{color:#0a627b;font-weight:600;background:none;padding:0;text-align:left;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.caption{margin:0 0 15px;color:#567080;font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:20px;text-align:left}
+th,td{font-variant-numeric:tabular-nums;font-size:14px;text-align:left;border-bottom:1px solid #e3e9ee;padding:13px 10px}
+th{font-weight:500;font-size:13px;color:#546977;background:#f6f9fb}td:first-child{width:46%}
+td:last-child,th:last-child{text-align:right}tr:last-child td{border:0}
+td b{font-weight:650}td small{color:#546977;font-size:13px;display:block}.bar{height:9px;border-radius:12px;background:#e6eef0;min-width:90px;overflow:hidden}.bar i{display:block;height:100%;background:#338398;border-radius:12px}
+td:nth-child(3){width:22%}td:nth-child(2),td:last-child{white-space:nowrap}
+#detail{scroll-margin-top:15px}
+footer{max-width:none;margin-top:20px;display:flex;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+[hidden]{display:none !important}
+@media(max-width:650px){.container{padding:0 14px}main{padding-top:22px}.top{padding:14px 0 10px;gap:8px}.switch button{font-size:14px;padding:8px 11px}.tabs button{padding:8px 12px;font-size:13px}.box{padding:16px 14px}th,td{padding:12px 4px;font-size:13px}td:first-child{width:52%}td:nth-child(3),th:nth-child(3){display:none}td small{font-size:12px}th{font-size:12px}h2{font-size:18px}.big{font-size:23px}.intro{margin:10px 0 16px}.brand{font-size:17px}.tip,.note,.callout{font-size:14px}.callout{padding:14px}footer{margin-top:15px}}
+</style>
+</head>
+<body>
+<nav><div class="container"><div class="top">
+<div class="brand"><svg viewBox="0 0 36 34" width="34" height="32" aria-hidden="true"><path d="M2 25L11 12L18 21L32 5" fill="none" stroke="#99e0d4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="5" r="3.5" fill="#99e0d4"/><path d="M2 31h31" stroke="#6e9ca9" stroke-width="1.5" stroke-linecap="round"/></svg>Волновой анализ</div>
+<div class="switch" aria-label="Разделы"><button id="cases" aria-pressed="true">Сценарии</button><button id="results" aria-pressed="false">Проверка на истории</button></div>
+</div></div></nav>
+<div class="container"><main>
+<section id="scenarios">
+<p class="kicker">Пример экрана</p>
+<h1>Как может измениться цена</h1>
+<p class="intro">Каждый сценарий задаёт цель и условие отмены. Выберите вариант, чтобы узнать, при какой цене он перестанет действовать и можно ли оценить шанс достижения цели.</p>
+<div class="tabs"><button id="archive" aria-pressed="true">Сбербанк · из отчёта</button><button id="example" aria-pressed="false">Учебный пример с процентами</button></div>
+<wave-scenarios-ru id="detail"></wave-scenarios-ru>
+<div id="historicalHint" class="callout"><b>Это историческая иллюстрация.</b> Для трёх вариантов взяты точки из мартовского разбора Сбербанка. Цели рассчитаны по ним для примера. Достигала ли их цена до даты расчёта, здесь не проверялось. В итогах исследования нет оценок для этих трёх отдельных сценариев.</div>
+<p id="teachingHint" class="callout" hidden>В этом примере рост до 108 ₽ проходит и через цель 105 ₽ при общей границе отмены. Поэтому эти два исхода могут произойти вместе. Для третьего сценария похожих наблюдений пока мало.</p>
+</section>
+<section id="report" hidden>
+<p class="kicker">Проверка на истории · 03.01.2022 — 18.12.2026</p>
+<h1>Как часто цена достигала цели первой</h1>
+<p class="intro">Проверяли движение цены за следующие 20 дневных свечей. В таблице собраны результаты разных способов выбора сценария из отчёта. Они относятся ко всей выборке.</p>
+<div class="tabs"><button id="sber" aria-pressed="true">Сбербанк · SBER</button><button id="imoex" aria-pressed="false">Индекс Мосбиржи · IMOEX</button></div>
+<div class="box" aria-live="polite">
+<h2 id="heading"></h2>
+<p class="big" id="mainResult"></p>
+<p class="info">Столько раз цена достигла ближайшей цели раньше отмены в основном режиме программы.</p>
+<table aria-label="Сравнение шести способов выбора сценария"><thead><tr><th scope="col">Как выбирали сценарий</th><th scope="col">Результат</th><th scope="col">Доля от 0 до 100 %</th><th scope="col">Доля</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note" id="difference"></p>
+<p class="line">Если цель не достигнута первой, возможны разные причины. Срок мог истечь, сценарий мог отмениться, либо за один день цена могла пересечь сразу обе границы. На дату проверки часть наблюдений могла ещё продолжаться. Разбивки по этим причинам в сводке нет.</p>
+</div>
+<div class="callout"><b>Что означают совпадения?</b> В двух парах способов итоговые числа совпали с учётом недельного графика и без него. По итоговым числам нельзя определить, совпали ли и сами прогнозы. Для проверки нужны записи по отдельным датам.</div>
+<p class="tip">Данные переписаны из сводки этапа проверки. Все проценты рассчитаны по приведённым числам случаев. Статистика других инструментов в сводке отсутствует.</p>
+</section>
+<footer><span>Автономный пример · Котировки в реальном времени не загружаются</span><button id="changePage" class="link">Сравнить результаты на истории →</button></footer>
+</main></div>
+<script>
+/*
+ * Панель сценариев. Работает без сети и внешних библиотек.
+ * Данные передаются свойством .data. Условия расчёта описаны в Задание.md.
+ */
+(() => {
+'use strict';
+if(typeof customElements!=='undefined' && customElements.get('wave-scenarios-ru')) return;
+const fmt = (x,d=2)=>Number(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = x=> x===0?'0 %':x===1?'100 %':x<0.005?'< 1 %':x>=0.995?'> 99 %':fmt(x*100,0)+' %';
+const validDate = s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+   Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
+const day = s=>s.split('-').reverse().join('.');
+const price = x=>Number.isFinite(x) && x>0;
+const units = {RUB:'₽',POINT:'п.'};
+const ru = {
+  unverified:'Проверка на новых данных ещё не завершена.',
+  insufficient:'Похожих случаев пока мало для надёжной оценки.',
+  inactive:'Сценарий уже не действует.',
+  no_target:'Нет подходящей цели для проверки.',
+  unknown_history:'Нет статистики для этого сочетания цели и условия отмены.',
+  already_hit:'Цена уже достигала этой цели до начала проверки.',
+  missing_level:'Для этого сценария не задан уровень отмены.',
+  pending:'Проверка ещё идёт.',
+  uncertain:'Разброс результатов слишком велик для надёжной оценки.',
+  archive:'Для этого разбора нет оценки, рассчитанной на указанную дату.',
+  inconsistent:'Проверьте цены, дату расчёта и результаты проверки.',
+  out_of_range:'В истории нет достаточно похожих условий.',
+  diagnostic:'Это справочная разметка. Вероятность для неё не рассчитывается.'
+};
+function validScenario(e,d) {
+  return e && typeof e.key==='string' && /^[A-Za-z0-9_-]{1,100}$/.test(e.key) &&
+         ['up','down'].includes(e.direction) && price(e.target) && price(e.cancel) &&
+         (e.direction==='up'?e.target>d.close && e.cancel<=d.close :e.target<d.close && e.cancel>=d.close) &&
+         ['strict','touch'].includes(e.boundary) && (e.boundary!=='touch'||e.cancel!==d.close);
+}
+function assessment(e,d) {
+  const none=reason=>({reason:Object.hasOwn(ru,reason)?ru[reason]:ru.unverified});
+  if(e.status!=='active') return none(e.status);
+  if(!validScenario(e,d))return none('inconsistent');
+  const a=e.estimate;
+  if(!a) return none('unknown_history');
+  if (a.eventKey!==e.key || a.asOf!==d.asOf || a.snapshot!==d.snapshot ||
+      a.horizon!==20 || !validDate(a.knownThrough) || a.knownThrough>d.asOf ||
+      a.target!==e.target || a.cancel!==e.cancel || a.boundary!==e.boundary ||
+      a.direction!==e.direction || a.symbol!==d.symbol || a.demo!==d.demo)
+      return none('inconsistent');
+  if(!Number.isSafeInteger(a.n)||a.n<1||!Number.isSafeInteger(a.hits)||a.hits<0||a.hits>a.n)
+      return none('insufficient');
+  if(a.state==='frequency')return {history:a,reason:none(a.reason).reason};
+  if(a.state!=='validated'||a.passed!==true) return none(a.reason||'unverified');
+  if(!Number.isFinite(a.p)||a.p<=0||a.p>=1||!Number.isFinite(a.lo)||!Number.isFinite(a.hi)||
+     !(0<=a.lo && a.lo<=a.p && a.p<=a.hi && a.hi<=1) || a.lo===a.hi ||
+     !Number.isSafeInteger(a.testN)||a.testN<1)return none('inconsistent');
+  return {estimate:a,history:a};
+}
+if(typeof module!=='undefined' && module.exports && typeof HTMLElement==='undefined'){
+  module.exports = {assessment,validDate,pct,validScenario};return;
+}
+const style=`
+:host{display:block;font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#192e3d;font-variant-numeric:tabular-nums;--faint:#526879;--blue:#0b5970;--line:#d9e2e6;--tint:#edf6f7;--green:#077366;--warm:#a94429;color-scheme:light}
+*{box-sizing:border-box} h2,h3,p,ul{margin:0} b,strong,h3{font-weight:650} 
+.frame{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 10px #223b4e04}
+.cap{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:22px 25px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ticker{display:flex;align-items:center;gap:11px;flex-wrap:wrap} .symbol{font-size:20px;font-weight:700;letter-spacing:-.4px}
+.tag{background:#edf1f5;color:#475d70;border-radius:7px;padding:4px 9px;font-weight:600;font-size:13px}
+.stamp,.hint,.description{color:var(--faint);font-size:14px}.stamp b{color:#182e3d}
+.demo{background:#fff0ce;color:#78420a;padding:11px 25px;font-size:14px;font-weight:600;border-bottom:1px solid #edd9b0}
+.layout{display:grid;grid-template-columns:minmax(320px,42%) 1fr}
+.choices{padding:22px 22px 21px;border-right:1px solid var(--line);background:#fbfcfd}
+h2{font-size:19px;font-weight:660;letter-spacing:-.3px;line-height:1.3}
+.choices>.hint{margin:5px 0 16px}.list{display:grid;gap:9px}
+button{font:inherit;border:1px solid var(--line);border-radius:12px;background:white;text-align:left;color:inherit;cursor:pointer;padding:14px 15px;width:100%;transition:background .12s,border-color .12s}
+button:hover{border-color:#78a9b6}button[aria-pressed=true]{border-color:#16728a;background:var(--tint);box-shadow:inset 3px 0 #16728a}
+button:focus-visible,summary:focus-visible{outline:3px solid #e39539;outline-offset:2px}
+.head{font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--faint);margin-bottom:4px}
+.chosen .head{color:var(--blue)}.head b{font-size:13px}
+.main{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.what{font-size:18px;letter-spacing:-.38px;font-weight:650}.chance{font-size:20px;color:#07566b;line-height:1.2;font-weight:700}
+.chance.empty{font-size:13px;color:var(--faint);font-weight:500}
+.arrow{font-size:20px;margin-right:4px;color:var(--green)} .arrow.down{color:var(--warm)}
+.choices>p.last{font-size:13px;margin:16px 1px 0;color:var(--faint)}
+.detail{padding:23px 26px}.title{font-weight:600;color:var(--blue);font-size:14px}.answer{font-size:clamp(21px,2.7vw,29px);line-height:1.18;font-weight:650;letter-spacing:-.65px;margin:6px 0 10px}
+.desc{line-height:1.5;margin:0 0 14px}.prob{font-size:34px;letter-spacing:-.9px;font-weight:700}
+.data{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:7px}
+.distance{color:var(--blue);font-weight:600;white-space:nowrap}.line{border-top:1px solid var(--line);margin:17px 0}
+ul{padding-left:18px;margin-top:8px}li{margin:6px 0}li::marker{color:#197b8d} 
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px 0}
+.level{padding:10px 0 3px;border-top:3px solid var(--line)}.level.goal{border-color:#198470}.level.stop{border-color:#c36247}
+.level span{display:block;font-size:13px;color:var(--faint)}.level b{font-size:18px;letter-spacing:-.3px;display:block;margin-top:2px}
+.level.goal b{color:#076356}.level.stop b{color:#993f28}
+details{border-top:1px solid var(--line);padding:15px 25px}summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px}
+details p{font-size:14px;margin:9px 0;color:#3e5667;max-width:94ch}
+.past{font-size:14px;margin-top:12px;color:#385869;border-left:3px solid #aacea9;padding-left:10px}
+.blank{padding:24px;background:#fff;border-radius:12px}
+@media(max-width:840px){.layout{display:block}.choices{border-right:0;border-bottom:1px solid var(--line)}.detail,.cap,.choices,details{padding:18px}.demo{padding:12px 18px}.choices>.hint{margin-bottom:12px}.choices>p.last{margin-top:12px}button{padding:12px 13px}}
+@media(max-width:490px){.levels{gap:8px}.level b{font-size:15px}.level span{font-size:12px}.detail,.choices,.cap,details{padding:15px}.what{font-size:16px}.answer{font-size:23px}.main{gap:3px 6px}.head{font-size:12px}.symbol{font-size:18px}.stamp{font-size:13px}.title{font-size:13px}.cap{gap:7px}.level b{overflow-wrap:anywhere}.hint,.desc{font-size:14px}}
+`;
+class WaveScenariosRu extends HTMLElement{
+  constructor(){super();this.attachShadow({mode:'open'});this._current=0}
+  set data(data){this._data=data;this._current=0;this.draw()}
+  connectedCallback(){this.draw()}
+  draw(){
+    const root=this.shadowRoot,d=this._data;
+    root.innerHTML='<style>'+style+'</style>';
+    const blank=s=>root.innerHTML+='<p class="blank">'+s+'</p>';
+    if(!d||!Array.isArray(d.scenarios)||!d.scenarios.length)return blank('На эту дату подходящих сценариев нет.');
+    if(typeof d.symbol!=='string'||!/^([A-Z0-9._-]{1,18})$/.test(d.symbol)||
+       !validDate(d.asOf)||!price(d.close)||!Object.hasOwn(units,d.unit)||typeof d.unit!=='string'||
+       typeof d.demo!=='boolean'||typeof d.snapshot!=='string'||!d.snapshot||d.horizon!==20||
+       d.scenarios.length>3||new Set(d.scenarios.map(e=>e?.key)).size!==d.scenarios.length||
+       !d.scenarios.every(e=>e&&typeof e.key==='string'&&e.key&&['up','down'].includes(e.direction)))return blank('Не удалось проверить данные. Обновите расчёт.');
+    const base=d.scenarios,ids=['Основной сценарий','Второй сценарий','Третий сценарий'];
+    const name=d.demo?'Учебная акция':(d.symbol==='SBER'?'Сбербанк':d.symbol==='IMOEX'?'Индекс Мосбиржи':d.symbol);
+    const digits=d.decimals===undefined?2:d.decimals;
+    if(!Number.isInteger(digits)||digits<0||digits>12)return blank('Не удалось определить точность цены.');
+    const money=x=>price(x)?fmt(x,digits)+' '+units[d.unit]:'Нет данных';
+    const dir=e=>e.direction==='up'?'Рост':'Снижение';
+    const scenarios=base.map(e=>assessment(e,d));
+    const title=(e,i)=>`<button type="button" aria-pressed="${i===this._current}" data-idx="${i}" class="${i===this._current?'chosen':''}">
+        <span class="head"><b>${ids[i]}</b><span>${e.status==='active'?'Шанс достичь цели':'Вероятность'}</span></span>
+        <span class="main"><span class="what"><span class="arrow ${e.direction}" aria-hidden="true">${e.direction==='up'?'↗':'↘'}</span>${dir(e)}${price(e.target)?' до '+money(e.target):''}</span>
+        <span class="chance ${scenarios[i].estimate?'':'empty'}">${scenarios[i].estimate?pct(scenarios[i].estimate.p):'Нет оценки'}</span></span></button>`;
+    const wrapper=document.createElement('section');wrapper.className='frame';wrapper.lang='ru';
+    wrapper.innerHTML=`
+      ${d.demo?'<div class="demo">Учебный пример. Все цены, проценты и числа наблюдений вымышлены.</div>':''}
+      <header class="cap"><div class="ticker"><span class="symbol">${name}</span>${d.demo||name===d.symbol?'':'<span class="tag">'+d.symbol+'</span>'}</div>
+      <span class="stamp">${day(d.asOf)} · Цена закрытия <b>${money(d.close)}</b></span></header>
+      <div class="layout">
+       <div class="choices"><h2>Варианты движения цены</h2>
+       <p class="hint">Выберите сценарий, чтобы увидеть условия.</p>
+       <div class="list">${base.map(title).join('')}</div>
+       <p class="last">Цена может достичь нескольких целей. Проценты для разных сценариев складывать нельзя.</p>
+       </div>
+       <div class="detail" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <details><summary>Как читать эти оценки</summary>
+       <p><b>Основной сценарий</b> стоит первым по правилам программы. У другого сценария шанс достичь своей цели может быть выше.</p>
+       <p><b>Цена закрытия</b> — последняя цена за день. Дневная свеча показывает, как менялась цена за этот день. Отсчёт начинается со следующей свечи.</p>
+       <p><b>Уровень отмены</b> — граница, после которой сценарий перестаёт действовать. Даже если цена потом вернётся, прежний прогноз останется отменённым.</p>
+       <p><b>Вероятность</b> относится к достижению указанной цели раньше отмены в заданный срок. Если оба события произошли за один день и порядок неизвестен, мы учитываем такой случай отдельно.</p>
+       <p><b>Нет оценки</b> означает, что надёжной цифры пока нет. Событие всё ещё может произойти.</p>
+      </details>`;
+    root.append(wrapper);
+    const show=i=>{
+      this._current=i; const e=base[i],a=scenarios[i],p=a.estimate,up=e.direction==='up',h=a.history;
+      const vals=[['goal','Цель',e.target],['','Закрытие',d.close],['stop','Отмена',e.cancel]];
+      const desc=up?'вырастет до':'снизится до';
+      const line=up?'опустится ниже':'поднимется выше';
+      const cancelText=e.boundary==='touch'?'Цена коснётся уровня '+money(e.cancel)+' или пройдёт его.':'Цена '+line+' '+money(e.cancel)+'. Касание уровня допустимо.';
+      const ok=validScenario(e,d)&&['active','archive'].includes(e.status);
+      wrapper.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('chosen',i===j);b.setAttribute('aria-pressed',String(i===j))});
+      wrapper.querySelector('.detail').innerHTML=`
+        <p class="title">${ids[i]} · Следующие 20 дневных свечей</p>
+        ${ok?`<h3 class="answer">Цена ${desc} ${money(e.target)} раньше, чем сценарий отменится?</h3>`:''}
+        ${p?`<div class="data"><span class="prob">${pct(p.p)}</span><b>Оценка вероятности</b></div>
+          <p class="description">Примерный диапазон — от ${fmt(p.lo*100,1)} до ${fmt(p.hi*100,1)} %. Отдельно проверено на новых данных. Число проверок — ${fmt(p.testN,0)}.</p>`:
+        `<p class="desc"><b>Вероятность пока неизвестна.</b> ${a.reason}</p>`}
+        ${ok?`<div class="levels">${vals.map(([cls,n,v])=>`<div class="level ${cls}"><span>${n}</span><b>${money(v)}</b></div>`).join('')}</div>
+        <p class="desc"><b>Когда сценарий отменится?</b> ${cancelText}</p>
+        <p class="hint">Срок прогноза истечёт через 20 дневных свечей. За это время цена может так и не достичь цели.</p>`:''}
+        ${h?`<p class="past">Похожих случаев в прошлом — ${fmt(h.n,0)}. Цена достигла цели раньше отмены в ${fmt(h.hits,0)} из них. Учтены результаты по ${day(h.knownThrough)}.</p>`:''}`;
+    };
+    show(this._current);
+    wrapper.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));
+  }
+}
+customElements.define('wave-scenarios-ru',WaveScenariosRu);
+})();
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const n=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1,minimumFractionDigits:1});
+const historical={symbol:'SBER',close:320.16,asOf:'2026-03-20',unit:'RUB',horizon:20,snapshot:'archive_march',demo:false,
+scenarios:[[293.33,309.95],[293.33,311.50],[296.84,311.50]].map(([x,y],i)=>({key:'mar'+i,direction:'up',target:Math.round((300.41+(y-x)*1.618)*100)/100,cancel:300.41,boundary:'strict',status:'archive'}))};
+const training={symbol:'DEMO',close:100,asOf:'2026-03-20',unit:'RUB',horizon:20,snapshot:'example',demo:true,scenarios:[]};
+for(const [i,[direction,target,cancel,p,lo,hi,hits]] of [['up',105,96,.43,.36,.51,82],['up',108,96,.28,.21,.36,52],['down',94,104,null,null,null,0]].entries()){
+ const e={key:'example'+i,direction,target,cancel,boundary:'strict',status:'active'};
+ e.estimate={eventKey:e.key,asOf:training.asOf,snapshot:training.snapshot,demo:true,knownThrough:'2026-03-19',horizon:20,symbol:training.symbol,target,cancel,direction,boundary:'strict',
+  n:i===2?0:200,hits,p,lo,hi,state:'validated',passed:true,testN:160};
+ training.scenarios.push(e);
+}
+function tab(a,b,first){$(a).setAttribute('aria-pressed',String(first));$(b).setAttribute('aria-pressed',String(!first))}
+function mode(real){
+ tab('archive','example',real);$('detail').data=real?historical:training;$('historicalHint').hidden=!real;$('teachingHint').hidden=real;
+}
+function page(first){
+ tab('cases','results',first);$('scenarios').hidden=!first;$('report').hidden=first;
+ $('changePage').textContent=first?'Сравнить результаты на истории →':'Вернуться к сценариям →';
+}
+const counts=[[[9,114],[18,48],[25,171],[15,65],[25,171],[15,65]],[[21,90],[0,16],[27,134],[12,37],[27,134],[12,37]]];
+const names=[['По последнему направлению цены','Простое продолжение движения'],['Только по обязательным правилам','Без дополнительных признаков'],['По совпадению признаков','Основной режим без недельного графика'],['С учётом полноты данных','Учитывается доля проверенных признаков с их весами'],['По совпадению признаков','С недельным графиком'],['С учётом полноты данных','С недельным графиком']];
+function stats(forSber){
+ tab('sber','imoex',forSber);
+ const a=counts[forSber?0:1], [k,t]=a[2],[h,s]=a[3];
+ $('heading').textContent=forSber?'Сбербанк':'Индекс Мосбиржи';
+ $('mainResult').textContent=k+' из '+t+' · '+n(k/t*100)+' %';
+ $('rows').innerHTML=a.map(([hit,total],i)=>'<tr><td><b>'+names[i][0]+'</b><small>'+names[i][1]+'</small></td><td>'+hit+' из '+total+'</td><td><div class="bar"><i style="width:'+hit/total*100+'%"></i></div></td><td><b>'+n(hit/total*100)+' %</b></td></tr>').join('');
+ $('difference').textContent='С учётом полноты данных доля выше на '+n((h/s-k/t)*100)+' процентного пункта. При этом в расчёте '+s+' случаев вместо '+t+'. Чтобы сравнить способы на равных, нужна проверка на общих датах.';
+}
+$('cases').onclick=()=>page(true);$('results').onclick=()=>page(false);$('archive').onclick=()=>mode(true);$('example').onclick=()=>mode(false);
+$('sber').onclick=()=>stats(true);$('imoex').onclick=()=>stats(false);
+$('changePage').onclick=()=>{page($('scenarios').hidden);window.scrollTo(0,0);$('changePage').blur()};
+mode(true);stats(true);
+</script>
+</body></html>

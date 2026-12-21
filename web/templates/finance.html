@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Финансовая проверка · Investor</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b1220; color:#e8edf5; font:14px/1.45 "Segoe UI", sans-serif; }
+  a { color:#9ec5ff; }
+  a:focus-visible { outline:2px solid #3d8ec4; outline-offset:2px; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #243044; vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .dim { color:#93a0b5; }
+  .wait { color:#f5d38a; }
+  @media (max-width:720px) {
+    table, thead, tbody, th, td, tr { display:block; }
+    thead { display:none; }
+    tr { border-bottom:1px solid #243044; padding:8px 0; }
+    td { border:0; padding:2px 0; }
+    td.num, th.num { text-align:left; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Главная</a> · <a href="/scan">Обзор</a> · <a href="/chart/SBER/view">График</a> · <a href="/scenarios">Сценарии</a></p>
+  <h1>Финансовая проверка на локальной истории</h1>
+  {% if finance_policy != 'level-until-event-v1' %}
+  <p class="wait">Для новой финансовой модели перезапустите приложение. Прежние результаты сохранены отдельно и не показаны.</p>
+  {% else %}
+  <p class="dim">Условная проверка одной бумаги и одной позиции по основному сценарию роста. Вход — следующее открытие, выход — после события цели или отмены. Комиссия 0,05 % и проскальзывание 0,02 % — допущения, а не тариф счёта. Лотность, ликвидность, дивиденды и корпоративные действия не проверены; короткие продажи не моделируются. Незакрытые позиции в итог не входят. Реальные заявки выключены.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Инструмент</th><th>Статус</th><th class="num">Закрытые позиции</th><th class="num">Порядок неизвестен</th><th class="num">Условный итог, ₽</th><th class="num">Удержание на тех же открытиях, ₽</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.symbol }}<div class="dim">{{ row.name }}</div></td>
+          <td class="{{ 'wait' if row.pending else '' }}">{{ row.status }}{% if row.note %}<div class="dim">{{ row.note }}</div>{% endif %}</td>
+          <td class="num">{{ row.resolved }}</td>
+          <td class="num">{{ row.ambiguous }}</td>
+          <td class="num">{{ row.pnl }}</td>
+          <td class="num">{{ row.baseline }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Финансовый расчёт ещё не записан.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

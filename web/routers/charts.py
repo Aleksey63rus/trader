@@ -1,236 +1,910 @@
-"""График свечей + свинги (Plotly JSON). Рабочий режим читает реальный OHLCV."""
+"""График свечей, объёма и волновых ориентиров. Рабочий режим читает сохранённый OHLCV."""
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
 import logging
+import threading
+from contextvars import ContextVar
+from functools import wraps
 from pathlib import Path
 
 import pandas as pd
-import plotly.graph_objects as go
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
 
-from analysis.count_engine import LAST_BEST_CORRECTION, analyze
-from analysis.history import DISPLAY_BARS, display_tail, load_history, snapshot_id, snapshot_path
-from analysis.mtf import weekly_from_daily
+from copy import deepcopy
+
+from analysis.atr_stable import find_swings_stable
+from analysis.chart_figure import build_figure, price_unit
+from analysis.chart_history import (
+    PERIOD_LABELS,
+    DISPLAY_PAGE_BARS,
+    TIMEFRAMES,
+    degree_for_timeframe,
+    display_page,
+    display_window,
+    load_chart_frame,
+    monthly_from_daily,
+    normalize_period,
+    normalize_timeframe,
+)
+from analysis.wave_chain import higher_note, higher_timeframe_code, prior_chain, prior_chains, prior_note
+from analysis.chart_overlay import alternation_note, projected_leg, volume_note
+from analysis.chart_review import (
+    channel_lines,
+    combination_notes,
+    degree_ru,
+    discriminator_note,
+    parallel_readings,
+    previous_prefix,
+    rank_reason,
+    stability_note,
+    truncation_note,
+)
+from analysis.count_engine import LAST_BEST_CORRECTION, analyze, clear_htf_cache, prepare_search, publish_from_search
+from analysis.data_fingerprint import data_slice_id
+from analysis.combination_te import find_combinations
+from analysis.history import bad_ohlc_dates, last_bar_is_open, market_db_path, normalize_symbol, snapshot_path
+from market_sessions.known_gaps import known_gap_notes
+from web.wave_points import describe_wave_points
+from web.wave_nesting import explain_nesting, nesting_note
+from analysis.analysis_cache_v2 import load_cached_analysis, save_cached_analysis
+from analysis.event_research import code_fingerprint
+from analysis.jobs import remember, run_once, status as job_status
+from analysis.labels_ru import direction_ru, pattern_ru
+from analysis.market_periods import calendar_weeks, closed_daily
+from analysis.models import WaveCount
+from analysis.mtf import htf_alignment
+from analysis.scenario_panel import build_scenario_panel
 from analysis.swing_detector import find_swings
+from config import RULES_VERSION
+from scenario_journal.reconstruction import get_reconstruction
 
 log = logging.getLogger("investor.web")
+_ANALYSIS_LOCK = threading.Lock()
+_USER_LOCK = threading.Lock()
+_USER_ANALYSIS = 0
+_EXTRA_CACHE: dict[str, dict] = {}
+_CHAIN_CACHE: dict[str, list] = {}
+_HIGHER_NOT_GIVEN = object()
+_REQUEST_DIGESTS: ContextVar[dict | None] = ContextVar("investor_request_digests", default=None)
+# Пространство кэша соответствует версии исходников при запуске процесса.
+_ANALYSIS_CODE_FINGERPRINT = hashlib.sha256(
+    code_fingerprint().encode("ascii") + Path(__file__).read_bytes()
+).hexdigest()
 
 router = APIRouter(prefix="/chart", tags=["chart"])
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+TEMPLATES = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / "templates")
 
 
-def load_symbol_frame(symbol: str, bars: int) -> tuple[pd.DataFrame, str]:
-    """Хвост для совместимости старых вызовов. Расчёт графика этот хвост не использует."""
-    frame, name, _source = load_history(symbol)
-    return display_tail(frame, bars), name
+def _request_scoped_digests(function):
+    @wraps(function)
+    async def wrapped(*args, **kwargs):
+        token = _REQUEST_DIGESTS.set({})
+        try:
+            return await function(*args, **kwargs)
+        finally:
+            _REQUEST_DIGESTS.reset(token)
+    return wrapped
 
 
-def analyze_history(symbol: str, history: pd.DataFrame) -> tuple[list, pd.DataFrame | None]:
-    weekly = weekly_from_daily(history) if isinstance(history.index, pd.DatetimeIndex) else None
-    counts = analyze(history, symbol=symbol, timeframe="D", htf_df=weekly)
-    return counts, weekly
+def _slice_id(frame: pd.DataFrame) -> str:
+    """В рамках запроса один и тот же прочитанный ряд не хешируется повторно."""
+    cache = _REQUEST_DIGESTS.get()
+    if cache is None:
+        return data_slice_id(frame)
+    key = id(frame)
+    cached = cache.get(key)
+    if cached is not None and cached[0] is frame:
+        return cached[1]
+    value = data_slice_id(frame)
+    # Запрос использует собственные кадры только для чтения. Ссылки живут до его конца.
+    cache[key] = (frame, value)
+    return value
 
 
-def _point_x(point: dict, history: pd.DataFrame):
-    stamp = point.get("timestamp")
-    if stamp not in (None, ""):
-        return pd.Timestamp(stamp)
-    return history.index[int(point["idx"])]
+def _bad_choice(exc: ValueError) -> HTTPException:
+    return HTTPException(status_code=400, detail=str(exc))
+
+
+def _as_of_frame(history: pd.DataFrame, as_of: str | None) -> pd.DataFrame:
+    if not as_of:
+        return history
+    try:
+        stamp = pd.Timestamp(as_of)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Выберите дату в формате ГГГГ-ММ-ДД.") from exc
+    date_only = stamp == stamp.normalize() and "T" not in as_of and " " not in as_of.strip()
+    end = stamp + pd.Timedelta(days=1) - pd.Timedelta(nanoseconds=1) if date_only else stamp
+    prefix = history.loc[:end]
+    if prefix.empty:
+        raise HTTPException(status_code=404, detail="На эту дату в истории инструмента ещё нет свечей.")
+    if stamp.normalize() > pd.Timestamp(history.index[-1]).normalize():
+        raise HTTPException(status_code=400, detail="Эта дата позже последней свечи снимка. Текущая котировка не показывается.")
+    return prefix
+
+
+def _higher_timeframe(symbol: str, timeframe: str, history: pd.DataFrame):
+    if timeframe in {"1H", "2H", "4H", "D"}:
+        daily = history if timeframe == "D" else load_chart_frame(symbol, "D")
+        if timeframe != "D":
+            # Дневная свеча с отметкой 00:00 содержит весь день и не известна
+            # внутри него. До подтверждения закрытия используем предыдущие дни.
+            end = history["confirmed_at"].iloc[-1] if "confirmed_at" in history else history.index[-1]
+            intraday_date = pd.Timestamp(end).normalize()
+            daily = daily.loc[daily.index < intraday_date]
+        weekly = calendar_weeks(daily)
+        return weekly if len(weekly) else None
+    if timeframe == "W":
+        cutoff = pd.Timestamp(history.index[-1]).normalize() + pd.Timedelta(days=1)
+        daily = closed_daily(load_chart_frame(symbol, "D"), now=cutoff)
+        monthly = monthly_from_daily(daily, cutoff=cutoff)
+        return monthly if len(monthly) else None
+    return None
+
+
+def _analysis_key(symbol: str, timeframe: str, history: pd.DataFrame, *, higher=_HIGHER_NOT_GIVEN) -> str:
+    if higher is _HIGHER_NOT_GIVEN:
+        higher = _higher_timeframe(symbol, timeframe, history)
+    higher_id = None if higher is None else _slice_id(higher)
+    return json.dumps(
+        ["chart-analysis-v2", symbol.upper(), timeframe, _slice_id(history), higher_id,
+         RULES_VERSION, _ANALYSIS_CODE_FINGERPRINT],
+        ensure_ascii=True, separators=(",", ":"),
+    )
+
+
+def _analysis_view_id(symbol: str, timeframe: str, history: pd.DataFrame, higher=_HIGHER_NOT_GIVEN) -> str:
+    key = _analysis_key(symbol, timeframe, history, higher=higher)
+    warnings = known_gap_notes(symbol, history, market_db_path(symbol))
+    if history.attrs.get("source_tail_warning"):
+        warnings = [*warnings, history.attrs["source_tail_warning"]]
+    fields = [name for name in ("source", "source_hours", "period_end", "confirmed_at", "shortened", "bad_source_bars")
+              if name in history.columns]
+    metadata = hashlib.sha256(json.dumps(fields).encode("utf-8"))
+    if fields:
+        metadata.update(pd.util.hash_pandas_object(history[fields], index=True).to_numpy().tobytes())
+    raw = json.dumps([key, warnings, metadata.hexdigest()], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *, background: bool = False):
+    # Один и тот же старший срез участвует в ключе, расчёте и возвращаемом результате.
+    higher = _higher_timeframe(symbol, timeframe, history)
+    key = _analysis_key(symbol, timeframe, history, higher=higher)
+    if job_status(key).get("status") != "done":
+        cached = load_cached_analysis(key)
+        if cached is not None:
+            remember(
+                key,
+                {
+                    "counts": cached["counts"],
+                    "higher": higher,
+                    "found": cached["found"],
+                    "higher_count": cached["higher_count"],
+                    "extra": cached["extra"],
+                },
+            )
+
+    def worker():
+        global _USER_ANALYSIS
+        if background:
+            while True:
+                with _USER_LOCK:
+                    if _USER_ANALYSIS == 0:
+                        break
+                threading.Event().wait(0.2)
+        else:
+            with _USER_LOCK:
+                _USER_ANALYSIS += 1
+        try:
+            with _ANALYSIS_LOCK:
+                clear_htf_cache()
+                degree = degree_for_timeframe(timeframe)
+                higher_code = higher_timeframe_code(timeframe) or "W"
+                prepared = prepare_search(
+                    history,
+                    symbol=symbol,
+                    timeframe=timeframe,
+                    degree=degree,
+                    htf_df=higher,
+                    htf_timeframe=higher_code,
+                    htf_degree=degree_for_timeframe(higher_code),
+                )
+                if prepared is None:
+                    counts = analyze(history, symbol=symbol, timeframe=timeframe, degree=degree, htf_df=higher)
+                    found = []
+                    higher_count = None
+                else:
+                    counts = publish_from_search(prepared)
+                    found = prepared["found"]
+                    higher_count = prepared["htf_count"]
+                result = {
+                    "counts": counts,
+                    "higher": higher,
+                    "found": found,
+                    "higher_count": higher_count,
+                    "extra": deepcopy(LAST_BEST_CORRECTION),
+                }
+                save_cached_analysis(key, result)
+                return result
+        finally:
+            if not background:
+                with _USER_LOCK:
+                    _USER_ANALYSIS -= 1
+
+    job = run_once(key, worker)
+    if job.get("status") == "running":
+        raise HTTPException(status_code=503, detail="Расчёт ещё не готов. Повторите запрос.")
+    if job.get("status") != "done":
+        raise HTTPException(status_code=500, detail="Расчёт не завершился. Повторите запрос.")
+    LAST_BEST_CORRECTION.clear()
+    LAST_BEST_CORRECTION.update(job["result"]["extra"] or {})
+    return job["result"]["counts"], job["result"]["higher"]
+
+
+def analyze_found(symbol: str, history: pd.DataFrame, timeframe: str = "D"):
+    counts, higher = analyze_history(symbol, history, timeframe)
+    key = _analysis_key(symbol, timeframe, history, higher=higher)
+    job = run_once(key, lambda: {"counts": counts, "higher": higher, "found": [], "higher_count": None, "extra": {}})
+    result = job.get("result") or {}
+    return counts, higher, result.get("found") or []
+
+
+def analyze_chart(symbol: str, history: pd.DataFrame, timeframe: str = "D"):
+    counts, higher, found = analyze_found(symbol, history, timeframe)
+    key = _analysis_key(symbol, timeframe, history, higher=higher)
+    job = run_once(key, lambda: {"higher_count": None})
+    return counts, higher, found, (job.get("result") or {}).get("higher_count")
+
+
+def load_symbol_frame(symbol: str, bars: int = 220):
+    history = load_chart_frame(normalize_symbol(symbol), "D")
+    shown = history.tail(max(1, int(bars)))
+    return shown, f"{normalize_symbol(symbol)} · MOEX ISS sqlite"
+
+
+def _load(symbol: str, timeframe: str, as_of: str | None) -> tuple[pd.DataFrame, str]:
+    try:
+        code = normalize_timeframe(timeframe)
+        ticker = normalize_symbol(symbol)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
+    try:
+        history = load_chart_frame(ticker, code, as_of=None if code == "D" else as_of)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Для этого инструмента нет сохранённой истории.") from exc
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
+    if history.empty:
+        raise HTTPException(status_code=404, detail="На эту дату закрытых свечей выбранного интервала нет.")
+    if code == "D":
+        if as_of and ("T" in as_of or " " in as_of.strip()):
+            _as_of_frame(history, as_of)  # проверяем дату относительно полного закрытого ряда
+            stamp = pd.Timestamp(as_of)
+            history = history.loc[history.index < stamp.normalize()]
+            if history.empty:
+                raise HTTPException(status_code=404, detail="На это время закрытых дневных свечей нет.")
+            return history, code
+        return _as_of_frame(history, as_of), code
+    return history, code
+
+
+def _primary(counts):
+    return next((item for item in counts if item.role == "primary"), None)
+
+
+def _channel_note(counts, history) -> str:
+    primary = _primary(counts)
+    if primary is not None and channel_lines(primary, history) is not None:
+        return ""
+    if any(channel_lines(item, history) is not None for item in counts):
+        return "Канал 2–4 есть у другого варианта. У основного счёта волн 2 и 4 ещё нет."
+    return "Канал 2–4 появится, когда будут волны 2 и 4."
+
+
+def _four_hour_context(symbol: str, daily: pd.DataFrame):
+    try:
+        # Пересобираем группы строго на конец выбранного дня: поздние часы не
+        # должны менять состав короткой группы или попадать в прошлый разбор.
+        return load_chart_frame(symbol, "4H", as_of=str(pd.Timestamp(daily.index[-1]).date()))
+    except (FileNotFoundError, ValueError):
+        return None
+
+
+def _nest_4h(symbol: str, daily: pd.DataFrame, primary, *, hourly=_HIGHER_NOT_GIVEN) -> str:
+    if hourly is _HIGHER_NOT_GIVEN:
+        hourly = _four_hour_context(symbol, daily)
+    if hourly is None:
+        return "Ряда 4 часа для сравнения направлений на эту дату нет."
+    if hourly.empty:
+        return "На эту дату ряда 4 часа нет."
+    counts, _higher = analyze_history(symbol, hourly, "4H")
+    nested = _primary(counts)
+    if nested is None or nested.status == "unlabeled":
+        return "На 4 часах подходящая модель пока не найдена."
+    if primary is None or primary.status == "unlabeled":
+        comparison = "Сравнить с дневным счётом пока нельзя: он не найден."
+    elif nested.direction == primary.direction:
+        comparison = "Направление совпадает с дневным счётом."
+    else:
+        comparison = "Направление не совпадает с дневным счётом."
+    alignment = htf_alignment(nested, primary)
+    if alignment is None:
+        slot_note = "Для проверки места четырёхчасовой модели внутри дневной волны недостаточно данных."
+    elif alignment == 1.0:
+        slot_note = "По упрощённой проверке даты и роли дневной волны модели совместимы."
+    else:
+        slot_note = "Упрощённая проверка даты или роли дневной волны выявила несоответствие."
+    short_note = ""
+    if "shortened" in hourly:
+        short_note = f" Коротких частей в 4-часовом ряду: {int(hourly['shortened'].sum())} из {len(hourly)}; они считаются отдельными свечами."
+    details = nesting_note(explain_nesting(nested, primary))
+    return (
+        f"4 часа: {pattern_ru(nested.pattern)}, волна {nested.current_wave}, {direction_ru(nested.direction)}. "
+        f"{comparison} {slot_note} {details} Сравнение направлений не подтверждает вложенность волн; "
+        "внутренняя структура полностью не проверена. "
+        f"Короткие завершённые части сессий сохранены в четырёхчасовом ряду.{short_note}"
+    )
+
+
+def _cached_chains(symbol: str, history: pd.DataFrame, timeframe: str, period: str, counts, found, *, shown=None) -> list:
+    if not counts:
+        return []
+    if shown is None:
+        shown = display_window(history, period)
+    left = str(shown.index[0]) if len(shown) else ""
+    # При смене старшего ряда в ходе запроса результат самого счёта тоже
+    # входит в ключ пояснений, чтобы не соединить разные варианты.
+    # Сериализуем поля напрямую: dataclasses.asdict делал глубокую копию
+    # тысяч вариантов при каждом показе, хотя для отпечатка она не нужна.
+    def json_value(value):
+        return vars(value) if isinstance(value, WaveCount) else str(value)
+
+    readings = [counts, found or []]
+    readings_id = hashlib.sha256(json.dumps(readings, sort_keys=True, default=json_value).encode("utf-8")).hexdigest()
+    key = f"{_analysis_key(symbol, timeframe, history)}:{period}:{left}:{readings_id}"
+    cached = _CHAIN_CACHE.get(key)
+    if cached is not None:
+        return cached
+    chains = prior_chains(
+        counts,
+        found or [],
+        history=history,
+        symbol=symbol,
+        timeframe=timeframe,
+        display_left=shown.index[0] if len(shown) else None,
+    )
+    _CHAIN_CACHE[key] = chains
+    return chains
+
+
+def _higher_markup(symbol: str, timeframe: str, higher_frame, display_left):
+    code = higher_timeframe_code(timeframe)
+    if code is None or higher_frame is None or len(higher_frame) == 0:
+        return None, []
+    counts, _nested, found, _count = analyze_chart(symbol, higher_frame, code)
+    primary = next((item for item in counts if item.status != "unlabeled"), None)
+    if primary is None:
+        return None, []
+    chain = prior_chain(
+        primary,
+        found,
+        history=higher_frame,
+        symbol=symbol,
+        timeframe=code,
+        degree=degree_for_timeframe(code),
+        display_left=display_left,
+    )
+    return primary, chain
+
+
+def _review(
+    history: pd.DataFrame,
+    timeframe: str,
+    counts,
+    found,
+    higher_count=None,
+    period: str = "1y",
+    symbol: str = "",
+    higher_prior=None,
+    swings=None,
+    shown=None,
+) -> dict:
+    primary = _primary(counts)
+    alternate = next((item for item in counts if item.role == "alternate"), None)
+    if swings is None:
+        swings = find_swings(history.reset_index(names="datetime"))
+    if shown is None:
+        shown = display_window(history, period)
+    chains = _cached_chains(symbol, history, timeframe, period, counts, found, shown=shown)
+    previous = prior_note(chains[0], display_left=shown.index[0] if len(shown) and chains else None) if chains else ""
+    if not previous:
+        previous = "Перед текущим счётом завершённая модель на этом интервале не сложилась."
+    return {
+        "degree": degree_ru(primary.degree) if primary is not None else "степень не указана",
+        "rank_reason": rank_reason(primary, alternate),
+        "truncation": truncation_note(primary) if primary is not None else "",
+        "stability": "",
+        "parallel": parallel_readings(found),
+        "discriminator": discriminator_note(found, primary),
+        "combinations": combination_notes(swings),
+        "nest_4h": "" if timeframe == "D" else "Сравнение направлений 4 часа и дня показано на дневном графике.",
+        "channel": _channel_note(counts, history),
+        "atr_note": "Экранный зигзаг использует устойчивый ATR: одна резкая свеча не раздувает порог. Волновой счёт остаётся на рабочем ATR движка.",
+        "previous_waves": previous,
+        "higher_timeframe": higher_note(higher_count, timeframe),
+        "higher_previous": (
+            prior_note(higher_prior, display_left=shown.index[0] if len(shown) else None).replace(
+                "Перед текущим счётом", "Перед счётом старшего интервала", 1
+            )
+            if higher_prior
+            else ""
+        ),
+    }
+
+
+def _review_extra(symbol: str, history: pd.DataFrame, timeframe: str, counts, *, hourly=_HIGHER_NOT_GIVEN) -> dict:
+    primary = _primary(counts)
+    swings = find_swings(history.reset_index(names="datetime"))
+    previous = None
+    prefix = previous_prefix(history, swings)
+    if prefix is not None:
+        previous_counts, _higher = analyze_history(symbol, prefix, timeframe)
+        previous = _primary(previous_counts)
+    nest = _nest_4h(symbol, history, primary, hourly=hourly) if timeframe == "D" else "Сравнение направлений 4 часа и дня показано на дневном графике."
+    return {
+        "stability": stability_note(primary, previous),
+        "nest_4h": nest,
+    }
+
+
+def _combination_overlay(history: pd.DataFrame, swings=None) -> dict | None:
+    if swings is None:
+        swings = find_swings(history.reset_index(names="datetime"))
+    found = find_combinations(swings, limit=1)
+    if not found:
+        return None
+    item = dict(found[0])
+    item["start"] = str(item.get("start") or "")[:10]
+    item["end"] = str(item.get("end") or "")[:10]
+    item["points"] = [
+        {"timestamp": str(point.get("timestamp") or "")[:19], "price": float(point["price"])}
+        for point in item.get("points") or []
+    ]
+    return item
+
+
+def _chart_figure(
+    symbol: str,
+    history: pd.DataFrame,
+    code: str,
+    period: str,
+    counts,
+    source: str,
+    found=None,
+    higher_count=None,
+    higher_prior=None,
+    combination_swings=None,
+    page: int = 0,
+    candles_only: bool = False,
+) -> dict:
+    shown, page_info = display_page(history, period, page)
+    swings = [] if candles_only else find_swings_stable(history.reset_index(names="datetime"))
+    chains = _cached_chains(symbol, history, code, period, counts, found or [], shown=shown)
+    figure = build_figure(
+        symbol,
+        shown,
+        history,
+        counts,
+        swings,
+        source=source,
+        open_bar=False if code in {"1H", "2H", "4H", "W"} else last_bar_is_open(history, code),
+        combination=_combination_overlay(history, combination_swings) if counts else None,
+        prior=chains,
+        higher_count=higher_count,
+        higher_prior=higher_prior,
+        extend_prior=page_info["pages"] == 1,
+        max_display_bars=DISPLAY_PAGE_BARS,
+    )
+    notes = _screen_notes(symbol, history, code)
+    if page_info["pages"] > 1:
+        notes["screen_notes"].append(
+            "Выбранный период разделён на части для показа. Кнопки под графиком открывают более ранние или поздние свечи. "
+            "Разметка строится по полной доступной истории, а не на конец показанной части."
+        )
+    outside = bool((figure.layout.meta or {}).get("count_outside_window"))
+    if outside:
+        notes["screen_notes"] = list(notes["screen_notes"]) + [
+            "Часть размеченных волн основного счёта лежит вне выбранного окна. Расчёт при этом использует всю доступную историю."
+        ]
+    figure.update_layout(
+        meta={
+            "data_slice_id": _slice_id(history),
+            "symbol": symbol.upper(),
+            "timeframe": code,
+            "zero_volume": bool((figure.layout.meta or {}).get("zero_volume")),
+            "count_outside_window": outside,
+            "display_bars": int(len(shown)),
+            "window_page": page_info,
+            **notes,
+        }
+    )
+    return json.loads(figure.to_json())
+
+
+def _ru_day(value: str) -> str:
+    text = str(value or "")[:10]
+    if len(text) == 10 and text[4] == "-" and text[7] == "-":
+        return f"{text[8:10]}.{text[5:7]}.{text[0:4]}"
+    return text
+
+
+def _screen_notes(symbol: str, history: pd.DataFrame, timeframe: str) -> dict:
+    unit = price_unit(symbol, inflected=True)
+    bad = bad_ohlc_dates(history)
+    open_bar = False if timeframe in {"1H", "2H", "4H", "W"} else last_bar_is_open(history, timeframe)
+    notes = [
+        f"Источник: история Мосбиржи. Цена в {unit}. Ряд без поправок на выплаты.",
+    ]
+    if history.attrs.get("source_tail_warning"):
+        notes.append(history.attrs["source_tail_warning"])
+    if timeframe == "D":
+        notes.append("Дневная свеча допускается к расчёту после окончания её календарного дня по Москве.")
+    if "source" in history and history["source"].fillna("").str.contains("finam", case=False).any():
+        notes.append("В часовом источнике есть свечи Финама; их происхождение отмечено у соответствующих свечей.")
+    if timeframe in {"2H", "4H"}:
+        if "shortened" in history:
+            notes.append(
+                f"Короткие завершённые части сессий сохранены: {int(history['shortened'].sum())} из {len(history)} свечей. "
+                "Они считаются отдельными свечами, поэтому результат может отличаться от равномерного интервала; "
+                "разрывы и разные дни не склеиваются."
+            )
+        else:
+            notes.append("Короткие завершённые части сессий сохранены; разрывы и разные дни не склеиваются.")
+    if timeframe == "W":
+        notes.append("Календарная неделя идёт с понедельника по воскресенье по датам свечей; показываются только завершённые недели.")
+        notes.append("Выходная сессия биржи может относиться к следующему торговому дню; здесь используется календарная дата свечи.")
+        notes.append("Дни без свечей не заполняются. Отсутствие свечи само по себе не подтверждает, что биржа была закрыта.")
+        if "bad_source_bars" in history and int(history["bad_source_bars"].sum()):
+            notes.append(f"В исходных дневных данных есть некорректные свечи: {int(history['bad_source_bars'].sum())}. Недельная разметка может быть искажена.")
+    if open_bar:
+        notes.append("Последняя свеча выбранного интервала ещё не закрыта и отмечена на графике.")
+    if bad:
+        notes.append("Некорректные свечи: " + ", ".join(_ru_day(item) for item in bad) + ". Они могут повлиять на разметку.")
+    if symbol.upper() == "T":
+        notes.extend(known_gap_notes(symbol, history, market_db_path(symbol)))
+    return {
+        "source_note": notes[0],
+        "open_bar": open_bar,
+        "bad_ohlc_dates": bad,
+        "screen_notes": notes,
+        "unit": unit,
+    }
+
+
+def _overlay(counts, history) -> dict:
+    primary = next((item for item in counts if item.role == "primary"), None)
+    if primary is None or primary.status == "unlabeled":
+        return {
+            "alternation": "Подходящая модель пока не найдена.",
+            "volume": volume_note(primary, history) if primary is not None else "Ряд объёма отсутствует.",
+            "projection": [],
+            "projection_note": "",
+        }
+    return {
+        "alternation": alternation_note(primary),
+        "volume": volume_note(primary, history),
+        "projection": projected_leg(primary),
+        "projection_note": (
+            "Пунктир показывает примерное продолжение волны по сетке проекта. "
+            "Это ориентир, а не обязательная цель."
+            if projected_leg(primary)
+            else ""
+        ),
+    }
+
+
+def _demo_history(bars: int) -> pd.DataFrame:
+    n = max(80, min(bars, 2000))
+    close = pd.Series(range(n), dtype=float) + 100.0
+    return pd.DataFrame(
+        {
+            "open": close,
+            "high": close + 1,
+            "low": close - 1,
+            "close": close,
+            "volume": close * 10,
+        },
+        index=pd.date_range("2024-01-01", periods=n, freq="D"),
+    )
+
+
+@router.get("/{symbol}/candles")
+async def chart_candles(
+    symbol: str,
+    bars: int = 220,
+    demo: int = 0,
+    as_of: str | None = None,
+    tf: str = "D",
+    period: str = "1y",
+    page: int = Query(default=0, ge=0, le=1000000),
+) -> JSONResponse:
+    try:
+        period_code = normalize_period(period)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
+    if demo == 1:
+        history = _demo_history(bars)
+        code = "D"
+        source = "демо-свечи, не рыночные данные"
+    else:
+        history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+        source = "MOEX ISS sqlite"
+    figure = await asyncio.to_thread(lambda: _chart_figure(symbol, history, code, period_code, [], source,
+                                                           page=page, candles_only=demo != 1))
+    return JSONResponse(content=figure)
 
 
 @router.get("/{symbol}/data")
-async def chart_data(symbol: str, bars: int = 220, demo: int = 0) -> JSONResponse:
-    """JSON Plotly Figure. demo=1 явно включает синтетический ряд."""
+async def chart_data(
+    symbol: str,
+    bars: int = 220,
+    demo: int = 0,
+    as_of: str | None = None,
+    tf: str = "D",
+    period: str = "1y",
+    page: int = Query(default=0, ge=0, le=1000000),
+) -> JSONResponse:
+    try:
+        period_code = normalize_period(period)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
     if demo == 1:
-        n = max(80, min(bars, 2000))
-        close = pd.Series(range(n), dtype=float) + 100.0
-        data = pd.DataFrame(
-            {
-                "datetime": pd.date_range("2024-01-01", periods=n, freq="D"),
-                "open": close,
-                "high": close + 1,
-                "low": close - 1,
-                "close": close,
-                "volume": 1.0,
-            }
-        )
+        history = _demo_history(bars)
         source = "демо-свечи, не рыночные данные"
+        counts = await asyncio.to_thread(lambda: analyze(history, symbol=symbol, timeframe="D", htf_df=None))
+        code = "D"
+        found, higher_count, higher_prior = [], None, []
     else:
-        try:
-            history, source, _origin = load_history(symbol)
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
-        display = display_tail(history, bars)
-        data = display.reset_index(names="datetime")
-        indexed = history
-    if demo == 1:
-        swings = find_swings(data)
-        indexed = data.set_index("datetime") if "datetime" in data.columns else data
-        counts = analyze(indexed, symbol=symbol, timeframe="D", htf_df=None)
-        plot_index = indexed
-    else:
-        counts, _weekly = analyze_history(symbol, indexed)
-        plot_index = indexed
-        display_from = data["datetime"].iloc[0]
-        swings = [
-            point for point in find_swings(indexed.reset_index(names="datetime"))
-            if pd.Timestamp(point.timestamp) >= pd.Timestamp(display_from)
-        ]
-
-    fig = go.Figure(
-        data=[
-            go.Candlestick(
-                x=data["datetime"],
-                open=data["open"],
-                high=data["high"],
-                low=data["low"],
-                close=data["close"],
-                name=symbol,
-            )
-        ]
+        history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+        counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+        source = "MOEX ISS sqlite"
+        shown, _page_info = display_page(history, period_code, page)
+        higher_count, higher_prior = await asyncio.to_thread(
+            _higher_markup, symbol, code, higher, shown.index[0] if len(shown) else None,
+        )
+    figure = await asyncio.to_thread(
+        lambda: _chart_figure(symbol, history, code, period_code, counts, source, found, higher_count, higher_prior, page=page),
     )
-
-    for s in swings:
-        color = "#2563eb" if s.kind == "HIGH" else "#dc2626"
-        stamp = s.timestamp if demo != 1 else data["datetime"].iloc[s.idx]
-        fig.add_trace(
-            go.Scatter(
-                x=[stamp],
-                y=[s.price],
-                mode="markers",
-                marker={"size": 9, "color": color, "symbol": "circle"},
-                name=f"swing {s.kind}",
-                showlegend=False,
-            )
-        )
-
-    if LAST_BEST_CORRECTION and LAST_BEST_CORRECTION.get("pattern") not in {item.pattern for item in counts}:
-        extra = LAST_BEST_CORRECTION
-        if len(extra.get("points") or []) >= 2:
-            fig.add_trace(
-                go.Scatter(
-                    x=[_point_x(p, plot_index) for p in extra["points"]],
-                    y=[float(p["price"]) for p in extra["points"]],
-                    mode="lines+markers+text",
-                    text=[str(i) for i in range(len(extra["points"]))],
-                    textposition="bottom center",
-                    line={"width": 2, "dash": "dot", "color": "#0f766e"},
-                    name=f"коррекция вне тройки {extra.get('pattern')} {extra.get('status')}",
-                )
-            )
-
-    primary = counts[0] if counts else None
-    for count in counts:
-        if count.status == "unlabeled" or len(count.points) < 2:
-            continue
-        xs = [_point_x(p, plot_index) for p in count.points]
-        ys = [float(p["price"]) for p in count.points]
-        labels = [str(i) for i in range(len(count.points))]
-        score_txt = "score нет" if count.score is None else f"score {count.score:.2f}"
-        if count.score_coverage is None:
-            score_txt += ", покрытие нет"
-        else:
-            score_txt += f", покрытие {count.score_coverage:.0%}"
-        fig.add_trace(
-            go.Scatter(
-                x=xs,
-                y=ys,
-                mode="lines+markers+text",
-                text=labels,
-                textposition="top center",
-                line={"width": 2, "dash": "solid" if count.role == "primary" else "dot"},
-                name=(
-                    f"{count.role} {count.pattern} {count.direction} волна {count.current_wave} "
-                    f"{count.current_wave_status} {count.status} ({score_txt})"
-                ),
-            )
-        )
-        if count.invalidation_price is not None:
-            fig.add_hline(
-                y=count.invalidation_price,
-                line_dash="dash",
-                annotation_text=f"отмена {count.invalidation_price:.2f}",
-            )
-        for target in count.targets:
-            if target.get("kind") != "cluster":
-                continue
-            fig.add_hrect(
-                y0=float(target["low"]),
-                y1=float(target["high"]),
-                fillcolor="rgba(37, 99, 235, 0.12)",
-                line_width=0,
-            )
-
-    title = f"{symbol} — {source}"
-    if primary is not None:
-        title += (
-            f" · волна {primary.current_wave} {primary.current_wave_status}"
-            f" · {primary.status}"
-        )
-    fig.update_layout(
-        title=title,
-        xaxis_title="Время",
-        yaxis_title="Цена",
-        template="plotly_white",
-        height=640,
-        xaxis_rangeslider_visible=False,
-        xaxis_range=[data["datetime"].iloc[0], data["datetime"].iloc[-1]],
-    )
-    # to_json() даёт сериализуемый JSON (в т.ч. numpy → list)
-    return JSONResponse(content=json.loads(fig.to_json()))
+    return JSONResponse(content=figure)
 
 
 @router.get("/{symbol}/analysis")
-async def chart_analysis(symbol: str, bars: int = DISPLAY_BARS, demo: int = 0) -> JSONResponse:
-    """Те же гипотезы, что у графика: полная история, bars только для окна показа."""
+@_request_scoped_digests
+async def chart_analysis(
+    symbol: str,
+    bars: int = 220,
+    demo: int = 0,
+    as_of: str | None = None,
+    tf: str = "D",
+    period: str = "1y",
+    page: int = Query(default=0, ge=0, le=1000000),
+) -> JSONResponse:
     if demo == 1:
         raise HTTPException(status_code=400, detail="демо-ряд не используется в аналитическом срезе")
     try:
-        history, source, origin = load_history(symbol)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=f"нет файла OHLCV для {exc}") from exc
-    counts, weekly = analyze_history(symbol, history)
-    path, _ = snapshot_path(symbol)
+        period_code = normalize_period(period)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
+    history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+    counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+    view_id = _analysis_view_id(symbol, code, history, higher)
+    shown, page_info = display_page(history, period_code, page)
+    higher_count, higher_prior = await asyncio.to_thread(
+        _higher_markup, symbol, code, higher, shown.index[0] if len(shown) else None,
+    )
+    snapshot = f"{symbol.upper()}:{code}:{_slice_id(history)[:16]}:{RULES_VERSION}"
+    higher_bars = 0 if higher is None else int(len(higher))
+    panel = None
+    reconstruction = None
+    if code == "D":
+        quality_notes = known_gap_notes(symbol, history, market_db_path(symbol))
+        panel, reconstruction = await asyncio.to_thread(
+            get_reconstruction, symbol, history, quality_notes,
+            lambda: build_scenario_panel(symbol=symbol, frame=history, counts=counts,
+                                         snapshot=snapshot, weekly_bars=higher_bars),
+        )
+    swings = await asyncio.to_thread(lambda: find_swings(history.reset_index(names="datetime")))
+    figure = await asyncio.to_thread(
+        lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
+                              higher_prior, swings, page=page),
+    )
+    if view_id != _analysis_view_id(symbol, code, history, higher):
+        view_id = None
+    figure["layout"]["meta"]["analysis_id"] = view_id
+    screen = _screen_notes(symbol, history, code)
+    figure_notes = ((figure.get("layout") or {}).get("meta") or {}).get("screen_notes") or []
+    screen["screen_notes"] = list(screen["screen_notes"]) + [
+        note for note in figure_notes if note not in screen["screen_notes"]
+    ]
+    combinations = find_combinations(swings)
+    combination_items = [
+        {
+            "text": note,
+            "start": str(item.get("start") or "")[:10],
+            "end": str(item.get("end") or "")[:10],
+        }
+        for item, note in zip(combinations, combination_notes(swings))
+        if item.get("start")
+    ]
+    overlay_combination = None
+    top = find_combinations(swings, limit=1)
+    if top:
+        item = dict(top[0])
+        item["start"] = str(item.get("start") or "")[:10]
+        item["end"] = str(item.get("end") or "")[:10]
+        item["points"] = [
+            {"timestamp": str(point.get("timestamp") or "")[:19], "price": float(point["price"])}
+            for point in item.get("points") or []
+        ]
+        overlay_combination = item
     return JSONResponse(
         content={
             "symbol": symbol.upper(),
-            "source": source,
-            "origin": origin,
-            "data_snapshot_id": snapshot_id(path),
+            "timeframe": code,
+            "timeframe_label": TIMEFRAMES[code],
+            "data_snapshot_id": snapshot,
+            "data_slice_id": _slice_id(history),
+            "analysis_id": view_id,
             "analysis_bars": int(len(history)),
-            "display_bars": int(len(display_tail(history, bars))),
-            "weekly_bars": 0 if weekly is None else int(len(weekly)),
+            "display_bars": int(len(shown)),
+            "window_page": page_info,
             "analysis_end": str(history.index[-1]),
+            "higher_bars": higher_bars,
+            "weekly_bars": higher_bars if code == "D" else 0,
             "hypotheses": [item.to_dict() for item in counts],
+            "wave_points": describe_wave_points(counts, history, code),
+            "scenario_panel": panel,
+            "reconstruction": reconstruction,
+            "overlay": _overlay(counts, history),
+            "review": {
+                **_review(history, code, counts, found, higher_count, period_code, symbol, higher_prior, swings, shown=shown),
+                "combination_items": combination_items,
+            },
+            "figure": figure,
+            "combination": overlay_combination,
+            **screen,
+        }
+    )
+
+
+@router.get("/{symbol}/figure")
+@_request_scoped_digests
+async def chart_figure_window(
+    symbol: str,
+    as_of: str | None = None,
+    tf: str = "D",
+    period: str = "1y",
+    page: int = Query(default=0, ge=0, le=1000000),
+) -> JSONResponse:
+    try:
+        period_code = normalize_period(period)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
+    history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+    counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+    view_id = _analysis_view_id(symbol, code, history, higher)
+    shown, _page_info = display_page(history, period_code, page)
+    higher_count, higher_prior = await asyncio.to_thread(
+        _higher_markup, symbol, code, higher, shown.index[0] if len(shown) else None,
+    )
+    figure = await asyncio.to_thread(
+        lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
+                              higher_prior, page=page),
+    )
+    if view_id != _analysis_view_id(symbol, code, history, higher):
+        view_id = None
+    figure["layout"]["meta"]["analysis_id"] = view_id
+    return JSONResponse(content=figure)
+
+
+@router.get("/{symbol}/review-extra")
+async def chart_review_extra(
+    symbol: str,
+    as_of: str | None = None,
+    tf: str = "D",
+) -> JSONResponse:
+    history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+    hourly = await asyncio.to_thread(_four_hour_context, symbol, history) if code == "D" else None
+    hourly_key = (_analysis_view_id(symbol.upper(), "4H", hourly) if hourly is not None and not hourly.empty
+                  else "no-4h")
+    key = _analysis_key(symbol.upper(), code, history) + ":extra:" + hourly_key
+    cached = _EXTRA_CACHE.get(key)
+    if cached is not None:
+        return JSONResponse(content=cached)
+    counts, _higher, _found = await asyncio.to_thread(analyze_found, symbol, history, code)
+    extra = await asyncio.to_thread(lambda: _review_extra(symbol, history, code, counts, hourly=hourly))
+    # Если данные успели измениться во время расчёта, не сохраняем пояснение
+    # под старым ключом; следующий запрос сможет пересчитать его.
+    latest_hourly = await asyncio.to_thread(_four_hour_context, symbol, history) if code == "D" else None
+    latest_hourly_key = (_analysis_view_id(symbol.upper(), "4H", latest_hourly)
+                         if latest_hourly is not None and not latest_hourly.empty else "no-4h")
+    if hourly_key == latest_hourly_key and key == _analysis_key(symbol.upper(), code, history) + ":extra:" + latest_hourly_key:
+        _EXTRA_CACHE[key] = extra
+    return JSONResponse(content=extra)
+
+
+@router.get("/{symbol}/segment")
+async def chart_segment(
+    symbol: str,
+    start: str,
+    end: str,
+    tf: str = "D",
+    as_of: str | None = None,
+) -> JSONResponse:
+    history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
+    try:
+        start_ts = pd.Timestamp(start)
+        end_ts = pd.Timestamp(end)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Выберите даты участка в формате ГГГГ-ММ-ДД.") from exc
+    if end_ts < start_ts:
+        raise HTTPException(status_code=400, detail="Конец участка раньше начала.")
+    if end_ts.normalize() > pd.Timestamp(history.index[-1]).normalize():
+        raise HTTPException(status_code=400, detail="Конец участка позже последней доступной свечи.")
+    date_only = end_ts == end_ts.normalize() and "T" not in end and " " not in end.strip()
+    end_bound = end_ts + pd.Timedelta(days=1) - pd.Timedelta(nanoseconds=1) if date_only else end_ts
+    window = history.loc[start_ts:end_bound]
+    if window.empty:
+        raise HTTPException(status_code=404, detail="На выбранном участке в истории ещё нет свечей.")
+    if len(window) < 30:
+        raise HTTPException(status_code=400, detail="На участке меньше 30 свечей. Для проверки правил TE нужен более длинный отрезок.")
+    counts, _higher, found = await asyncio.to_thread(analyze_found, symbol, window, code)
+    variants = []
+    for count in counts:
+        if count.status == "unlabeled" or not count.points:
+            continue
+        variants.append(
+            {
+                "role": count.role,
+                "pattern": pattern_ru(count.pattern),
+                "direction": direction_ru(count.direction),
+                "degree": degree_ru(count.degree),
+                "current_wave": count.current_wave,
+                "status": count.status,
+                "score": count.score,
+            }
+        )
+    primary = _primary(counts)
+    alternate = next((item for item in counts if item.role == "alternate"), None)
+    return JSONResponse(
+        content={
+            "symbol": symbol.upper(),
+            "timeframe": code,
+            "start": str(pd.Timestamp(window.index[0]).date()),
+            "end": str(pd.Timestamp(window.index[-1]).date()),
+            "analysis_bars": int(len(window)),
+            "variants": variants,
+            "rank_reason": rank_reason(primary, alternate),
+            "parallel": parallel_readings(found),
+            "note": "Участок проверяется только по свечам внутри выбранных дат. Более поздние свечи не участвуют.",
         }
     )
 
 
 @router.get("/{symbol}/view", response_class=HTMLResponse)
-async def chart_view(symbol: str, demo: int = 0) -> str:
-    """Страница с Plotly.js (CDN). demo=1 явно помечает синтетический ряд."""
-    banner = ""
-    if demo == 1:
-        banner = (
-            '<p id="demo-banner" style="background:#fde68a;color:#111;padding:.6rem 1rem">'
-            "Демонстрационный режим demo=1: свечи синтетические, это не рыночные данные."
-            "</p>"
-        )
-    return f"""<!DOCTYPE html>
-<html lang="ru"><head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>График {symbol}</title>
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-</head><body style="font-family:system-ui;margin:1rem">
-<p><a href="/">← Главная</a> · <a href="/trades">Сделки</a></p>
-{banner}
-<div id="g" style="width:100%;height:680px"></div>
-<script>
-fetch('/chart/{symbol}/data?demo={demo}').then(r=>r.json()).then(fig => {{
-  Plotly.newPlot('g', fig.data, fig.layout, {{responsive:true}});
-}});
-</script>
-</body></html>"""
+async def chart_view(request: Request, symbol: str, demo: int = 0):
+    return TEMPLATES.TemplateResponse(
+        request,
+        "chart.html",
+        {
+            "symbol": symbol.upper(),
+            "demo": demo,
+            "timeframes": TIMEFRAMES,
+            "periods": PERIOD_LABELS,
+        },
+    )

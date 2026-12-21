@@ -1,0 +1,2621 @@
+[
+  {
+    "ticker": "ABRD",
+    "counts": {
+      "1H": 27588,
+      "2H": 12302,
+      "4H": 5135,
+      "D": 3475
+    },
+    "daily_from": "2012-04-11 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2012-04-11 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-08-08",
+        "daily": 253.0,
+        "hourly_sum": 223.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2012-08-10",
+        "daily": 76.0,
+        "hourly_sum": 66.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2012-08-27",
+        "daily": 69.0,
+        "hourly_sum": 66.0,
+        "hourly_bars": 6
+      },
+      {
+        "day": "2012-10-05",
+        "daily": 20500.0,
+        "hourly_sum": 18500.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2012-10-16",
+        "daily": 17700.0,
+        "hourly_sum": 17000.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2012-11-02",
+        "daily": 9800.0,
+        "hourly_sum": 9500.0,
+        "hourly_bars": 6
+      },
+      {
+        "day": "2012-11-27",
+        "daily": 13900.0,
+        "hourly_sum": 11400.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-01-21",
+        "daily": 26100.0,
+        "hourly_sum": 25100.0,
+        "hourly_bars": 6
+      },
+      {
+        "day": "2013-03-21",
+        "daily": 18300.0,
+        "hourly_sum": 17600.0,
+        "hourly_bars": 6
+      },
+      {
+        "day": "2013-05-24",
+        "daily": 1200.0,
+        "hourly_sum": 1100.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-06-20",
+        "daily": 5800.0,
+        "hourly_sum": 5600.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-08-02",
+        "daily": 16200.0,
+        "hourly_sum": 15800.0,
+        "hourly_bars": 8
+      },
+      {
+        "day": "2013-08-28",
+        "daily": 8900.0,
+        "hourly_sum": 8700.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-09-20",
+        "daily": 700.0,
+        "hourly_sum": 600.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2013-11-28",
+        "daily": 4200.0,
+        "hourly_sum": 4100.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2014-02-17",
+        "daily": 7300.0,
+        "hourly_sum": 7100.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2014-03-17",
+        "daily": 17000.0,
+        "hourly_sum": 12400.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-02",
+        "daily": 600.0,
+        "hourly_sum": 100.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2014-04-23",
+        "daily": 2300.0,
+        "hourly_sum": 2200.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2014-06-04",
+        "daily": 1200.0,
+        "hourly_sum": 1000.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2014-06-06",
+        "daily": 2300.0,
+        "hourly_sum": 2100.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2014-07-08",
+        "daily": 6000.0,
+        "hourly_sum": 5200.0,
+        "hourly_bars": 8
+      },
+      {
+        "day": "2014-07-21",
+        "daily": 3600.0,
+        "hourly_sum": 3500.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2014-08-01",
+        "daily": 4600.0,
+        "hourly_sum": 4400.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2014-09-23",
+        "daily": 1500.0,
+        "hourly_sum": 1400.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2014-12-12",
+        "daily": 200.0,
+        "hourly_sum": 100.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2026-08-28",
+        "daily": 9036.0,
+        "hourly_sum": 9540.0,
+        "hourly_bars": 16
+      }
+    ],
+    "volume_mismatch_count": 27
+  },
+  {
+    "ticker": "DELI",
+    "counts": {
+      "1H": 11852,
+      "2H": 5854,
+      "4H": 2567,
+      "D": 864
+    },
+    "daily_from": "2024-02-07 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2024-02-07 11:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2026-11-06",
+        "daily": 685271.0,
+        "hourly_sum": 713988.0,
+        "hourly_bars": 17
+      }
+    ],
+    "volume_mismatch_count": 1
+  },
+  {
+    "ticker": "GAZP",
+    "counts": {
+      "1H": 47665,
+      "2H": 22897,
+      "4H": 9925,
+      "D": 5386
+    },
+    "daily_from": "2006-01-23 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-06-29",
+        "daily": 43021640.0,
+        "hourly_sum": 41662940.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-08-16",
+        "daily": 28989700.0,
+        "hourly_sum": 28373870.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 47026460.0,
+        "hourly_sum": 42243310.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-03-05",
+        "daily": 49174090.0,
+        "hourly_sum": 47943220.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-03-15",
+        "daily": 97785890.0,
+        "hourly_sum": 95451050.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-05-02",
+        "daily": 12775690.0,
+        "hourly_sum": 12487110.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-05-31",
+        "daily": 93376740.0,
+        "hourly_sum": 85965510.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-17",
+        "daily": 34263260.0,
+        "hourly_sum": 33474030.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-20",
+        "daily": 46577810.0,
+        "hourly_sum": 45142850.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-23",
+        "daily": 31488080.0,
+        "hourly_sum": 30782330.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-25",
+        "daily": 33911000.0,
+        "hourly_sum": 33118790.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-30",
+        "daily": 37365110.0,
+        "hourly_sum": 36583070.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-31",
+        "daily": 47071160.0,
+        "hourly_sum": 45998230.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-30",
+        "daily": 20629660.0,
+        "hourly_sum": 20118020.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-17",
+        "daily": 34589630.0,
+        "hourly_sum": 33402140.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-21",
+        "daily": 88246980.0,
+        "hourly_sum": 86305430.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-31",
+        "daily": 68945550.0,
+        "hourly_sum": 67489730.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-22",
+        "daily": 55450030.0,
+        "hourly_sum": 54330770.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-30",
+        "daily": 32896300.0,
+        "hourly_sum": 32089400.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-20",
+        "daily": 87079320.0,
+        "hourly_sum": 84807700.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-30",
+        "daily": 39118210.0,
+        "hourly_sum": 38189390.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-11",
+        "daily": 39418520.0,
+        "hourly_sum": 38564700.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-20",
+        "daily": 33779020.0,
+        "hourly_sum": 32576360.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-15",
+        "daily": 55159950.0,
+        "hourly_sum": 53968890.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-31",
+        "daily": 41187230.0,
+        "hourly_sum": 39777770.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-08-05",
+        "daily": 46432510.0,
+        "hourly_sum": 45225840.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-08-29",
+        "daily": 35728900.0,
+        "hourly_sum": 33883610.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-08",
+        "daily": 31454520.0,
+        "hourly_sum": 30788710.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-10",
+        "daily": 20441450.0,
+        "hourly_sum": 19949070.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-18",
+        "daily": 29247410.0,
+        "hourly_sum": 28371010.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 61
+  },
+  {
+    "ticker": "GEMC",
+    "counts": {
+      "1H": 17575,
+      "2H": 8565,
+      "4H": 3771,
+      "D": 1467
+    },
+    "daily_from": "2021-07-15 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2021-07-15 09:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [],
+    "volume_mismatch_count": 0
+  },
+  {
+    "ticker": "IMOEX2",
+    "counts": {
+      "1H": 21738,
+      "2H": 10356,
+      "4H": 4817,
+      "D": 1753
+    },
+    "daily_from": "2020-06-22 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2020-06-22 19:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2022-03-24",
+        "daily": 100222210672.2,
+        "hourly_sum": 98105125018.5,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2026-02-16",
+        "daily": 84691381024.49,
+        "hourly_sum": 81450524830.63,
+        "hourly_bars": 17
+      },
+      {
+        "day": "2026-11-06",
+        "daily": 68377531253.18,
+        "hourly_sum": 79636547505.77,
+        "hourly_bars": 17
+      }
+    ],
+    "volume_mismatch_count": 3
+  },
+  {
+    "ticker": "IMOEXF",
+    "counts": {
+      "1H": 13692,
+      "2H": 6719,
+      "4H": 3129,
+      "D": 899
+    },
+    "daily_from": "2023-11-14 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2023-11-14 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2023-11-14",
+        "daily": 232.0,
+        "hourly_sum": 256.0,
+        "hourly_bars": 14
+      },
+      {
+        "day": "2023-11-15",
+        "daily": 1503.0,
+        "hourly_sum": 1655.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-11-16",
+        "daily": 2247.0,
+        "hourly_sum": 2643.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-11-17",
+        "daily": 3562.0,
+        "hourly_sum": 3215.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-11-20",
+        "daily": 1184.0,
+        "hourly_sum": 1022.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-11-21",
+        "daily": 720.0,
+        "hourly_sum": 774.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-11-22",
+        "daily": 1332.0,
+        "hourly_sum": 1248.0,
+        "hourly_bars": 14
+      },
+      {
+        "day": "2023-11-23",
+        "daily": 510.0,
+        "hourly_sum": 575.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-11-27",
+        "daily": 1870.0,
+        "hourly_sum": 1832.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-11-29",
+        "daily": 1659.0,
+        "hourly_sum": 1798.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-11-30",
+        "daily": 3008.0,
+        "hourly_sum": 2911.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-01",
+        "daily": 1299.0,
+        "hourly_sum": 1513.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-04",
+        "daily": 3100.0,
+        "hourly_sum": 3270.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-05",
+        "daily": 2480.0,
+        "hourly_sum": 2257.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-06",
+        "daily": 3404.0,
+        "hourly_sum": 3948.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-07",
+        "daily": 4705.0,
+        "hourly_sum": 4480.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-08",
+        "daily": 3240.0,
+        "hourly_sum": 3015.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-11",
+        "daily": 3511.0,
+        "hourly_sum": 4228.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-12",
+        "daily": 7755.0,
+        "hourly_sum": 7477.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-13",
+        "daily": 5900.0,
+        "hourly_sum": 5697.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-14",
+        "daily": 6109.0,
+        "hourly_sum": 8601.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-15",
+        "daily": 13312.0,
+        "hourly_sum": 12405.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-18",
+        "daily": 10114.0,
+        "hourly_sum": 8399.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-19",
+        "daily": 5444.0,
+        "hourly_sum": 5639.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-20",
+        "daily": 10016.0,
+        "hourly_sum": 11035.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-21",
+        "daily": 16130.0,
+        "hourly_sum": 15107.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-22",
+        "daily": 8139.0,
+        "hourly_sum": 8940.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2023-12-25",
+        "daily": 13021.0,
+        "hourly_sum": 14280.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-26",
+        "daily": 11084.0,
+        "hourly_sum": 8952.0,
+        "hourly_bars": 16
+      },
+      {
+        "day": "2023-12-27",
+        "daily": 5673.0,
+        "hourly_sum": 5836.0,
+        "hourly_bars": 15
+      }
+    ],
+    "volume_mismatch_count": 568
+  },
+  {
+    "ticker": "KAZT",
+    "counts": {
+      "1H": 24093,
+      "2H": 10660,
+      "4H": 4439,
+      "D": 3170
+    },
+    "daily_from": "2011-12-14 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-12-14 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-03-30",
+        "daily": 111700.0,
+        "hourly_sum": 102900.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2012-12-28",
+        "daily": 102300.0,
+        "hourly_sum": 2200.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2014-02-27",
+        "daily": 800.0,
+        "hourly_sum": 300.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2015-03-04",
+        "daily": 4000.0,
+        "hourly_sum": 3100.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2015-03-13",
+        "daily": 8800.0,
+        "hourly_sum": 8400.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2026-11-06",
+        "daily": 12940.0,
+        "hourly_sum": 13230.0,
+        "hourly_bars": 17
+      }
+    ],
+    "volume_mismatch_count": 6
+  },
+  {
+    "ticker": "LKOH",
+    "counts": {
+      "1H": 47636,
+      "2H": 22880,
+      "4H": 9920,
+      "D": 5986
+    },
+    "daily_from": "2003-08-20 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2011-12-29",
+        "daily": 1123579.0,
+        "hourly_sum": 1098295.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-12",
+        "daily": 787212.0,
+        "hourly_sum": 768986.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-06-29",
+        "daily": 2439315.0,
+        "hourly_sum": 2384428.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 1369299.0,
+        "hourly_sum": 1224514.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-20",
+        "daily": 954433.0,
+        "hourly_sum": 931328.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-02-13",
+        "daily": 1469245.0,
+        "hourly_sum": 1431163.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-03-15",
+        "daily": 1263652.0,
+        "hourly_sum": 1217384.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-05-02",
+        "daily": 478245.0,
+        "hourly_sum": 458686.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-08-30",
+        "daily": 870308.0,
+        "hourly_sum": 852095.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-11",
+        "daily": 936221.0,
+        "hourly_sum": 915321.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-17",
+        "daily": 790905.0,
+        "hourly_sum": 760342.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-20",
+        "daily": 2298198.0,
+        "hourly_sum": 2233860.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-25",
+        "daily": 1285304.0,
+        "hourly_sum": 1187288.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-27",
+        "daily": 1240883.0,
+        "hourly_sum": 1197920.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-30",
+        "daily": 921414.0,
+        "hourly_sum": 884365.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-04",
+        "daily": 937570.0,
+        "hourly_sum": 916280.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-25",
+        "daily": 772877.0,
+        "hourly_sum": 740459.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-31",
+        "daily": 1102259.0,
+        "hourly_sum": 1071141.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-01",
+        "daily": 626528.0,
+        "hourly_sum": 613348.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-15",
+        "daily": 666132.0,
+        "hourly_sum": 644875.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-19",
+        "daily": 795019.0,
+        "hourly_sum": 772129.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-05",
+        "daily": 1732547.0,
+        "hourly_sum": 1695231.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-18",
+        "daily": 1062311.0,
+        "hourly_sum": 1038735.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-20",
+        "daily": 816947.0,
+        "hourly_sum": 790602.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-23",
+        "daily": 890414.0,
+        "hourly_sum": 870757.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-30",
+        "daily": 467116.0,
+        "hourly_sum": 446198.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-14",
+        "daily": 1258339.0,
+        "hourly_sum": 1232510.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-21",
+        "daily": 745743.0,
+        "hourly_sum": 726129.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-24",
+        "daily": 460421.0,
+        "hourly_sum": 450101.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-31",
+        "daily": 1276576.0,
+        "hourly_sum": 1229338.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 99
+  },
+  {
+    "ticker": "MGNT",
+    "counts": {
+      "1H": 47601,
+      "2H": 22833,
+      "4H": 9925,
+      "D": 5243
+    },
+    "daily_from": "2006-05-16 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-01-04",
+        "daily": 23045.0,
+        "hourly_sum": 22219.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-01-05",
+        "daily": 57736.0,
+        "hourly_sum": 56542.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-02-17",
+        "daily": 21075.0,
+        "hourly_sum": 20113.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-04-28",
+        "daily": 4445.0,
+        "hourly_sum": 3897.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-05",
+        "daily": 7757.0,
+        "hourly_sum": 7502.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 21546.0,
+        "hourly_sum": 19362.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-28",
+        "daily": 32213.0,
+        "hourly_sum": 31213.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-03-04",
+        "daily": 34865.0,
+        "hourly_sum": 34102.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-03-05",
+        "daily": 46910.0,
+        "hourly_sum": 45880.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-06-03",
+        "daily": 127395.0,
+        "hourly_sum": 123378.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-06-26",
+        "daily": 99429.0,
+        "hourly_sum": 95654.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-06-28",
+        "daily": 144161.0,
+        "hourly_sum": 139161.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-07-03",
+        "daily": 112034.0,
+        "hourly_sum": 109470.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-02",
+        "daily": 71535.0,
+        "hourly_sum": 64459.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-03",
+        "daily": 70043.0,
+        "hourly_sum": 65410.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-20",
+        "daily": 66170.0,
+        "hourly_sum": 64204.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-24",
+        "daily": 72984.0,
+        "hourly_sum": 69947.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-27",
+        "daily": 84449.0,
+        "hourly_sum": 80325.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-03",
+        "daily": 54695.0,
+        "hourly_sum": 51083.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-08",
+        "daily": 103412.0,
+        "hourly_sum": 99264.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-16",
+        "daily": 94709.0,
+        "hourly_sum": 92337.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-25",
+        "daily": 78651.0,
+        "hourly_sum": 76980.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-29",
+        "daily": 57758.0,
+        "hourly_sum": 54666.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-06",
+        "daily": 91330.0,
+        "hourly_sum": 86626.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-13",
+        "daily": 101931.0,
+        "hourly_sum": 98931.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-15",
+        "daily": 51124.0,
+        "hourly_sum": 46999.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-22",
+        "daily": 68351.0,
+        "hourly_sum": 66722.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-05",
+        "daily": 141080.0,
+        "hourly_sum": 135291.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-12",
+        "daily": 91023.0,
+        "hourly_sum": 88436.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-17",
+        "daily": 76249.0,
+        "hourly_sum": 71081.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 217
+  },
+  {
+    "ticker": "MTLR",
+    "counts": {
+      "1H": 44635,
+      "2H": 21585,
+      "4H": 9316,
+      "D": 4654
+    },
+    "daily_from": "2008-12-26 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2011-12-30",
+        "daily": 361684.0,
+        "hourly_sum": 336518.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-01-11",
+        "daily": 230087.0,
+        "hourly_sum": 224049.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-01-26",
+        "daily": 873723.0,
+        "hourly_sum": 851774.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-02-16",
+        "daily": 1414693.0,
+        "hourly_sum": 1369932.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-02-29",
+        "daily": 511131.0,
+        "hourly_sum": 493014.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-03-05",
+        "daily": 229484.0,
+        "hourly_sum": 218797.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-03-13",
+        "daily": 400946.0,
+        "hourly_sum": 392900.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-04-03",
+        "daily": 461555.0,
+        "hourly_sum": 448114.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-02",
+        "daily": 510814.0,
+        "hourly_sum": 500220.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-04",
+        "daily": 635807.0,
+        "hourly_sum": 616704.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-11",
+        "daily": 792524.0,
+        "hourly_sum": 771659.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-05-28",
+        "daily": 183860.0,
+        "hourly_sum": 179860.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-06-08",
+        "daily": 731812.0,
+        "hourly_sum": 716896.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-07-12",
+        "daily": 582355.0,
+        "hourly_sum": 567600.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-07-24",
+        "daily": 619828.0,
+        "hourly_sum": 585214.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-08-01",
+        "daily": 1423164.0,
+        "hourly_sum": 1376366.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-08-22",
+        "daily": 801469.0,
+        "hourly_sum": 614114.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-09-21",
+        "daily": 1169227.0,
+        "hourly_sum": 1120922.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-10-12",
+        "daily": 834719.0,
+        "hourly_sum": 786268.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-10-31",
+        "daily": 1011778.0,
+        "hourly_sum": 971173.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-08",
+        "daily": 560153.0,
+        "hourly_sum": 537015.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 631099.0,
+        "hourly_sum": 555763.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-03",
+        "daily": 586159.0,
+        "hourly_sum": 574322.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-07",
+        "daily": 303793.0,
+        "hourly_sum": 296896.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-14",
+        "daily": 1338122.0,
+        "hourly_sum": 1235595.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-19",
+        "daily": 683008.0,
+        "hourly_sum": 648053.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-12-26",
+        "daily": 179235.0,
+        "hourly_sum": 175569.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-10",
+        "daily": 539006.0,
+        "hourly_sum": 527533.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-14",
+        "daily": 983461.0,
+        "hourly_sum": 957301.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-17",
+        "daily": 972738.0,
+        "hourly_sum": 947080.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 129
+  },
+  {
+    "ticker": "NLMK",
+    "counts": {
+      "1H": 47617,
+      "2H": 22849,
+      "4H": 9925,
+      "D": 5326
+    },
+    "daily_from": "2006-04-18 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-11-30",
+        "daily": 4100360.0,
+        "hourly_sum": 3580150.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-31",
+        "daily": 3392190.0,
+        "hourly_sum": 3290960.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-05-27",
+        "daily": 1357040.0,
+        "hourly_sum": 1315830.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-06-20",
+        "daily": 5375320.0,
+        "hourly_sum": 5253050.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-09",
+        "daily": 3051650.0,
+        "hourly_sum": 2845160.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-13",
+        "daily": 2020150.0,
+        "hourly_sum": 1968580.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-17",
+        "daily": 2136870.0,
+        "hourly_sum": 2059790.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-18",
+        "daily": 4159470.0,
+        "hourly_sum": 4074490.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-24",
+        "daily": 1555070.0,
+        "hourly_sum": 1504300.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-16",
+        "daily": 1442580.0,
+        "hourly_sum": 1405980.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-28",
+        "daily": 2861460.0,
+        "hourly_sum": 2743930.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-11",
+        "daily": 1260330.0,
+        "hourly_sum": 1223180.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-04",
+        "daily": 8174190.0,
+        "hourly_sum": 7666280.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-05",
+        "daily": 1229790.0,
+        "hourly_sum": 1182370.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-06",
+        "daily": 2003880.0,
+        "hourly_sum": 1924260.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-16",
+        "daily": 2312580.0,
+        "hourly_sum": 2241720.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-30",
+        "daily": 2628390.0,
+        "hourly_sum": 2511770.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-10",
+        "daily": 2858080.0,
+        "hourly_sum": 2718690.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-27",
+        "daily": 2929670.0,
+        "hourly_sum": 2852680.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-30",
+        "daily": 2236890.0,
+        "hourly_sum": 2168750.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-08-29",
+        "daily": 1649620.0,
+        "hourly_sum": 1594930.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-10",
+        "daily": 1052680.0,
+        "hourly_sum": 1022770.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-06",
+        "daily": 1572900.0,
+        "hourly_sum": 1493060.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-07",
+        "daily": 1850250.0,
+        "hourly_sum": 1808220.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-09",
+        "daily": 2383120.0,
+        "hourly_sum": 2323970.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-10",
+        "daily": 2697770.0,
+        "hourly_sum": 2617620.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-12-04",
+        "daily": 6007290.0,
+        "hourly_sum": 5871410.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-12-30",
+        "daily": 2213980.0,
+        "hourly_sum": 2163650.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2015-03-06",
+        "daily": 1763820.0,
+        "hourly_sum": 1702320.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2015-03-17",
+        "daily": 2053790.0,
+        "hourly_sum": 1952830.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 34
+  },
+  {
+    "ticker": "NVTK",
+    "counts": {
+      "1H": 47518,
+      "2H": 22783,
+      "4H": 9912,
+      "D": 5238
+    },
+    "daily_from": "2006-08-18 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2011-12-07",
+        "daily": 2478800.0,
+        "hourly_sum": 2416120.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-02-16",
+        "daily": 411050.0,
+        "hourly_sum": 398380.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 1269610.0,
+        "hourly_sum": 1168250.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-15",
+        "daily": 820990.0,
+        "hourly_sum": 774330.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-07-02",
+        "daily": 1531420.0,
+        "hourly_sum": 1497390.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-02",
+        "daily": 298560.0,
+        "hourly_sum": 292100.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-17",
+        "daily": 729000.0,
+        "hourly_sum": 698800.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-20",
+        "daily": 1005410.0,
+        "hourly_sum": 971080.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-30",
+        "daily": 733770.0,
+        "hourly_sum": 714470.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-02",
+        "daily": 1146910.0,
+        "hourly_sum": 1122370.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-11",
+        "daily": 1191400.0,
+        "hourly_sum": 1157540.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-14",
+        "daily": 1066740.0,
+        "hourly_sum": 1005070.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-18",
+        "daily": 1246070.0,
+        "hourly_sum": 1216750.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-25",
+        "daily": 2778580.0,
+        "hourly_sum": 2672900.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-09",
+        "daily": 2863940.0,
+        "hourly_sum": 2742610.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-18",
+        "daily": 1898250.0,
+        "hourly_sum": 1847700.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-19",
+        "daily": 2657930.0,
+        "hourly_sum": 2420290.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-04",
+        "daily": 1523010.0,
+        "hourly_sum": 1489700.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-18",
+        "daily": 868490.0,
+        "hourly_sum": 847640.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-27",
+        "daily": 3448550.0,
+        "hourly_sum": 3345980.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-28",
+        "daily": 2471310.0,
+        "hourly_sum": 2399420.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-20",
+        "daily": 2965810.0,
+        "hourly_sum": 2857100.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-11",
+        "daily": 1607810.0,
+        "hourly_sum": 1545440.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-23",
+        "daily": 1798970.0,
+        "hourly_sum": 1743420.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-30",
+        "daily": 1256900.0,
+        "hourly_sum": 1089390.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-18",
+        "daily": 3510360.0,
+        "hourly_sum": 3401210.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-20",
+        "daily": 13203710.0,
+        "hourly_sum": 12830390.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-27",
+        "daily": 941860.0,
+        "hourly_sum": 907350.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-30",
+        "daily": 2027880.0,
+        "hourly_sum": 1933620.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-30",
+        "daily": 2400440.0,
+        "hourly_sum": 2350220.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 47
+  },
+  {
+    "ticker": "OZON",
+    "counts": {
+      "1H": 23559,
+      "2H": 11257,
+      "4H": 4847,
+      "D": 1575
+    },
+    "daily_from": "2020-11-24 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2020-11-24 18:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2025-04-10",
+        "daily": 147449.0,
+        "hourly_sum": 203049.0,
+        "hourly_bars": 15
+      },
+      {
+        "day": "2026-11-06",
+        "daily": 565563.0,
+        "hourly_sum": 533898.0,
+        "hourly_bars": 16
+      }
+    ],
+    "volume_mismatch_count": 2
+  },
+  {
+    "ticker": "OZPH",
+    "counts": {
+      "1H": 10278,
+      "2H": 5129,
+      "4H": 2229,
+      "D": 687
+    },
+    "daily_from": "2024-10-17 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2024-10-17 16:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2026-11-06",
+        "daily": 652000.0,
+        "hourly_sum": 675830.0,
+        "hourly_bars": 18
+      }
+    ],
+    "volume_mismatch_count": 1
+  },
+  {
+    "ticker": "ROSN",
+    "counts": {
+      "1H": 47654,
+      "2H": 22888,
+      "4H": 9922,
+      "D": 5264
+    },
+    "daily_from": "2006-07-19 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-11-30",
+        "daily": 9750300.0,
+        "hourly_sum": 8310990.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-08",
+        "daily": 6314040.0,
+        "hourly_sum": 6134780.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-15",
+        "daily": 3982220.0,
+        "hourly_sum": 3801520.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-08",
+        "daily": 6611460.0,
+        "hourly_sum": 6459240.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-13",
+        "daily": 6443410.0,
+        "hourly_sum": 6217740.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-19",
+        "daily": 7184750.0,
+        "hourly_sum": 7025430.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-02",
+        "daily": 5366520.0,
+        "hourly_sum": 5119820.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-13",
+        "daily": 6139690.0,
+        "hourly_sum": 5930270.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-20",
+        "daily": 9532100.0,
+        "hourly_sum": 8861710.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-30",
+        "daily": 6844380.0,
+        "hourly_sum": 6589060.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-10",
+        "daily": 5980940.0,
+        "hourly_sum": 5665300.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-16",
+        "daily": 6731340.0,
+        "hourly_sum": 6158430.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-20",
+        "daily": 5853040.0,
+        "hourly_sum": 5610590.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-11",
+        "daily": 3450910.0,
+        "hourly_sum": 3371390.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-17",
+        "daily": 10248090.0,
+        "hourly_sum": 9796690.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-28",
+        "daily": 6044900.0,
+        "hourly_sum": 5910980.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-21",
+        "daily": 10795040.0,
+        "hourly_sum": 10534900.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-28",
+        "daily": 3894890.0,
+        "hourly_sum": 3664230.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-31",
+        "daily": 3968020.0,
+        "hourly_sum": 3759620.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-14",
+        "daily": 3167380.0,
+        "hourly_sum": 3087500.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-17",
+        "daily": 3883510.0,
+        "hourly_sum": 3740420.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-14",
+        "daily": 3793660.0,
+        "hourly_sum": 3709190.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-16",
+        "daily": 3303680.0,
+        "hourly_sum": 3236840.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-05-30",
+        "daily": 3487170.0,
+        "hourly_sum": 3044020.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-06",
+        "daily": 9521550.0,
+        "hourly_sum": 9177210.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-25",
+        "daily": 6756610.0,
+        "hourly_sum": 6591220.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-07",
+        "daily": 6265420.0,
+        "hourly_sum": 6042100.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-16",
+        "daily": 4088830.0,
+        "hourly_sum": 4003690.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-23",
+        "daily": 6242370.0,
+        "hourly_sum": 6047730.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-29",
+        "daily": 6805200.0,
+        "hourly_sum": 6595730.0,
+        "hourly_bars": 9
+      }
+    ],
+    "volume_mismatch_count": 65
+  },
+  {
+    "ticker": "SAGO",
+    "counts": {
+      "1H": 19199,
+      "2H": 7395,
+      "4H": 2503,
+      "D": 4034
+    },
+    "daily_from": "2003-07-21 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-18 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2014-07-01",
+      "2014-07-14"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2011-12-27",
+        "daily": 1070000.0,
+        "hourly_sum": 180000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2012-01-18",
+        "daily": 3250000.0,
+        "hourly_sum": 2350000.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2012-02-16",
+        "daily": 450000.0,
+        "hourly_sum": 440000.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2012-08-06",
+        "daily": 470000.0,
+        "hourly_sum": 450000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2012-10-24",
+        "daily": 2790000.0,
+        "hourly_sum": 2290000.0,
+        "hourly_bars": 6
+      },
+      {
+        "day": "2012-11-07",
+        "daily": 80000.0,
+        "hourly_sum": 40000.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2012-11-28",
+        "daily": 340000.0,
+        "hourly_sum": 330000.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2012-12-25",
+        "daily": 1360000.0,
+        "hourly_sum": 150000.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2012-12-26",
+        "daily": 3270000.0,
+        "hourly_sum": 2060000.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2013-01-25",
+        "daily": 1320000.0,
+        "hourly_sum": 100000.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-02-27",
+        "daily": 220000.0,
+        "hourly_sum": 200000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2013-03-01",
+        "daily": 140000.0,
+        "hourly_sum": 130000.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-04-04",
+        "daily": 1060000.0,
+        "hourly_sum": 1030000.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2013-04-08",
+        "daily": 120000.0,
+        "hourly_sum": 110000.0,
+        "hourly_bars": 4
+      },
+      {
+        "day": "2013-06-13",
+        "daily": 460000.0,
+        "hourly_sum": 450000.0,
+        "hourly_bars": 5
+      },
+      {
+        "day": "2013-07-09",
+        "daily": 230000.0,
+        "hourly_sum": 20000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2013-12-04",
+        "daily": 170000.0,
+        "hourly_sum": 140000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2014-08-27",
+        "daily": 2160000.0,
+        "hourly_sum": 1660000.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2015-02-20",
+        "daily": 50000.0,
+        "hourly_sum": 40000.0,
+        "hourly_bars": 3
+      },
+      {
+        "day": "2015-03-05",
+        "daily": 600000.0,
+        "hourly_sum": 250000.0,
+        "hourly_bars": 1
+      },
+      {
+        "day": "2015-04-07",
+        "daily": 2260000.0,
+        "hourly_sum": 2160000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2015-04-10",
+        "daily": 2360000.0,
+        "hourly_sum": 750000.0,
+        "hourly_bars": 2
+      },
+      {
+        "day": "2015-04-14",
+        "daily": 270000.0,
+        "hourly_sum": 250000.0,
+        "hourly_bars": 2
+      }
+    ],
+    "volume_mismatch_count": 23
+  },
+  {
+    "ticker": "SBER",
+    "counts": {
+      "1H": 47640,
+      "2H": 22884,
+      "4H": 9920,
+      "D": 5014
+    },
+    "daily_from": "2007-07-20 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-11-30",
+        "daily": 233229880.0,
+        "hourly_sum": 221555990.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-17",
+        "daily": 69417120.0,
+        "hourly_sum": 68004120.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-30",
+        "daily": 109106810.0,
+        "hourly_sum": 105959350.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-11",
+        "daily": 67980020.0,
+        "hourly_sum": 65842410.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-20",
+        "daily": 83715090.0,
+        "hourly_sum": 80445800.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-27",
+        "daily": 57140600.0,
+        "hourly_sum": 54755740.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-06-30",
+        "daily": 81496490.0,
+        "hourly_sum": 76292810.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-16",
+        "daily": 86004300.0,
+        "hourly_sum": 84185960.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-17",
+        "daily": 147892860.0,
+        "hourly_sum": 144695610.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-07-31",
+        "daily": 110573680.0,
+        "hourly_sum": 108338590.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-08-05",
+        "daily": 103702890.0,
+        "hourly_sum": 100534450.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-22",
+        "daily": 84589910.0,
+        "hourly_sum": 81722540.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-09-30",
+        "daily": 144552360.0,
+        "hourly_sum": 141345140.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-06",
+        "daily": 125594530.0,
+        "hourly_sum": 122714350.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-07",
+        "daily": 97153580.0,
+        "hourly_sum": 93896740.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-10-29",
+        "daily": 100125200.0,
+        "hourly_sum": 97652710.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-11-03",
+        "daily": 49892210.0,
+        "hourly_sum": 48635110.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-11-18",
+        "daily": 121080470.0,
+        "hourly_sum": 118589940.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2015-01-30",
+        "daily": 194980610.0,
+        "hourly_sum": 190738350.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2015-03-20",
+        "daily": 147872150.0,
+        "hourly_sum": 144605430.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2025-04-10",
+        "daily": 49360530.0,
+        "hourly_sum": 62862840.0,
+        "hourly_bars": 18
+      },
+      {
+        "day": "2026-11-06",
+        "daily": 16810851.0,
+        "hourly_sum": 15846864.0,
+        "hourly_bars": 16
+      }
+    ],
+    "volume_mismatch_count": 22
+  },
+  {
+    "ticker": "SMLT",
+    "counts": {
+      "1H": 22954,
+      "2H": 11169,
+      "4H": 4811,
+      "D": 1684
+    },
+    "daily_from": "2020-10-29 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2020-10-29 09:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2025-04-10",
+        "daily": 2531607.0,
+        "hourly_sum": 3297685.0,
+        "hourly_bars": 18
+      }
+    ],
+    "volume_mismatch_count": 1
+  },
+  {
+    "ticker": "T",
+    "counts": {
+      "1H": 27872,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1905
+    },
+    "daily_from": "2019-10-28 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2019-10-28 09:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2025-04-10",
+        "daily": 3323165.0,
+        "hourly_sum": 4409546.0,
+        "hourly_bars": 18
+      }
+    ],
+    "volume_mismatch_count": 1
+  },
+  {
+    "ticker": "TGKA",
+    "counts": {
+      "1H": 41965,
+      "2H": 19875,
+      "4H": 8861,
+      "D": 5086
+    },
+    "daily_from": "2007-03-26 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2011-11-17 10:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2012-01-24",
+        "daily": 220100000.0,
+        "hourly_sum": 211900000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-04-02",
+        "daily": 549400000.0,
+        "hourly_sum": 516700000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-04-23",
+        "daily": 123900000.0,
+        "hourly_sum": 118900000.0,
+        "hourly_bars": 10
+      },
+      {
+        "day": "2012-05-21",
+        "daily": 334900000.0,
+        "hourly_sum": 324900000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-06-21",
+        "daily": 466900000.0,
+        "hourly_sum": 436800000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-08-29",
+        "daily": 2191700000.0,
+        "hourly_sum": 1607400000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-10-17",
+        "daily": 774600000.0,
+        "hourly_sum": 712600000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-07",
+        "daily": 890300000.0,
+        "hourly_sum": 860700000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-23",
+        "daily": 1423100000.0,
+        "hourly_sum": 1353100000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2012-11-30",
+        "daily": 4167600000.0,
+        "hourly_sum": 2825900000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-15",
+        "daily": 8730400000.0,
+        "hourly_sum": 8329200000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-01-24",
+        "daily": 2212200000.0,
+        "hourly_sum": 1912200000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-02-11",
+        "daily": 1047600000.0,
+        "hourly_sum": 1011000000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-07-05",
+        "daily": 249500000.0,
+        "hourly_sum": 243600000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-07-12",
+        "daily": 244400000.0,
+        "hourly_sum": 229400000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-05",
+        "daily": 1159500000.0,
+        "hourly_sum": 1133500000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-09-13",
+        "daily": 411200000.0,
+        "hourly_sum": 308400000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-10-15",
+        "daily": 219500000.0,
+        "hourly_sum": 214500000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-11-01",
+        "daily": 598900000.0,
+        "hourly_sum": 557000000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2013-12-02",
+        "daily": 1358500000.0,
+        "hourly_sum": 1246100000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-08",
+        "daily": 150400000.0,
+        "hourly_sum": 140400000.0,
+        "hourly_bars": 7
+      },
+      {
+        "day": "2014-01-30",
+        "daily": 278000000.0,
+        "hourly_sum": 267700000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-01-31",
+        "daily": 482200000.0,
+        "hourly_sum": 468300000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-14",
+        "daily": 225900000.0,
+        "hourly_sum": 185900000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-02-24",
+        "daily": 176200000.0,
+        "hourly_sum": 168200000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-13",
+        "daily": 5839300000.0,
+        "hourly_sum": 4783800000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-19",
+        "daily": 593700000.0,
+        "hourly_sum": 578100000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-24",
+        "daily": 462500000.0,
+        "hourly_sum": 444500000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-03-31",
+        "daily": 494900000.0,
+        "hourly_sum": 467900000.0,
+        "hourly_bars": 9
+      },
+      {
+        "day": "2014-04-02",
+        "daily": 441600000.0,
+        "hourly_sum": 421100000.0,
+        "hourly_bars": 8
+      }
+    ],
+    "volume_mismatch_count": 67
+  },
+  {
+    "ticker": "VSEH",
+    "counts": {
+      "1H": 10970,
+      "2H": 5451,
+      "4H": 2378,
+      "D": 763
+    },
+    "daily_from": "2024-07-05 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2024-07-05 16:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "daily_without_hours_count": 2,
+    "hours_without_daily": [],
+    "volume_mismatches": [],
+    "volume_mismatch_count": 0
+  },
+  {
+    "ticker": "X5",
+    "counts": {
+      "1H": 10264,
+      "2H": 5129,
+      "4H": 2246,
+      "D": 640
+    },
+    "daily_from": "2025-01-09 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2025-01-09 09:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2025-04-10",
+        "daily": 689845.0,
+        "hourly_sum": 799169.0,
+        "hourly_bars": 18
+      }
+    ],
+    "volume_mismatch_count": 1
+  },
+  {
+    "ticker": "YDEX",
+    "counts": {
+      "1H": 12045,
+      "2H": 5955,
+      "4H": 2603,
+      "D": 754
+    },
+    "daily_from": "2024-07-24 00:00:00",
+    "daily_till": "2026-12-18 00:00:00",
+    "hourly_from": "2024-07-24 09:00:00",
+    "hourly_till": "2026-12-18 23:00:00",
+    "daily_without_hours": [],
+    "daily_without_hours_count": 0,
+    "hours_without_daily": [],
+    "volume_mismatches": [
+      {
+        "day": "2025-04-10",
+        "daily": 757412.0,
+        "hourly_sum": 920259.0,
+        "hourly_bars": 18
+      },
+      {
+        "day": "2026-11-06",
+        "daily": 644827.0,
+        "hourly_sum": 677872.0,
+        "hourly_bars": 18
+      }
+    ],
+    "volume_mismatch_count": 2
+  }
+]

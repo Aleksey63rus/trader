@@ -1,0 +1,141 @@
+{
+  "SBER": {
+    "snapshot": "SBER_ISS_D:b711d8c74e6d4c70:TE-2026-12",
+    "policy": "level-20-v1",
+    "outcomes": {
+      "already_reached": 23,
+      "invalidated": 47,
+      "no_target": 32,
+      "expired": 92,
+      "target_first": 17,
+      "completed_structure": 181,
+      "pending": 1
+    },
+    "full": 156,
+    "hits": 17,
+    "sensitivity": [
+      0.10897435897435898,
+      0.10897435897435898
+    ],
+    "diagnostic": {
+      "2025": {
+        "full": 40,
+        "crosses_end": 6,
+        "comparable": 40,
+        "published": 0,
+        "n": 7,
+        "brier": 0.0,
+        "base_brier": 0.02319526161630343,
+        "calibration": [
+          {
+            "band": 0,
+            "n": 7,
+            "mean_prediction": 0.0,
+            "observed": 0.0
+          }
+        ],
+        "calibration_mae": 0.0
+      },
+      "2026": {
+        "full": 46,
+        "crosses_end": 1,
+        "comparable": 44,
+        "published": 0,
+        "n": 11,
+        "brier": 0.20454545454545456,
+        "base_brier": 0.08624299622683342,
+        "calibration": [
+          {
+            "band": 0,
+            "n": 9,
+            "mean_prediction": 0.0,
+            "observed": 0.1111111111111111
+          },
+          {
+            "band": 2,
+            "n": 1,
+            "mean_prediction": 0.5,
+            "observed": 0.0
+          },
+          {
+            "band": 4,
+            "n": 1,
+            "mean_prediction": 1.0,
+            "observed": 0.0
+          }
+        ],
+        "calibration_mae": 0.22727272727272727
+      }
+    },
+    "validated": false
+  },
+  "IMOEX": {
+    "snapshot": "IMOEX_ISS_D:a2eb9b4f04c00a58:TE-2026-12",
+    "policy": "level-20-v1",
+    "outcomes": {
+      "expired": 81,
+      "no_target": 31,
+      "invalidated": 31,
+      "completed_structure": 83,
+      "target_first": 26,
+      "already_reached": 26
+    },
+    "full": 138,
+    "hits": 26,
+    "sensitivity": [
+      0.18840579710144928,
+      0.18840579710144928
+    ],
+    "diagnostic": {
+      "2025": {
+        "full": 40,
+        "crosses_end": 3,
+        "comparable": 38,
+        "published": 0,
+        "n": 9,
+        "brier": 0.0,
+        "base_brier": 0.007194089749053525,
+        "calibration": [
+          {
+            "band": 0,
+            "n": 9,
+            "mean_prediction": 0.0,
+            "observed": 0.0
+          }
+        ],
+        "calibration_mae": 0.0
+      },
+      "2026": {
+        "full": 31,
+        "crosses_end": 0,
+        "comparable": 30,
+        "published": 0,
+        "n": 10,
+        "brier": 0.10625,
+        "base_brier": 0.1784982871698157,
+        "calibration": [
+          {
+            "band": 0,
+            "n": 8,
+            "mean_prediction": 0.0,
+            "observed": 0.125
+          },
+          {
+            "band": 1,
+            "n": 1,
+            "mean_prediction": 0.25,
+            "observed": 0.0
+          },
+          {
+            "band": 4,
+            "n": 1,
+            "mean_prediction": 1.0,
+            "observed": 1.0
+          }
+        ],
+        "calibration_mae": 0.125
+      }
+    },
+    "validated": false
+  }
+}

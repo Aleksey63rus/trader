@@ -1,0 +1,111 @@
+{
+  "created_at_utc": "2026-12-20T18:55:35.780460+00:00",
+  "rules_version": "TE-2026-12",
+  "code_sha256": "5328e79a7fbcebb97fe29a5797ae43384588a0e54a17604e4e12a9aec4568447",
+  "current_swing_limit": 32,
+  "experimental_swing_limit": 48,
+  "skip_limit": 5,
+  "note": "Подсчитаны только чередующиеся последовательности до шести точек, до проверки правил TE и ранжирования. Число допустимых моделей и влияние предела структурной проверки здесь не исследованы. Рабочие параметры не менялись.",
+  "symbols": [
+    {
+      "symbol": "X5",
+      "period_start": "2025-01-09 00:00:00",
+      "period_end": "2026-12-18 00:00:00",
+      "daily_slice_sha256": "d17f12ca29d1b25e40ed3553ca31360b4c5730a104df56eefc77caac00bc56b5",
+      "confirmed_pivots": 49,
+      "excluded_from_current_window": 17,
+      "first_current_pivot": "2025-10-15 00:00:00",
+      "raw_sequences_current": {
+        "1": 32,
+        "2": 87,
+        "3": 234,
+        "4": 621,
+        "5": 1620,
+        "6": 4131
+      },
+      "raw_sequences_48": {
+        "1": 48,
+        "2": 135,
+        "3": 378,
+        "4": 1053,
+        "5": 2916,
+        "6": 8019
+      }
+    },
+    {
+      "symbol": "OZPH",
+      "period_start": "2025-01-03 00:00:00",
+      "period_end": "2026-12-18 00:00:00",
+      "daily_slice_sha256": "3fad6d088c19a0b1c5d6839d4ea9389b4f6d63556bf7bffcf16763475a425660",
+      "confirmed_pivots": 49,
+      "excluded_from_current_window": 17,
+      "first_current_pivot": "2025-10-07 00:00:00",
+      "raw_sequences_current": {
+        "1": 32,
+        "2": 87,
+        "3": 234,
+        "4": 621,
+        "5": 1620,
+        "6": 4131
+      },
+      "raw_sequences_48": {
+        "1": 48,
+        "2": 135,
+        "3": 378,
+        "4": 1053,
+        "5": 2916,
+        "6": 8019
+      }
+    },
+    {
+      "symbol": "SBER",
+      "period_start": "2025-01-03 00:00:00",
+      "period_end": "2026-12-18 00:00:00",
+      "daily_slice_sha256": "bc4944986541d3ab69f314cfd2cf0e657cf9c23e9c55ae9bcc5ea0626a347a39",
+      "confirmed_pivots": 51,
+      "excluded_from_current_window": 19,
+      "first_current_pivot": "2025-10-08 00:00:00",
+      "raw_sequences_current": {
+        "1": 32,
+        "2": 87,
+        "3": 234,
+        "4": 621,
+        "5": 1620,
+        "6": 4131
+      },
+      "raw_sequences_48": {
+        "1": 48,
+        "2": 135,
+        "3": 378,
+        "4": 1053,
+        "5": 2916,
+        "6": 8019
+      }
+    },
+    {
+      "symbol": "SAGO",
+      "period_start": "2025-01-03 00:00:00",
+      "period_end": "2026-12-18 00:00:00",
+      "daily_slice_sha256": "a769787317197bd3634d514df17e5deb89b289002fe032de8673fc70155c9cc6",
+      "confirmed_pivots": 48,
+      "excluded_from_current_window": 16,
+      "first_current_pivot": "2025-11-12 00:00:00",
+      "raw_sequences_current": {
+        "1": 32,
+        "2": 87,
+        "3": 234,
+        "4": 621,
+        "5": 1620,
+        "6": 4131
+      },
+      "raw_sequences_48": {
+        "1": 48,
+        "2": 135,
+        "3": 378,
+        "4": 1053,
+        "5": 2916,
+        "6": 8019
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "primary": {
+    "symbol": "ABRD",
+    "episode_id": "548c327038646a6b",
+    "formed_at": "2012-08-02 00:00:00",
+    "role": "primary",
+    "direction": "UP",
+    "outcome": "already_reached",
+    "target": 6118.44,
+    "cancel": 5760.0,
+    "event_at": null,
+    "kind": "developing_forecast"
+  },
+  "alternate": {
+    "symbol": "ABRD",
+    "episode_id": "f46be8e025ea232e",
+    "formed_at": "2012-08-02 00:00:00",
+    "role": "alternate",
+    "direction": "UP",
+    "outcome": "expired",
+    "target": 6698.4400000000005,
+    "cancel": 5760.0,
+    "event_at": null,
+    "kind": "developing_forecast"
+  },
+  "outcomes": {
+    "no_target": {
+      "symbol": "ABRD",
+      "episode_id": "f75dd705fffe40fb",
+      "formed_at": "2012-08-02 00:00:00",
+      "role": "alternate",
+      "direction": "UP",
+      "outcome": "no_target",
+      "target": null,
+      "cancel": 5510.0,
+      "event_at": null,
+      "kind": "no_target"
+    },
+    "expired": {
+      "symbol": "ABRD",
+      "episode_id": "f46be8e025ea232e",
+      "formed_at": "2012-08-02 00:00:00",
+      "role": "alternate",
+      "direction": "UP",
+      "outcome": "expired",
+      "target": 6698.4400000000005,
+      "cancel": 5760.0,
+      "event_at": null,
+      "kind": "developing_forecast"
+    },
+    "ambiguous": null,
+    "target_first": {
+      "symbol": "ABRD",
+      "episode_id": "c9c1a64c5b9542ce",
+      "formed_at": "2013-03-07 00:00:00",
+      "role": "alternate",
+      "direction": "UP",
+      "outcome": "target_first",
+      "target": 82.24000000000001,
+      "cancel": 76.06,
+      "event_at": null,
+      "kind": "developing_forecast"
+    },
+    "invalidated": {
+      "symbol": "ABRD",
+      "episode_id": "5eafca22987d8c43",
+      "formed_at": "2012-12-21 00:00:00",
+      "role": "alternate",
+      "direction": "DOWN",
+      "outcome": "invalidated",
+      "target": -8735.7954,
+      "cancel": 74.7,
+      "event_at": null,
+      "kind": "developing_forecast"
+    },
+    "already_reached": {
+      "symbol": "ABRD",
+      "episode_id": "548c327038646a6b",
+      "formed_at": "2012-08-02 00:00:00",
+      "role": "primary",
+      "direction": "UP",
+      "outcome": "already_reached",
+      "target": 6118.44,
+      "cancel": 5760.0,
+      "event_at": null,
+      "kind": "developing_forecast"
+    }
+  },
+  "note": "Числа взяты из сохранённых эпизодов E.1, не из учебного набора."
+}

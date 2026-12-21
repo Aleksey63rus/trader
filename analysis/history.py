@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import re
+import sqlite3
 from pathlib import Path
 
 import pandas as pd
@@ -12,14 +14,113 @@ from core.data_loader import load_csv
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 RESEARCH_DIR = DATA_DIR / "research"
+MARKET_DIR = DATA_DIR / "markets"
+_SNAPSHOT_CACHE: dict[tuple[str, int, int], str] = {}
 DISPLAY_BARS = 220
 WARMUP_BARS = 80
 HORIZON_BARS = 20
+POINT_SYMBOLS = {"IMOEX", "IMOEX2", "IMOEXF"}
+_SYMBOL = re.compile(r"^[A-Z0-9]{1,16}$")
 
 
-def snapshot_path(symbol: str) -> tuple[Path, str]:
-    """Сначала исследовательский снимок ISS, иначе самый длинный локальный дневной ряд тикера."""
-    code = symbol.upper()
+def normalize_symbol(symbol: str) -> str:
+    code = str(symbol or "").strip().upper()
+    if not _SYMBOL.fullmatch(code):
+        raise ValueError("Некорректный код инструмента.")
+    return code
+
+
+def market_db_path(symbol: str) -> Path:
+    code = normalize_symbol(symbol)
+    path = (MARKET_DIR / f"{code}.sqlite").resolve()
+    if path.parent != MARKET_DIR.resolve():
+        raise ValueError("Некорректный код инструмента.")
+    return path
+
+
+def load_sqlite_daily(symbol: str) -> pd.DataFrame:
+    path = market_db_path(symbol)
+    if not path.exists():
+        raise FileNotFoundError(normalize_symbol(symbol))
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        frame = pd.read_sql_query(
+            "SELECT ts, open, high, low, close, volume, value FROM candles WHERE timeframe='D' ORDER BY ts",
+            conn,
+        )
+    finally:
+        conn.close()
+    if frame.empty:
+        raise FileNotFoundError(symbol.upper())
+    frame["ts"] = pd.to_datetime(frame["ts"])
+    return frame.set_index("ts")
+
+
+def daily_list_stats(symbol: str) -> dict:
+    """Хвост дневного ряда для списка инструментов. Полную историю не читает."""
+    path = market_db_path(symbol)
+    if not path.exists():
+        raise FileNotFoundError(normalize_symbol(symbol))
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        bounds = conn.execute(
+            "SELECT MIN(ts), MAX(ts), COUNT(*) FROM candles WHERE timeframe='D'"
+        ).fetchone()
+        tail = conn.execute(
+            "SELECT ts, close FROM candles WHERE timeframe='D' ORDER BY ts DESC LIMIT 2"
+        ).fetchall()
+    finally:
+        conn.close()
+    if not bounds or not bounds[2] or not tail:
+        raise FileNotFoundError(symbol.upper())
+    last_close = float(tail[0][1])
+    previous = float(tail[1][1]) if len(tail) > 1 else last_close
+    return {
+        "start": str(pd.Timestamp(bounds[0]).date()),
+        "end": str(pd.Timestamp(bounds[1]).date()),
+        "bars": int(bounds[2]),
+        "last": last_close,
+        "previous": previous,
+        "change": last_close - previous,
+    }
+
+
+def bad_ohlc_dates(frame: pd.DataFrame) -> list[str]:
+    bad = (
+        (frame["high"] < frame["low"])
+        | (frame["open"] > frame["high"])
+        | (frame["open"] < frame["low"])
+        | (frame["close"] > frame["high"])
+        | (frame["close"] < frame["low"])
+        | (frame[["open", "high", "low", "close"]] <= 0).any(axis=1)
+    )
+    return [str(pd.Timestamp(stamp).date()) for stamp in frame.index[bad]]
+
+
+def last_bar_is_open(history: pd.DataFrame, timeframe: str, now=None) -> bool:
+    """Последняя свеча ещё не закрыта, если её период не закончился."""
+    if history is None or history.empty:
+        return False
+    stamp = pd.Timestamp(history.index[-1])
+    clock = pd.Timestamp(now) if now is not None else pd.Timestamp.now()
+    code = str(timeframe or "D").upper()
+    if code == "D":
+        return stamp.normalize() >= clock.normalize()
+    if code == "W":
+        week_end = stamp.normalize() + pd.Timedelta(days=(4 - stamp.dayofweek) % 7)
+        return clock.normalize() <= week_end and stamp.normalize() >= (clock.normalize() - pd.Timedelta(days=6))
+    hours = {"1H": 1, "2H": 2, "4H": 4}.get(code)
+    if hours is None:
+        return False
+    return stamp + pd.Timedelta(hours=hours) > clock
+
+
+def snapshot_path(symbol: str, *, live: bool = False) -> tuple[Path, str]:
+    """Исходный эксперимент читает снимок этапа E. Живой график берёт полную базу тикера, если она есть."""
+    code = normalize_symbol(symbol)
+    market = market_db_path(code)
+    if live and market.exists():
+        return market, "MOEX ISS sqlite"
     research = RESEARCH_DIR / f"{code}_ISS_D.csv"
     if research.exists():
         return research, "MOEX ISS candles"
@@ -36,14 +137,25 @@ def snapshot_path(symbol: str) -> tuple[Path, str]:
     return longest, "local CSV"
 
 
-def load_history(symbol: str) -> tuple[pd.DataFrame, str, str]:
-    path, source = snapshot_path(symbol)
+def load_history(symbol: str, *, live: bool = False) -> tuple[pd.DataFrame, str, str]:
+    path, source = snapshot_path(symbol, live=live)
+    if path.suffix == ".sqlite":
+        return load_sqlite_daily(symbol), path.name, source
     return load_csv(path), path.name, source
 
 
 def snapshot_id(path: Path) -> str:
+    stat = path.stat()
+    cache_key = (str(path.resolve()), int(stat.st_mtime_ns), int(stat.st_size))
+    cached = _SNAPSHOT_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
     digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-    return f"{path.stem}:{digest}:{RULES_VERSION}"
+    snapshot = f"{path.stem}:{digest}:{RULES_VERSION}"
+    if len(_SNAPSHOT_CACHE) > 64:
+        _SNAPSHOT_CACHE.clear()
+    _SNAPSHOT_CACHE[cache_key] = snapshot
+    return snapshot
 
 
 def display_tail(frame: pd.DataFrame, bars: int) -> pd.DataFrame:

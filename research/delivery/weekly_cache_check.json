@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-20",
+  "script": "research/check_weekly_cache.py",
+  "before_fix": {
+    "same_key_when_low_changes": true,
+    "results_differ": true
+  },
+  "after_fix": {
+    "same_key_when_low_changes": false,
+    "results_differ": false,
+    "cached_points": ["impulse", "UP", "3", [[10, 72.47545629699611], [43, 114.14656795589282], [52, 95.21191021532509]]],
+    "recomputed_points": ["impulse", "UP", "3", [[10, 72.47545629699611], [43, 114.14656795589282], [52, 95.21191021532509]]]
+  },
+  "note": "Ключ недельного кэша теперь учитывает open, high, low, close и volume. Ранее посчитанные 14 сводок E.1 шли на старом ключе и этим проходом не пересчитывались."
+}

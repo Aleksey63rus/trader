@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 
 import pandas as pd
 
@@ -52,6 +53,8 @@ def prepare_search(
     degree: str = "intermediate",
     lookback: int = LOOKBACK,
     htf_df: pd.DataFrame | None = None,
+    htf_timeframe: str = "W",
+    htf_degree: str = "primary",
     nested: bool = False,
     use_cache: bool = True,
 ) -> dict | None:
@@ -108,7 +111,9 @@ def prepare_search(
 
         prefix = closed_htf_prefix(htf_df, asof)
         if prefix is not None and len(prefix):
-            htf_count = _htf_primary(prefix, symbol, use_cache=use_cache)
+            htf_count = _htf_primary(
+                prefix, symbol, timeframe=htf_timeframe, degree=htf_degree, use_cache=use_cache,
+            )
             parent_confirmed = None if htf_count is None else bool(htf_count.structure_confirmed)
             report["htf_bars"] = len(prefix)
             report["htf_structure_confirmed"] = parent_confirmed
@@ -175,17 +180,35 @@ def clear_htf_cache() -> None:
     _HTF_CACHE.clear()
 
 
-def _htf_key(prefix: pd.DataFrame, symbol: str) -> tuple:
-    closes = tuple(round(float(value), 6) for value in prefix["close"].tolist())
-    return (symbol, "W", str(prefix.index[0]), str(prefix.index[-1]), len(prefix), RULES_VERSION, closes)
+def _htf_key(prefix: pd.DataFrame, symbol: str, timeframe: str = "W") -> tuple:
+    digest = hashlib.sha256()
+    digest.update(str(symbol).encode("utf-8"))
+    digest.update(f"|{timeframe}|".encode("utf-8"))
+    digest.update(RULES_VERSION.encode("utf-8"))
+    digest.update(f"|{LOOKBACK}|{FINE_LOOKBACK}|{ATR_PERIOD}|{ATR_MULTIPLIER}|".encode("ascii"))
+    columns = [name for name in ("open", "high", "low", "close", "volume") if name in prefix.columns]
+    for stamp, row in prefix.iterrows():
+        digest.update(str(stamp).encode("utf-8"))
+        for name in columns:
+            value = row[name]
+            digest.update(b"|")
+            digest.update(b"nan" if pd.isna(value) else float(value).hex().encode("ascii"))
+    return (str(symbol), timeframe, digest.hexdigest(), RULES_VERSION)
 
 
-def _htf_primary(prefix: pd.DataFrame, symbol: str, *, use_cache: bool) -> WaveCount | None:
-    key = _htf_key(prefix, symbol)
+def _htf_primary(
+    prefix: pd.DataFrame,
+    symbol: str,
+    *,
+    timeframe: str = "W",
+    degree: str = "primary",
+    use_cache: bool,
+) -> WaveCount | None:
+    key = _htf_key(prefix, symbol, timeframe)
     if use_cache and key in _HTF_CACHE:
         cached = _HTF_CACHE[key]
         return None if cached is None else deepcopy(cached)
-    counts = analyze(prefix, symbol=symbol, timeframe="W", degree="primary", nested=True, use_cache=use_cache)
+    counts = analyze(prefix, symbol=symbol, timeframe=timeframe, degree=degree, nested=True, use_cache=use_cache)
     primary = next((item for item in counts if item.status != "unlabeled"), None)
     if use_cache:
         _HTF_CACHE[key] = None if primary is None else deepcopy(primary)

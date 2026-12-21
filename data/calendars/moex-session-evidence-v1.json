@@ -1,0 +1,39 @@
+{
+  "version": "moex-session-evidence-v1",
+  "checked_on": "2026-12-20",
+  "description": "Точечные сведения из объявлений Мосбиржи. Это не полный календарь и не подтверждение сделок по отдельному инструменту.",
+  "sources": {
+    "november": {
+      "title": "Расписание торгов в ноябре 2026 года",
+      "url": "https://www.moex.com/n104837",
+      "published_on": "2026-10-05"
+    },
+    "weekend_change": {
+      "title": "Изменение расписания дополнительных выходных сессий",
+      "url": "https://www.moex.com/n103931?nt=111",
+      "published_on": "2026-09-04"
+    },
+    "holiday_hours": {
+      "title": "Продление торгов срочного рынка в праздники",
+      "url": "https://www.moex.com/n99076",
+      "published_on": "2026-04-07"
+    },
+    "holiday_trade_date": {
+      "title": "Расписание торгов 4 ноября 2026 года",
+      "url": "https://www.moex.com/n105655",
+      "published_on": "2026-11-02"
+    },
+    "december": {
+      "title": "Расписание торгов в декабре 2026 года",
+      "url": "https://www.moex.com/n105719?nt=111",
+      "published_on": "2026-11-03"
+    }
+  },
+  "entries": [
+    {"dates": ["2026-11-04"], "markets": ["stock"], "status": "open", "start": "09:50", "end": "19:00", "trading_date": "2026-11-05", "sources": ["november", "holiday_hours", "holiday_trade_date"]},
+    {"dates": ["2026-11-04"], "markets": ["futures"], "status": "open", "start": "09:50", "end": "23:50", "trading_date": "2026-11-05", "sources": ["november", "holiday_hours", "holiday_trade_date"]},
+    {"dates": ["2026-11-07", "2026-11-08", "2026-12-05", "2026-12-06"], "markets": ["stock", "futures"], "status": "open", "start": "09:50", "end": "19:00", "sources": ["weekend_change"]},
+    {"dates": ["2026-11-28", "2026-11-29"], "markets": ["stock", "futures"], "status": "closed", "sources": ["weekend_change", "november"]},
+    {"dates": ["2026-12-31"], "markets": ["stock", "futures"], "status": "closed", "sources": ["december"]}
+  ]
+}

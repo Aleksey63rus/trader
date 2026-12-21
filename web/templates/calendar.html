@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Календарь и свечи — Investor</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111a2b;--line:#27364d;--text:#e8edf5;--muted:#a1b0c4;--blue:#8fbfff;--gold:#f4cf83;--green:#78d4b7}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+    main{max-width:1100px;margin:auto;padding:24px}a{color:var(--blue)}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+    h1{font-size:27px;line-height:1.2;margin:0 0 9px}h2{font-size:18px;margin:0 0 10px}p{margin:8px 0} .muted{color:var(--muted)}
+    .intro{max-width:78ch}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:18px}
+    .notice{border-left:3px solid var(--gold);color:#e8d8b1}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+    label{display:grid;gap:5px;color:var(--muted);font-size:13px}select,input,button{font:inherit;color:var(--text);background:#182338;border:1px solid #3b4c65;border-radius:6px;padding:8px 10px;min-height:40px}input[type=checkbox]{min-height:0;padding:0;vertical-align:middle}
+    button{background:#24557c;cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait} :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:660px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 8px}th{color:var(--muted);font-size:12px;font-weight:600}td:first-child{white-space:nowrap}
+    .open{color:var(--green)}.closed{color:#d9b7a9}.unknown{color:var(--muted)}.conflict{color:var(--gold)}.small{font-size:13px}ul{padding-left:22px}li{margin:5px 0}
+    #status{min-height:1.5em}.error{color:#ffac9e}#results[hidden]{display:none}
+    @media(max-width:620px){main{padding:16px}.controls label{flex:1 1 42%}.controls button{width:100%}.card{padding:14px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="/">Главная</a><a href="/chart/SBER/view" id="chart-link">График инструмента</a><a href="/history">История сценариев</a></nav>
+  <h1>Календарь и дневные свечи</h1>
+  <p class="intro muted">Сверка опубликованного расписания Мосбиржи с тем, какие дневные свечи сохранены в вашей базе. Для акций и фьючерса внесены объявленные выходные, праздники 2026 года и будни ноября–декабря; для индекса сведения проверяются отдельно. Остальные даты остаются неизвестными.</p>
+  <div class="card notice">Сессия биржи не гарантирует сделку по каждой бумаге. Отсутствие свечи может означать отсутствие сделок, недостаток данных или другую причину. Дата сессии и торговый день биржи могут различаться.</div>
+  <form class="card controls" id="form">
+    <label>Инструмент<select id="symbol" name="symbol"></select></label>
+    <label>С <input id="start" name="start" type="date" value="2026-11-01" required></label>
+    <label>По <input id="end" name="end" type="date" value="2026-12-18" required></label>
+    <button type="submit" id="submit">Проверить</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="results" hidden>
+    <div class="card">
+      <h2>Что найдено</h2>
+      <p id="summary"></p><p id="bounds" class="muted small"></p><p id="version" class="muted small"></p>
+      <label><span><input type="checkbox" id="only-known"> Показывать только даты с расписанием или разногласиями</span></label>
+      <div class="table-wrap"><table><thead><tr><th>Дата</th><th>Объявление биржи</th><th>Дневная свеча в базе</th><th>Что это означает</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div class="card"><h2>Официальные источники</h2><p class="muted small">Ссылки относятся к показанным датам. Новые решения биржи автоматически не загружаются.</p><ul id="sources"></ul></div>
+    <p class="muted small">Это отдельная проверка расписания и наличия строк, а не проверка правильности цены, полноты истории или вероятности сценария. Данные и результаты исследований не изменяются.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const symbols=['ABRD','DELI','GAZP','GEMC','IMOEX2','IMOEXF','KAZT','LKOH','MGNT','MTLR','NLMK','NVTK','OZON','OZPH','ROSN','SAGO','SBER','SMLT','T','TGKA','VSEH','X5','YDEX'];
+  const byId=id=>document.getElementById(id), form=byId('form'), symbol=byId('symbol'), status=byId('status');
+  const observations={bar_present:'Свеча сохранена.',review_date_mapping:'Нужно проверить привязку даты свечи и торгового дня.',outside_observed_range:'За пределами имеющихся границ истории.',no_bar_on_scheduled_day:'Причина отсутствия свечи не установлена.',no_bar_on_closed_day:'В расписании указан выходной без торгов.',no_bar_schedule_unknown:'Нет подтверждённого расписания на этот день.'};
+  const sessionLabels={open:'Сессия запланирована',closed:'Торги не запланированы',unknown:'Расписание не проверено',conflict:'Противоречивые сведения'};
+  const marketLabels={stock:'фондовый рынок',futures:'срочный рынок',index:'индекс; расписание расчёта проверяется отдельно'};
+  let result=null;
+  for(const code of symbols){const option=document.createElement('option');option.value=code;option.textContent=code;symbol.append(option)}
+  const requestedSymbol=new URLSearchParams(location.search).get('symbol');
+  symbol.value=symbols.includes(requestedSymbol)?requestedSymbol:'SBER';
+  const fmt=day=>day.split('-').reverse().join('.');
+  const cell=(row,text,className)=>{const td=document.createElement('td');td.textContent=text;if(className)td.className=className;row.append(td)};
+  function render(){
+    const rows=byId('rows');rows.replaceChildren();const links=new Map();let known=0;
+    for(const item of result.days){
+      const s=item.session;if(s.status!=='unknown')known++;
+      for(const source of s.sources)links.set(source.id,source);
+      if(item.known_iss_source)links.set(item.known_iss_source.id,item.known_iss_source);
+      if(byId('only-known').checked&&s.status==='unknown')continue;
+      const tr=document.createElement('tr');let session=result.market==='index'&&s.status==='open'?'Расчёт индекса запланирован':sessionLabels[s.status];
+      if(s.start&&s.end)session+=` · ${s.start}–${s.end} МСК`;
+      if(s.trading_date)session+=` · торговый день ${fmt(s.trading_date)}`;
+      cell(tr,fmt(item.date));cell(tr,session,s.status);
+      cell(tr,item.daily_bars?`Есть: ${item.daily_bars}`:'Нет в базе');
+      const observation=item.known_iss_source?'При проверке 20.12.2026 ISS вернул свечу за этот день.':observations[item.observation];
+      cell(tr,observation,item.observation==='review_date_mapping'||item.known_iss_source?'conflict':'');rows.append(tr);
+    }
+    byId('summary').textContent=`${result.symbol} · ${marketLabels[result.market]}. Расписание проверено для ${known} из ${result.days.length} выбранных дат.`;
+    byId('bounds').textContent=`Границы сохранённых дневных свечей: ${fmt(result.observed_bounds.first)} — ${fmt(result.observed_bounds.last)}. Внутри границ данные тоже могут быть неполными.`;
+    byId('version').textContent=`Сведения проверены ${fmt(result.calendar.checked_on)} · версия ${result.calendar.version}.`;
+    const sources=byId('sources');sources.replaceChildren();
+    if(!links.size){const li=document.createElement('li');li.textContent='Для выбранного периода сведений в локальном календаре пока нет.';sources.append(li)}
+    for(const source of links.values()){const li=document.createElement('li'),a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title;const dateNote=source.published_on?` · опубликовано ${fmt(source.published_on)}`:source.checked_on?` · проверено ${fmt(source.checked_on)}`:'';li.append(a,document.createTextNode(dateNote));sources.append(li)}
+    byId('chart-link').href='/chart/'+encodeURIComponent(result.symbol)+'/view';
+  }
+  byId('only-known').addEventListener('change',()=>{if(result)render()});
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();status.className='muted';status.textContent='Читаем календарь и дневную историю…';byId('submit').disabled=true;byId('results').hidden=true;
+    try{const q=new URLSearchParams({start:byId('start').value,end:byId('end').value});const response=await fetch('/api/calendar/'+encodeURIComponent(symbol.value)+'?'+q);const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'Проверьте даты.');result=data;render();byId('results').hidden=false;status.textContent='';}
+    catch(error){status.className='error';status.textContent=error.message||'Не удалось выполнить проверку.'}
+    finally{byId('submit').disabled=false}
+  });
+  form.requestSubmit();
+})();
+</script>
+</body>
+</html>

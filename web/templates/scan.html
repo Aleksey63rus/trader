@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Обзор инструментов</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b1220; color:#e8edf5; font:14px/1.45 "Segoe UI", sans-serif; }
+  a { color:#9ec5ff; }
+  a:focus-visible { outline:2px solid #3d8ec4; outline-offset:2px; }
+  main { max-width:1400px; margin:0 auto; padding:20px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #243044; vertical-align:top; }
+  .chart-links { white-space:nowrap; }
+  th { white-space:nowrap; }
+  .dim { color:#93a0b5; }
+  .err { color:#f5d38a; }
+  @media (max-width:720px) {
+    table, thead, tbody, th, td, tr { display:block; }
+    thead { display:none; }
+    tr { border-bottom:1px solid #243044; padding:8px 0; }
+    td { border:0; padding:2px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a></p>
+  <h1>Обзор 23 инструментов</h1>
+  <p class="dim">Сначала открывается список и даты сохранённых свечей. Дневной счёт и слой 4 часа подгружаются следом. Правила TE не меняются. Балл здесь не показывается как вероятность.</p>
+  <p class="dim" id="scan-status" role="status">Открываем список инструментов…</p>
+  <table>
+    <thead><tr><th>Инструмент</th><th>Последняя свеча</th><th>Счёт</th><th>Состояние</th><th>Волна</th><th>Степень</th><th>4 часа</th><th>График</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script>
+const tickers = {{ tickers|tojson }};
+const rows = document.getElementById('rows');
+const status = document.getElementById('scan-status');
+
+function textCell(value, className) {
+  const td = document.createElement('td');
+  if (className) td.className = className;
+  td.textContent = value || '—';
+  return td;
+}
+
+function placeholder(symbol, meta) {
+  const tr = document.createElement('tr');
+  tr.dataset.symbol = symbol;
+  const name = document.createElement('td');
+  const link = document.createElement('a');
+  const end = meta && meta.end ? String(meta.end) : '';
+  link.href = '/chart/' + encodeURIComponent(symbol) + '/view?tf=D&period=1y' + (end ? '&as_of=' + encodeURIComponent(end) : '');
+  link.textContent = symbol;
+  const caption = document.createElement('div');
+  caption.className = 'dim';
+  caption.textContent = (meta && meta.name) || '';
+  name.append(link, caption);
+  const last = document.createElement('td');
+  last.textContent = end ? end.split('-').reverse().join('.') : '—';
+  const wait = document.createElement('td');
+  wait.colSpan = 5;
+  wait.className = 'dim';
+  wait.textContent = 'Список открыт. Дневной счёт ещё считается.';
+  const links = document.createElement('td');
+  const dayLink = document.createElement('a');
+  dayLink.href = link.href;
+  dayLink.textContent = 'День';
+  const hourLink = document.createElement('a');
+  hourLink.href = '/chart/' + encodeURIComponent(symbol) + '/view?tf=4H&period=1m' + (end ? '&as_of=' + encodeURIComponent(end) : '');
+  hourLink.textContent = '4 часа';
+  links.className = 'chart-links';
+  links.append(dayLink, document.createTextNode(' · '), hourLink);
+  tr.append(name, last, wait, links);
+  rows.appendChild(tr);
+  return tr;
+}
+
+async function readScan(symbol, nest) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const response = await fetch('/api/scan/' + encodeURIComponent(symbol) + '?nest=' + nest);
+    let payload = {};
+    try { payload = await response.json(); } catch (error) {}
+    if (response.status === 503 && attempt < 7) {
+      await new Promise(resolve => setTimeout(resolve, 750));
+      continue;
+    }
+    if (!response.ok) {
+      const detail = typeof payload.detail === 'string' && payload.detail ? payload.detail : 'Не удалось посчитать.';
+      throw new Error(detail);
+    }
+    return payload;
+  }
+  throw new Error('Расчёт ещё не готов. Повторите запрос.');
+}
+
+function fillRow(tr, payload, nestPending) {
+  tr.replaceChildren();
+  const name = document.createElement('td');
+  const link = document.createElement('a');
+  const symbol = payload.symbol || tr.dataset.symbol;
+  link.href = payload.chart || ('/chart/' + encodeURIComponent(symbol) + '/view?tf=D&period=1y');
+  link.textContent = symbol;
+  const caption = document.createElement('div');
+  caption.className = 'dim';
+  caption.textContent = payload.name || '';
+  name.append(link, caption);
+  const end = document.createElement('td');
+  end.textContent = payload.end ? String(payload.end).split('-').reverse().join('.') : '—';
+  const count = document.createElement('td');
+  count.textContent = payload.pattern || 'модель не найдена';
+  const direction = document.createElement('div');
+  direction.className = 'dim';
+  direction.textContent = payload.direction || '';
+  count.appendChild(direction);
+  const links = document.createElement('td');
+  const dayLink = document.createElement('a');
+  dayLink.href = payload.chart || ('/chart/' + encodeURIComponent(symbol) + '/view?tf=D&period=1y');
+  dayLink.textContent = 'День';
+  const hourLink = document.createElement('a');
+  hourLink.href = payload.chart_4h || ('/chart/' + encodeURIComponent(symbol) + '/view?tf=4H&period=1m');
+  hourLink.textContent = '4 часа';
+  links.className = 'chart-links';
+  links.append(dayLink, document.createTextNode(' · '), hourLink);
+  tr.append(
+    name,
+    end,
+    count,
+    textCell(payload.status),
+    textCell(payload.wave),
+    textCell(payload.degree),
+    textCell(payload.nest_4h || (nestPending ? 'считается' : 'нет данных'), 'dim'),
+    links
+  );
+}
+
+async function pool(items, limit, worker) {
+  let index = 0;
+  async function next() {
+    const current = index++;
+    if (current >= items.length) return;
+    await worker(items[current]);
+    return next();
+  }
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, next));
+}
+
+function failRow(tr, error) {
+  const symbol = tr.dataset.symbol;
+  tr.replaceChildren();
+  const name = document.createElement('td');
+  name.textContent = symbol;
+  const message = document.createElement('td');
+  message.colSpan = 7;
+  message.className = 'err';
+  const raw = error && error.message ? error.message : '';
+  message.textContent = raw === 'Failed to fetch' ? 'Сервер не ответил. Обновите страницу.' : (raw || 'Не удалось посчитать.');
+  tr.append(name, message);
+}
+
+async function loadOverview() {
+  let meta = {};
+  try {
+    const response = await fetch('/api/instruments');
+    if (response.ok) {
+      const payload = await response.json();
+      for (const item of payload.instruments || []) meta[item.symbol] = item;
+    }
+  } catch (error) {}
+  const pending = tickers.map(symbol => placeholder(symbol, meta[symbol]));
+  status.textContent = 'Список открыт. Считаем дневные счета…';
+
+  let dailyDone = 0;
+  let dailyFailed = 0;
+  await pool(pending, 3, async tr => {
+    try {
+      fillRow(tr, await readScan(tr.dataset.symbol, 0), true);
+    } catch (error) {
+      dailyFailed += 1;
+      failRow(tr, error);
+    } finally {
+      dailyDone += 1;
+      status.textContent = 'Дневные счета: ' + dailyDone + ' из ' + tickers.length + '. Слой 4 часа ещё не начат.';
+    }
+  });
+
+  status.textContent = dailyFailed
+    ? 'Дневные счета готовы по ' + (tickers.length - dailyFailed) + ' из ' + tickers.length + '. Досчитываем слой 4 часа.'
+    : 'Дневные счета готовы. Досчитываем слой 4 часа.';
+
+  let nestDone = 0;
+  let nestFailed = 0;
+  await pool(pending, 3, async tr => {
+    if (tr.querySelector('.err')) {
+      nestDone += 1;
+      return;
+    }
+    try {
+      fillRow(tr, await readScan(tr.dataset.symbol, 1), false);
+    } catch (error) {
+      nestFailed += 1;
+      const cell = tr.children[6];
+      if (cell) {
+        cell.className = 'err';
+        cell.textContent = error && error.message ? error.message : 'Слой 4 часа не посчитан.';
+      }
+    } finally {
+      nestDone += 1;
+      status.textContent = 'Слой 4 часа: ' + nestDone + ' из ' + tickers.length + '.';
+    }
+  });
+
+  const failed = dailyFailed + nestFailed;
+  status.textContent = failed
+    ? 'Обзор закончен. Не удалось полностью посчитать: ' + failed + '.'
+    : 'Счёт готов по всем инструментам списка.';
+}
+
+loadOverview();
+</script>
+</body>
+</html>

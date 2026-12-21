@@ -1,0 +1,1074 @@
+{
+  "SBER": {
+    "funnels": {
+      "E1": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 114,
+        "repeats": 1193,
+        "full": 114,
+        "resolved": 114,
+        "outcomes": {
+          "expired": 79,
+          "invalidated": 26,
+          "target_first": 9
+        },
+        "nonpositive": 0,
+        "primary": {
+          "episodes": 114,
+          "target_first": {
+            "count": 9,
+            "denominator": 114,
+            "rate": 0.07894736842105263
+          }
+        },
+        "alternate": {
+          "episodes": 0,
+          "target_first": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          }
+        }
+      },
+      "E2": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 514,
+        "repeats": 3407,
+        "full": 48,
+        "resolved": 48,
+        "outcomes": {
+          "invalidated": 13,
+          "completed_structure": 412,
+          "expired": 17,
+          "already_reached": 44,
+          "no_target": 10,
+          "target_first": 18
+        },
+        "nonpositive": 4,
+        "primary": {
+          "episodes": 27,
+          "target_first": {
+            "count": 2,
+            "denominator": 13,
+            "rate": 0.15384615384615385
+          }
+        },
+        "alternate": {
+          "episodes": 75,
+          "target_first": {
+            "count": 16,
+            "denominator": 35,
+            "rate": 0.45714285714285713
+          }
+        }
+      },
+      "E3": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 487,
+        "repeats": 3434,
+        "full": 171,
+        "resolved": 171,
+        "outcomes": {
+          "invalidated": 36,
+          "already_reached": 101,
+          "no_target": 34,
+          "expired": 110,
+          "target_first": 25,
+          "completed_structure": 181
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 73,
+          "target_first": {
+            "count": 6,
+            "denominator": 47,
+            "rate": 0.1276595744680851
+          }
+        },
+        "alternate": {
+          "episodes": 233,
+          "target_first": {
+            "count": 19,
+            "denominator": 124,
+            "rate": 0.1532258064516129
+          }
+        }
+      },
+      "E4": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 759,
+        "repeats": 3162,
+        "full": 65,
+        "resolved": 65,
+        "outcomes": {
+          "invalidated": 18,
+          "already_reached": 48,
+          "no_target": 18,
+          "expired": 32,
+          "target_first": 15,
+          "completed_structure": 628
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 26,
+          "target_first": {
+            "count": 2,
+            "denominator": 18,
+            "rate": 0.1111111111111111
+          }
+        },
+        "alternate": {
+          "episodes": 105,
+          "target_first": {
+            "count": 13,
+            "denominator": 47,
+            "rate": 0.2765957446808511
+          }
+        }
+      },
+      "E5": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 487,
+        "repeats": 3434,
+        "full": 171,
+        "resolved": 171,
+        "outcomes": {
+          "already_reached": 101,
+          "invalidated": 36,
+          "no_target": 34,
+          "expired": 110,
+          "target_first": 25,
+          "completed_structure": 181
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 77,
+          "target_first": {
+            "count": 8,
+            "denominator": 52,
+            "rate": 0.15384615384615385
+          }
+        },
+        "alternate": {
+          "episodes": 229,
+          "target_first": {
+            "count": 17,
+            "denominator": 119,
+            "rate": 0.14285714285714285
+          }
+        }
+      },
+      "E6": {
+        "dates": 1307,
+        "missing": 0,
+        "episodes": 759,
+        "repeats": 3162,
+        "full": 65,
+        "resolved": 65,
+        "outcomes": {
+          "already_reached": 48,
+          "invalidated": 18,
+          "no_target": 18,
+          "expired": 32,
+          "target_first": 15,
+          "completed_structure": 628
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 26,
+          "target_first": {
+            "count": 2,
+            "denominator": 16,
+            "rate": 0.125
+          }
+        },
+        "alternate": {
+          "episodes": 105,
+          "target_first": {
+            "count": 13,
+            "denominator": 49,
+            "rate": 0.2653061224489796
+          }
+        }
+      }
+    },
+    "pairs": {
+      "E3-E5": {
+        "summary": {
+          "dates": 1307,
+          "set_changed": 0,
+          "order_changed": 264,
+          "primary_changed": 203,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1307,
+          "weekly_confirmed": 0,
+          "score_changes": 1036,
+          "coverage_changes": 1280,
+          "primary_left": 30,
+          "any_both": 710,
+          "any_same": 710,
+          "new_both": 137,
+          "new_same": 137,
+          "new_neither": 1170,
+          "primary_neither": 816,
+          "primary_both": 436,
+          "primary_same": 360,
+          "any_neither": 597,
+          "primary_right": 25,
+          "initial_role_changed": 38,
+          "positional_role_differences": 26,
+          "common_episodes": 487
+        },
+        "alignment": {
+          "PASS": 1135,
+          "FAIL": 2786
+        },
+        "examples": [
+          {
+            "date": "2022-05-27",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "555d7805970dc420"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          },
+          {
+            "date": "2022-05-30",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "555d7805970dc420"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          },
+          {
+            "date": "2022-05-31",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "2e48750adcd4cc52"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          }
+        ],
+        "paired_events": 170,
+        "paired_hits": 25,
+        "both_new_dates": [
+          {
+            "invalidated": 35,
+            "expired": 110,
+            "target_first": 25
+          },
+          {
+            "invalidated": 35,
+            "expired": 110,
+            "target_first": 25
+          }
+        ],
+        "median_target_cancel_by_day": [
+          39.79669999999999,
+          13.449999999999989,
+          48.35802000000001,
+          14.620000000000005
+        ]
+      },
+      "E4-E6": {
+        "summary": {
+          "dates": 1307,
+          "set_changed": 0,
+          "order_changed": 126,
+          "primary_changed": 122,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1307,
+          "weekly_confirmed": 0,
+          "score_changes": 1200,
+          "coverage_changes": 1190,
+          "primary_left": 12,
+          "any_both": 272,
+          "any_same": 272,
+          "new_both": 50,
+          "new_same": 50,
+          "new_neither": 1257,
+          "primary_neither": 1144,
+          "primary_both": 140,
+          "primary_same": 140,
+          "any_neither": 1035,
+          "primary_right": 11,
+          "initial_role_changed": 56,
+          "positional_role_differences": 52,
+          "common_episodes": 759
+        },
+        "alignment": {
+          "PASS": 425,
+          "FAIL": 3496
+        },
+        "examples": [
+          {
+            "date": "2022-05-27",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "555d7805970dc420"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          },
+          {
+            "date": "2022-05-30",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "555d7805970dc420"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          },
+          {
+            "date": "2022-05-31",
+            "primary": [
+              [
+                "463be0fee4d2cff4"
+              ],
+              [
+                "2e48750adcd4cc52"
+              ]
+            ],
+            "active": [
+              [
+                80,
+                "DOWN",
+                104.68390000000001,
+                131.3,
+                false,
+                20
+              ],
+              null
+            ]
+          }
+        ],
+        "paired_events": 63,
+        "paired_hits": 15,
+        "both_new_dates": [
+          {
+            "invalidated": 17,
+            "expired": 31,
+            "target_first": 15
+          },
+          {
+            "invalidated": 17,
+            "expired": 31,
+            "target_first": 15
+          }
+        ],
+        "median_target_cancel_by_day": [
+          32.114000000000004,
+          16.119999999999976,
+          32.114000000000004,
+          16.119999999999976
+        ]
+      },
+      "E3-E4": {
+        "summary": {
+          "dates": 1307,
+          "set_changed": 893,
+          "order_changed": 950,
+          "primary_changed": 658,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1307,
+          "weekly_confirmed": 0,
+          "primary_both": 152,
+          "primary_same": 133,
+          "any_both": 272,
+          "any_same": 221,
+          "new_both": 43,
+          "new_same": 36,
+          "new_neither": 1163,
+          "primary_neither": 841,
+          "any_neither": 597,
+          "primary_left": 314,
+          "new_left": 94,
+          "new_right": 7,
+          "any_left": 438,
+          "initial_role_changed": 30,
+          "positional_role_differences": 149,
+          "common_episodes": 269
+        },
+        "alignment": {},
+        "examples": [
+          {
+            "date": "2023-02-27",
+            "primary": [
+              [
+                "95f7a2e5a863c3ae"
+              ],
+              [
+                "8441cd7b7431c07d"
+              ]
+            ],
+            "active": [
+              [
+                266,
+                "UP",
+                209.0678,
+                143.6,
+                true,
+                20
+              ],
+              [
+                272,
+                "UP",
+                182.9378,
+                153.83,
+                false,
+                20
+              ]
+            ]
+          },
+          {
+            "date": "2023-02-28",
+            "primary": [
+              [
+                "95f7a2e5a863c3ae"
+              ],
+              [
+                "8441cd7b7431c07d"
+              ]
+            ],
+            "active": [
+              [
+                266,
+                "UP",
+                209.0678,
+                143.6,
+                true,
+                20
+              ],
+              [
+                272,
+                "UP",
+                182.9378,
+                153.83,
+                false,
+                20
+              ]
+            ]
+          },
+          {
+            "date": "2023-03-01",
+            "primary": [
+              [
+                "95f7a2e5a863c3ae"
+              ],
+              [
+                "8441cd7b7431c07d"
+              ]
+            ],
+            "active": [
+              [
+                266,
+                "UP",
+                209.0678,
+                143.6,
+                true,
+                20
+              ],
+              [
+                272,
+                "UP",
+                182.9378,
+                153.83,
+                false,
+                20
+              ]
+            ]
+          }
+        ],
+        "paired_events": 49,
+        "paired_hits": 9,
+        "both_new_dates": [
+          {
+            "invalidated": 16,
+            "expired": 31,
+            "target_first": 10
+          },
+          {
+            "invalidated": 17,
+            "expired": 27,
+            "target_first": 12
+          }
+        ],
+        "median_target_cancel_by_day": [
+          34.57400000000001,
+          14.620000000000005,
+          30.714,
+          16.119999999999976
+        ]
+      }
+    }
+  },
+  "IMOEX": {
+    "funnels": {
+      "E1": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 90,
+        "repeats": 1095,
+        "full": 90,
+        "resolved": 90,
+        "outcomes": {
+          "expired": 54,
+          "invalidated": 15,
+          "target_first": 21
+        },
+        "nonpositive": 0,
+        "primary": {
+          "episodes": 90,
+          "target_first": {
+            "count": 21,
+            "denominator": 90,
+            "rate": 0.23333333333333334
+          }
+        },
+        "alternate": {
+          "episodes": 0,
+          "target_first": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          }
+        }
+      },
+      "E2": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 492,
+        "repeats": 3063,
+        "full": 16,
+        "resolved": 16,
+        "outcomes": {
+          "completed_structure": 464,
+          "expired": 11,
+          "invalidated": 5,
+          "already_reached": 12
+        },
+        "nonpositive": 4,
+        "primary": {
+          "episodes": 7,
+          "target_first": {
+            "count": 0,
+            "denominator": 2,
+            "rate": 0.0
+          }
+        },
+        "alternate": {
+          "episodes": 21,
+          "target_first": {
+            "count": 0,
+            "denominator": 14,
+            "rate": 0.0
+          }
+        }
+      },
+      "E3": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 337,
+        "repeats": 3218,
+        "full": 134,
+        "resolved": 134,
+        "outcomes": {
+          "expired": 80,
+          "invalidated": 27,
+          "completed_structure": 83,
+          "already_reached": 82,
+          "no_target": 38,
+          "target_first": 27
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 79,
+          "target_first": {
+            "count": 7,
+            "denominator": 42,
+            "rate": 0.16666666666666666
+          }
+        },
+        "alternate": {
+          "episodes": 175,
+          "target_first": {
+            "count": 20,
+            "denominator": 92,
+            "rate": 0.21739130434782608
+          }
+        }
+      },
+      "E4": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 625,
+        "repeats": 2930,
+        "full": 37,
+        "resolved": 37,
+        "outcomes": {
+          "expired": 20,
+          "invalidated": 5,
+          "already_reached": 18,
+          "completed_structure": 560,
+          "target_first": 12,
+          "no_target": 10
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 22,
+          "target_first": {
+            "count": 3,
+            "denominator": 10,
+            "rate": 0.3
+          }
+        },
+        "alternate": {
+          "episodes": 43,
+          "target_first": {
+            "count": 9,
+            "denominator": 27,
+            "rate": 0.3333333333333333
+          }
+        }
+      },
+      "E5": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 337,
+        "repeats": 3218,
+        "full": 134,
+        "resolved": 134,
+        "outcomes": {
+          "expired": 80,
+          "invalidated": 27,
+          "completed_structure": 83,
+          "already_reached": 82,
+          "no_target": 38,
+          "target_first": 27
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 80,
+          "target_first": {
+            "count": 6,
+            "denominator": 41,
+            "rate": 0.14634146341463414
+          }
+        },
+        "alternate": {
+          "episodes": 174,
+          "target_first": {
+            "count": 21,
+            "denominator": 93,
+            "rate": 0.22580645161290322
+          }
+        }
+      },
+      "E6": {
+        "dates": 1185,
+        "missing": 0,
+        "episodes": 625,
+        "repeats": 2930,
+        "full": 37,
+        "resolved": 37,
+        "outcomes": {
+          "expired": 20,
+          "invalidated": 5,
+          "already_reached": 18,
+          "completed_structure": 560,
+          "target_first": 12,
+          "no_target": 10
+        },
+        "nonpositive": 6,
+        "primary": {
+          "episodes": 22,
+          "target_first": {
+            "count": 3,
+            "denominator": 10,
+            "rate": 0.3
+          }
+        },
+        "alternate": {
+          "episodes": 43,
+          "target_first": {
+            "count": 9,
+            "denominator": 27,
+            "rate": 0.3333333333333333
+          }
+        }
+      }
+    },
+    "pairs": {
+      "E3-E5": {
+        "summary": {
+          "dates": 1185,
+          "set_changed": 0,
+          "order_changed": 143,
+          "primary_changed": 142,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1185,
+          "weekly_confirmed": 0,
+          "score_changes": 1173,
+          "coverage_changes": 1185,
+          "primary_both": 412,
+          "primary_same": 412,
+          "any_both": 793,
+          "any_same": 793,
+          "new_both": 117,
+          "new_same": 117,
+          "new_neither": 1068,
+          "primary_neither": 708,
+          "any_neither": 392,
+          "primary_right": 20,
+          "primary_left": 45,
+          "initial_role_changed": 22,
+          "positional_role_differences": 12,
+          "common_episodes": 337
+        },
+        "alignment": {
+          "FAIL": 3136,
+          "PASS": 419
+        },
+        "examples": [
+          {
+            "date": "2023-09-14",
+            "primary": [
+              [
+                "a6601dfa6d3c1d2d"
+              ],
+              [
+                "c5671c636762845e"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2023-09-15",
+            "primary": [
+              [
+                "a6601dfa6d3c1d2d"
+              ],
+              [
+                "c5671c636762845e"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2023-09-18",
+            "primary": [
+              [
+                "a6601dfa6d3c1d2d"
+              ],
+              [
+                "c5671c636762845e"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          }
+        ],
+        "paired_events": 134,
+        "paired_hits": 27,
+        "both_new_dates": [
+          {
+            "expired": 80,
+            "invalidated": 27,
+            "target_first": 27
+          },
+          {
+            "expired": 80,
+            "invalidated": 27,
+            "target_first": 27
+          }
+        ],
+        "median_target_cancel_by_day": [
+          358.4122000000002,
+          193.15999999999985,
+          358.4122000000002,
+          193.15999999999985
+        ]
+      },
+      "E4-E6": {
+        "summary": {
+          "dates": 1185,
+          "set_changed": 0,
+          "order_changed": 123,
+          "primary_changed": 123,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1185,
+          "weekly_confirmed": 0,
+          "score_changes": 1185,
+          "coverage_changes": 1185,
+          "primary_both": 70,
+          "primary_same": 70,
+          "any_both": 239,
+          "any_same": 239,
+          "new_both": 32,
+          "new_same": 32,
+          "new_neither": 1153,
+          "primary_neither": 1115,
+          "any_neither": 946,
+          "initial_role_changed": 37,
+          "positional_role_differences": 23,
+          "common_episodes": 625
+        },
+        "alignment": {
+          "FAIL": 3452,
+          "PASS": 103
+        },
+        "examples": [
+          {
+            "date": "2023-11-01",
+            "primary": [
+              [
+                "fa0fae5f2f1f88b7"
+              ],
+              [
+                "5e2b3b3f7fdade2d"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2023-11-02",
+            "primary": [
+              [
+                "fa0fae5f2f1f88b7"
+              ],
+              [
+                "5e2b3b3f7fdade2d"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2023-11-03",
+            "primary": [
+              [
+                "fa0fae5f2f1f88b7"
+              ],
+              [
+                "5e2b3b3f7fdade2d"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          }
+        ],
+        "paired_events": 37,
+        "paired_hits": 12,
+        "both_new_dates": [
+          {
+            "expired": 20,
+            "invalidated": 5,
+            "target_first": 12
+          },
+          {
+            "expired": 20,
+            "invalidated": 5,
+            "target_first": 12
+          }
+        ],
+        "median_target_cancel_by_day": [
+          254.57296000000065,
+          172.78999999999996,
+          254.57296000000065,
+          172.78999999999996
+        ]
+      },
+      "E3-E4": {
+        "summary": {
+          "dates": 1185,
+          "set_changed": 973,
+          "order_changed": 973,
+          "primary_changed": 902,
+          "primary_pattern_changed": 0,
+          "either_no_model": 0,
+          "weekly_present": 1185,
+          "weekly_confirmed": 0,
+          "primary_both": 52,
+          "primary_same": 46,
+          "any_both": 204,
+          "any_same": 158,
+          "new_both": 26,
+          "new_same": 22,
+          "new_neither": 1062,
+          "primary_neither": 710,
+          "any_neither": 357,
+          "any_right": 35,
+          "new_right": 6,
+          "primary_right": 18,
+          "new_left": 91,
+          "any_left": 589,
+          "primary_left": 405,
+          "initial_role_changed": 41,
+          "positional_role_differences": 151,
+          "common_episodes": 117
+        },
+        "alignment": {},
+        "examples": [
+          {
+            "date": "2022-08-05",
+            "primary": [
+              [
+                "8f998176e81af16b"
+              ],
+              [
+                "9010d79a19e35516"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2022-08-08",
+            "primary": [
+              [
+                "8f998176e81af16b"
+              ],
+              [
+                "9010d79a19e35516"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          },
+          {
+            "date": "2022-08-09",
+            "primary": [
+              [
+                "8f998176e81af16b"
+              ],
+              [
+                "a33cd88d04738663"
+              ]
+            ],
+            "active": [
+              null,
+              null
+            ]
+          }
+        ],
+        "paired_events": 26,
+        "paired_hits": 7,
+        "both_new_dates": [
+          {
+            "expired": 15,
+            "invalidated": 4,
+            "target_first": 10
+          },
+          {
+            "expired": 16,
+            "invalidated": 4,
+            "target_first": 10
+          }
+        ],
+        "median_target_cancel_by_day": [
+          254.57296000000065,
+          193.15999999999985,
+          254.89046000000008,
+          131.34000000000015
+        ]
+      }
+    }
+  }
+}

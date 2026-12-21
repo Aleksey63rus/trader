@@ -141,42 +141,27 @@ def advance_active(
 
 def evaluate_episode(frame: pd.DataFrame, episode: dict[str, Any]) -> dict[str, Any]:
     result = dict(episode)
-    if episode["kind"] == "unlabeled":
-        result["outcome"] = "unlabeled"
-        result["bars_to_event"] = None
-        return result
-    if episode["kind"] == "completed_structure":
-        result["outcome"] = "completed_structure"
+    if episode["kind"] in ("unlabeled", "completed_structure"):
+        result["outcome"] = episode["kind"]
         result["bars_to_event"] = None
         return result
     points = episode.get("points") or []
     start_idx = min((int(point["idx"]) for point in points), default=int(episode["formed_idx"]))
-    judged = evaluate_forecast(
-        frame,
-        int(episode["formed_idx"]),
-        direction=episode["direction"],
-        target=episode.get("primary_target"),
-        invalidation=episode.get("invalidation_price"),
-        current_wave=str(episode.get("current_wave") or ""),
-        pattern=str(episode.get("pattern") or ""),
-        start_idx=start_idx,
-    )
-    result.update(judged)
-    cluster_outcomes = []
-    for cluster in episode.get("clusters") or []:
-        cluster_outcomes.append(
-            evaluate_forecast(
-                frame,
-                int(episode["formed_idx"]),
-                direction=episode["direction"],
-                target=cluster,
-                invalidation=episode.get("invalidation_price"),
-                current_wave=str(episode.get("current_wave") or ""),
-                pattern=str(episode.get("pattern") or ""),
-                start_idx=start_idx,
-            )
+
+    def evaluate(target):
+        return evaluate_forecast(
+            frame,
+            int(episode["formed_idx"]),
+            direction=episode["direction"],
+            target=target,
+            invalidation=episode.get("invalidation_price"),
+            current_wave=str(episode.get("current_wave") or ""),
+            pattern=str(episode.get("pattern") or ""),
+            start_idx=start_idx,
         )
-    result["cluster_outcomes"] = cluster_outcomes
+
+    result.update(evaluate(episode.get("primary_target")))
+    result["cluster_outcomes"] = [evaluate(cluster) for cluster in episode.get("clusters") or []]
     return result
 
 

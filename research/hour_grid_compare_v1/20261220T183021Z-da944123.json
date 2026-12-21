@@ -1,0 +1,282 @@
+{
+  "created_at_utc": "2026-12-20T18:30:21.803466+00:00",
+  "cutoff_moscow": "2026-12-19 00:00:00",
+  "current_policy": "consecutive-hours-with-short-segments-v2",
+  "experimental_policy": "four-hour-clock-slots-no-gap-fill-v1",
+  "note": "Сравнение сборки и отдельных волновых разметок без старшего периода. Начало примера: 1 января 2026 г.; это не проверка точности прогнозов. Альтернативная сетка не подключена к рабочему графику.",
+  "symbols": [
+    {
+      "symbol": "SAGO",
+      "hourly_snapshot": {
+        "method": "ohlcv-sqlite-v1",
+        "symbol": "SAGO",
+        "timeframe": "1H",
+        "path": "SAGO.sqlite",
+        "bars": 19201,
+        "start": "2011-11-18 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "ohlcv_sha256": "1c054a5d204c2f8891e7e0c2d58fb088b9e2d475c6713f0f6d1b3656d974cfee",
+        "rules_version": "TE-2026-12",
+        "snapshot_id": "SAGO:1H:1c054a5d204c2f88:TE-2026-12",
+        "wal_present": true,
+        "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+      },
+      "variants": {
+        "current": {
+          "bars": 8585,
+          "shortened": 6082,
+          "source_hours": 19201,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 07:00:00",
+            "end": "2026-12-18 23:00:00",
+            "bars": 1385,
+            "elapsed_seconds": 18.432,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "UP",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-12-09 07:00:00",
+                  "price": 1.96,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-12-11 11:00:00",
+                  "price": 2.245,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-12-15 07:00:00",
+                  "price": 2.09,
+                  "kind": "LOW"
+                }
+              ]
+            }
+          }
+        },
+        "fixed_midnight_slots": {
+          "bars": 9562,
+          "shortened": 8243,
+          "source_hours": 19201,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 07:00:00",
+            "end": "2026-12-18 23:00:00",
+            "bars": 1553,
+            "elapsed_seconds": 18.488,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "UP",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-12-09 08:00:00",
+                  "price": 1.96,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-12-11 08:00:00",
+                  "price": 2.245,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-12-15 08:00:00",
+                  "price": 2.09,
+                  "kind": "LOW"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "symbol": "SBER",
+      "hourly_snapshot": {
+        "method": "ohlcv-sqlite-v1",
+        "symbol": "SBER",
+        "timeframe": "1H",
+        "path": "SBER.sqlite",
+        "bars": 47660,
+        "start": "2011-11-17 10:00:00",
+        "end": "2026-12-18 23:00:00",
+        "ohlcv_sha256": "b050becb9d3b7273140f0a6c6e421d27840991e704539b77f428f600c3057d5f",
+        "rules_version": "TE-2026-12",
+        "snapshot_id": "SBER:1H:b050becb9d3b7273:TE-2026-12",
+        "wal_present": true,
+        "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+      },
+      "variants": {
+        "current": {
+          "bars": 13864,
+          "shortened": 3940,
+          "source_hours": 47660,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 06:00:00",
+            "end": "2026-12-18 22:00:00",
+            "bars": 1464,
+            "elapsed_seconds": 18.815,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-12-09 14:00:00",
+                  "price": 281.5,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-12-11 10:00:00",
+                  "price": 276.02,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-12-16 06:00:00",
+                  "price": 279.43,
+                  "kind": "HIGH"
+                }
+              ]
+            }
+          }
+        },
+        "fixed_midnight_slots": {
+          "bars": 13868,
+          "shortened": 6368,
+          "source_hours": 47660,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 06:00:00",
+            "end": "2026-12-18 20:00:00",
+            "bars": 1465,
+            "elapsed_seconds": 17.73,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "DOWN",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-12-09 16:00:00",
+                  "price": 281.5,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-12-15 08:00:00",
+                  "price": 275.0,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-12-16 08:00:00",
+                  "price": 279.43,
+                  "kind": "HIGH"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "symbol": "X5",
+      "hourly_snapshot": {
+        "method": "ohlcv-sqlite-v1",
+        "symbol": "X5",
+        "timeframe": "1H",
+        "path": "X5.sqlite",
+        "bars": 10264,
+        "start": "2025-01-09 09:00:00",
+        "end": "2026-12-18 23:00:00",
+        "ohlcv_sha256": "dec111e3bf13f0bcf5c1f4f623bd5eb67f2e09faa6b2275376a46b85a6f0d47c",
+        "rules_version": "TE-2026-12",
+        "snapshot_id": "X5:1H:dec111e3bf13f0bc:TE-2026-12",
+        "wal_present": true,
+        "note": "Идентификатор считается по прочитанным строкам внутри транзакции, а не по хешу файла SQLite."
+      },
+      "variants": {
+        "current": {
+          "bars": 2886,
+          "shortened": 640,
+          "source_hours": 10264,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 06:00:00",
+            "end": "2026-12-18 22:00:00",
+            "bars": 1464,
+            "elapsed_seconds": 19.352,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "UP",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-08-31 06:00:00",
+                  "price": 1724.5,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-09-04 10:00:00",
+                  "price": 1838.5,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-09-17 10:00:00",
+                  "price": 1775.0,
+                  "kind": "LOW"
+                }
+              ]
+            }
+          }
+        },
+        "fixed_midnight_slots": {
+          "bars": 2888,
+          "shortened": 797,
+          "source_hours": 10264,
+          "volume_matches": true,
+          "example_model": {
+            "start": "2026-01-05 06:00:00",
+            "end": "2026-12-18 20:00:00",
+            "bars": 1464,
+            "elapsed_seconds": 19.718,
+            "primary": {
+              "pattern": "impulse",
+              "direction": "UP",
+              "status": "developing",
+              "current_wave": "3",
+              "structure_confirmed": false,
+              "points": [
+                {
+                  "timestamp": "2026-08-31 06:00:00",
+                  "price": 1724.5,
+                  "kind": "LOW"
+                },
+                {
+                  "timestamp": "2026-09-14 16:00:00",
+                  "price": 1857.0,
+                  "kind": "HIGH"
+                },
+                {
+                  "timestamp": "2026-09-29 08:00:00",
+                  "price": 1782.5,
+                  "kind": "LOW"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

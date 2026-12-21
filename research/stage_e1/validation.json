@@ -1,0 +1,34 @@
+{
+  "OZPH": {
+    "symbol": "OZPH",
+    "snapshot": "OZPH:f5aa838f7e934d36:TE-2026-12",
+    "development_n": 0,
+    "test_n": 106,
+    "baseline": null,
+    "published_validated": false,
+    "validation": {
+      "n": 0,
+      "brier": null,
+      "base_brier": null,
+      "calibration": [],
+      "calibration_mae": null
+    },
+    "note": "Проверенная вероятность на экран не выводится, пока допуск не подтверждён."
+  },
+  "X5": {
+    "symbol": "X5",
+    "snapshot": "X5:55117bae73c5ded7:TE-2026-12",
+    "development_n": 0,
+    "test_n": 83,
+    "baseline": null,
+    "published_validated": false,
+    "validation": {
+      "n": 0,
+      "brier": null,
+      "base_brier": null,
+      "calibration": [],
+      "calibration_mae": null
+    },
+    "note": "Проверенная вероятность на экран не выводится, пока допуск не подтверждён."
+  }
+}

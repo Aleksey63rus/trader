@@ -1,0 +1,447 @@
+[
+  {
+    "symbol": "ABRD",
+    "snapshot": "ABRD:d4dcfeee618cecd3:TE-2026-12",
+    "development_n": 67,
+    "test_n": 27,
+    "test_hits": 3,
+    "coverage": 0.1888111888111888,
+    "baseline": 0.13432835820895522,
+    "brier": 0.061146341262179986,
+    "base_brier": 0.09930447266156779,
+    "calibration_mae": 0.05903814262023218,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 24,
+        "mean_prediction": 0.0335820895522388,
+        "observed": 0.08333333333333333
+      },
+      {
+        "band": 1,
+        "n": 2,
+        "mean_prediction": 0.2,
+        "observed": 0.0
+      },
+      {
+        "band": 4,
+        "n": 1,
+        "mean_prediction": 1.0,
+        "observed": 1.0
+      }
+    ],
+    "block_interval": {
+      "low": 0.1111111111111111,
+      "high": 0.2727272727272727,
+      "half_width": 0.0808080808080808,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "DELI",
+    "snapshot": "DELI:ec236816c0c120db:TE-2026-12",
+    "development_n": 0,
+    "test_n": 15,
+    "test_hits": 3,
+    "coverage": 0.3409090909090909,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.1,
+      "high": 0.25,
+      "half_width": 0.075,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "GAZP",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "GEMC",
+    "snapshot": "GEMC:05defeaca5db3b93:TE-2026-12",
+    "development_n": 12,
+    "test_n": 21,
+    "test_hits": 2,
+    "coverage": 0.26582278481012656,
+    "baseline": 0.4166666666666667,
+    "brier": 0.18683862433862433,
+    "base_brier": 0.189484126984127,
+    "calibration_mae": 0.25793650793650796,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 4,
+        "mean_prediction": 0.0,
+        "observed": 0.0
+      },
+      {
+        "band": 1,
+        "n": 3,
+        "mean_prediction": 0.3333333333333333,
+        "observed": 0.0
+      },
+      {
+        "band": 2,
+        "n": 13,
+        "mean_prediction": 0.4166666666666667,
+        "observed": 0.15384615384615385
+      },
+      {
+        "band": 4,
+        "n": 1,
+        "mean_prediction": 1.0,
+        "observed": 0.0
+      }
+    ],
+    "block_interval": {
+      "low": 0.09523809523809523,
+      "high": 0.2222222222222222,
+      "half_width": 0.06349206349206349,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "IMOEX2",
+    "snapshot": "IMOEX2:6607f7bcef507d62:TE-2026-12",
+    "development_n": 17,
+    "test_n": 27,
+    "test_hits": 3,
+    "coverage": 0.23478260869565218,
+    "baseline": 0.11764705882352941,
+    "brier": 0.09267091004884159,
+    "base_brier": 0.0988081507112649,
+    "calibration_mae": 0.055918663761801,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 27,
+        "mean_prediction": 0.05519244734931011,
+        "observed": 0.1111111111111111
+      }
+    ],
+    "block_interval": {
+      "low": 0.0625,
+      "high": 0.16666666666666666,
+      "half_width": 0.05208333333333333,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "IMOEXF",
+    "snapshot": "IMOEXF:a01c495c0995471a:TE-2026-12",
+    "development_n": 0,
+    "test_n": 26,
+    "test_hits": 4,
+    "coverage": 0.19696969696969696,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.10526315789473684,
+      "high": 0.2222222222222222,
+      "half_width": 0.05847953216374269,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "KAZT",
+    "snapshot": "KAZT:aca601c5c3840874:TE-2026-12",
+    "development_n": 58,
+    "test_n": 20,
+    "test_hits": 2,
+    "coverage": 0.22988505747126436,
+    "baseline": 0.20689655172413793,
+    "brier": 0.0716819262782402,
+    "base_brier": 0.10142687277051125,
+    "calibration_mae": 0.04362068965517242,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 15,
+        "mean_prediction": 0.0,
+        "observed": 0.0
+      },
+      {
+        "band": 1,
+        "n": 5,
+        "mean_prediction": 0.22551724137931034,
+        "observed": 0.4
+      }
+    ],
+    "block_interval": {
+      "low": 0.0,
+      "high": 0.11764705882352941,
+      "half_width": 0.058823529411764705,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "LKOH",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "MGNT",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "MTLR",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "NLMK",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "NVTK",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "OZON",
+    "snapshot": "OZON:37038c1581811e09:TE-2026-12",
+    "development_n": 12,
+    "test_n": 26,
+    "test_hits": 3,
+    "coverage": 0.174496644295302,
+    "baseline": 0.25,
+    "brier": 0.09375,
+    "base_brier": 0.1201923076923077,
+    "calibration_mae": 0.125,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 6,
+        "mean_prediction": 0.0,
+        "observed": 0.0
+      },
+      {
+        "band": 1,
+        "n": 19,
+        "mean_prediction": 0.25,
+        "observed": 0.10526315789473684
+      },
+      {
+        "band": 2,
+        "n": 1,
+        "mean_prediction": 0.5,
+        "observed": 1.0
+      }
+    ],
+    "block_interval": {
+      "low": 0.0625,
+      "high": 0.15384615384615385,
+      "half_width": 0.04567307692307693,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "OZPH",
+    "snapshot": "OZPH:f5aa838f7e934d36:TE-2026-12",
+    "development_n": 0,
+    "test_n": 21,
+    "test_hits": 2,
+    "coverage": 0.19811320754716982,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.09523809523809523,
+      "high": 0.2222222222222222,
+      "half_width": 0.06349206349206349,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "ROSN",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "SAGO",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "SBER",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "SMLT",
+    "snapshot": "SMLT:94fbd223c809a63c:TE-2026-12",
+    "development_n": 10,
+    "test_n": 20,
+    "test_hits": 6,
+    "coverage": 0.46511627906976744,
+    "baseline": 0.3,
+    "brier": 0.27649999999999997,
+    "base_brier": 0.2099999999999999,
+    "calibration_mae": 0.10499999999999994,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 2,
+        "mean_prediction": 0.0,
+        "observed": 0.5
+      },
+      {
+        "band": 1,
+        "n": 17,
+        "mean_prediction": 0.29999999999999993,
+        "observed": 0.29411764705882354
+      },
+      {
+        "band": 4,
+        "n": 1,
+        "mean_prediction": 1.0,
+        "observed": 0.0
+      }
+    ],
+    "block_interval": {
+      "low": 0.2,
+      "high": 0.375,
+      "half_width": 0.0875,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "T",
+    "snapshot": "T:a7e9e24aa4a53b4d:TE-2026-12",
+    "development_n": 16,
+    "test_n": 28,
+    "test_hits": 3,
+    "coverage": 0.18181818181818182,
+    "baseline": 0.125,
+    "brier": 0.09709821428571429,
+    "base_brier": 0.09598214285714286,
+    "calibration_mae": 0.04464285714285714,
+    "calibration": [
+      {
+        "band": 0,
+        "n": 28,
+        "mean_prediction": 0.0625,
+        "observed": 0.10714285714285714
+      }
+    ],
+    "block_interval": {
+      "low": 0.08333333333333333,
+      "high": 0.16666666666666666,
+      "half_width": 0.041666666666666664,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "TGKA",
+    "status": "нет расчёта",
+    "published_validated": false
+  },
+  {
+    "symbol": "VSEH",
+    "snapshot": "VSEH:62e8f47670c8a8f7:TE-2026-12",
+    "development_n": 0,
+    "test_n": 21,
+    "test_hits": 2,
+    "coverage": 0.20588235294117646,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.0,
+      "high": 0.13333333333333333,
+      "half_width": 0.06666666666666667,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "X5",
+    "snapshot": "X5:55117bae73c5ded7:TE-2026-12",
+    "development_n": 0,
+    "test_n": 18,
+    "test_hits": 3,
+    "coverage": 0.21686746987951808,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.15384615384615385,
+      "high": 0.2727272727272727,
+      "half_width": 0.059440559440559426,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  },
+  {
+    "symbol": "YDEX",
+    "snapshot": "YDEX:322878b2ba9a2d86:TE-2026-12",
+    "development_n": 0,
+    "test_n": 20,
+    "test_hits": 3,
+    "coverage": 0.23255813953488372,
+    "baseline": null,
+    "brier": null,
+    "base_brier": null,
+    "calibration_mae": null,
+    "calibration": [],
+    "block_interval": {
+      "low": 0.05555555555555555,
+      "high": 0.15,
+      "half_width": 0.04722222222222222,
+      "draws": 400,
+      "block_days": 60
+    },
+    "published_validated": false,
+    "reason": "Просмотренная история и текущая проверка не дают допуск к публикации процента."
+  }
+]

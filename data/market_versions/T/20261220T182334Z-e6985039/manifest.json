@@ -1,0 +1,60 @@
+{
+  "created_at_utc": "2026-12-20T18:23:36.193917+00:00",
+  "symbol": "T",
+  "status": "isolated_snapshot_not_active",
+  "original": "C:\\Investor\\data\\markets\\T.sqlite",
+  "candidate": "C:\\Investor\\data\\market_versions\\T\\20261220T182334Z-e6985039\\T.sqlite",
+  "dates": [
+    "2026-11-07",
+    "2026-11-08"
+  ],
+  "added_daily": 2,
+  "added_hourly": 20,
+  "validation": {
+    "base_d_1h_sha256": "198b1757ec055d441e6ddc0d8a86038a4c212f100376f8fb7e37005b54cc8bf6",
+    "candidate_d_1h_sha256": "dee4ca7197892c99fa10568071206643c8851ea7a9c6f3a20f8b224e1d321e8a",
+    "counts_before": {
+      "10M": 154988,
+      "1H": 27872,
+      "1M": 1491336,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1905
+    },
+    "counts_after": {
+      "10M": 154988,
+      "1H": 27892,
+      "1M": 1491336,
+      "2H": 13439,
+      "4H": 5802,
+      "D": 1907
+    },
+    "local_ten_minute_checks": [
+      {
+        "date": "2026-11-07",
+        "ten_minute_bars": 55,
+        "volume": 1517296.0,
+        "ohlcv_agrees": true
+      },
+      {
+        "date": "2026-11-08",
+        "ten_minute_bars": 55,
+        "volume": 774321.0,
+        "ohlcv_agrees": true
+      }
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?interval=24&from=2026-11-07&till=2026-11-08&iss.meta=off",
+      "sha256": "5fb299671613a0d941a973e487adf717275c011c63caaf917ad05ad5340e43db",
+      "file": "iss_daily.json"
+    },
+    {
+      "url": "https://iss.moex.com/iss/engines/stock/markets/shares/securities/T/candles.json?interval=60&from=2026-11-07&till=2026-11-08&iss.meta=off",
+      "sha256": "0393554f99cdff20ebaeba7381ec8185323a335c7fcc038714f2b1e38269fc76",
+      "file": "iss_hourly.json"
+    }
+  ],
+  "note": "Исходная база и исследования не изменены. Сохранённые 2H/4H не пересобраны; рабочий график формирует их из 1H. Минутные ряды не менялись."
+}

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Волновой анализ и проверка истории</title>
+  <script src="/assets/plotly.min.js"></script>
+  <script src="/static/plot-ru.js"></script>
+  <style>
+    :root{
+      --bg:#0d1117; --surface:#161b22; --s2:#1c2333; --s3:#21262d;
+      --border:#30363d; --accent:#7c4dff; --a2:#00e5ff; --a3:#a78bfa;
+      --green:#3fb950; --red:#f85149; --yellow:#d29922; --orange:#e3702c;
+      --text:#c9d1d9; --dim:#8b949e; --r:8px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;height:100vh;overflow:hidden}
+    @media (max-width: 860px){body{height:auto;overflow:auto}.layout{display:block;height:auto}.sidebar{max-height:none}header{height:auto;flex-wrap:wrap}.header-right{margin-left:0;flex-wrap:wrap}}
+
+    /* ── Header ── */
+    header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:12px;height:46px;flex-shrink:0}
+    .logo{font-size:1.05rem;font-weight:700;color:var(--a2);letter-spacing:-.02em}
+    .logo sub{font-size:12px;color:var(--dim);font-weight:400;margin-left:4px}
+    .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .pill{background:rgba(124,77,255,.15);border:1px solid rgba(124,77,255,.35);color:var(--a3);padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.04em}
+
+    /* ── Layout ── */
+    .layout{display:grid;grid-template-columns:290px 1fr;height:calc(100vh - 46px)}
+
+    /* ── Sidebar ── */
+    .sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 12px 20px;display:flex;flex-direction:column;gap:10px}
+    /* custom scrollbar */
+    .sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+    .card{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+    .card-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+    .card-title::before{content:'';display:inline-block;width:3px;height:10px;background:var(--accent);border-radius:2px}
+
+    /* Tabs */
+    .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:10px}
+    .tab{flex:1;padding:6px;text-align:center;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--dim);background:none;border:0;border-bottom:2px solid transparent;transition:all .15s}
+    .tab:hover{color:var(--text)}
+    .tab.active{color:var(--a2);border-bottom-color:var(--a2)}
+    .tab:focus-visible,.btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+
+    /* Upload zone */
+    .upload-zone{border:1.5px dashed var(--border);border-radius:var(--r);padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;color:var(--dim);font-size:13px;line-height:1.6}
+    .upload-zone:hover{border-color:var(--accent);color:var(--accent)}
+    .upload-zone.ok{border-color:var(--green);color:var(--green);background:rgba(63,185,80,.05)}
+    .upload-zone input{display:none}
+    .info-box{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.7;background:var(--s3);border-radius:5px;padding:6px 8px}
+
+    /* Controls */
+    label{display:block;font-size:12px;color:var(--dim);margin-top:8px;margin-bottom:2px}
+    label:first-of-type{margin-top:0}
+    select,input[type=number],input[type=text]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:5px 8px;font-size:.8rem;outline:none;transition:border-color .15s}
+    select:focus,input:focus{border-color:var(--accent)}
+    select option{background:var(--s2)}
+    .sidebar a{color:var(--a2);text-decoration:none}
+    .nav-links{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;line-height:1.5}
+    .nav-links a{padding:2px 0}
+    #instrument-dates{margin-top:6px}
+    .scheme-tip{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.5;padding:5px 7px;background:rgba(0,229,255,.05);border-radius:4px;border:1px solid rgba(0,229,255,.2)}
+
+    /* Buttons */
+    .btn{width:100%;padding:8px 10px;border:none;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover:not(:disabled){background:#6c3ef0}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+    .btn-ghost:hover:not(:disabled){border-color:var(--a2);color:var(--a2)}
+    .btn-green{background:var(--green);color:#000}
+    .btn-green:hover:not(:disabled){filter:brightness(1.1)}
+    .btn-row{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+
+    /* Metrics */
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .metric{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center}
+    .metric .v{font-size:1rem;font-weight:700;color:var(--a2);line-height:1.2}
+    .metric .v.pos{color:var(--green)}.metric .v.neg{color:var(--red)}.metric .v.warn{color:var(--yellow)}
+    .metric .l{font-size:12px;color:var(--dim);margin-top:1px}
+
+    /* Exit distribution */
+    .dist{display:flex;flex-direction:column;gap:4px}
+    .dist-row{display:flex;align-items:center;gap:6px;font-size:12px}
+    .dist-label{width:120px;font-weight:700;flex-shrink:0}
+    .dist-bar-wrap{flex:1;background:var(--bg);border-radius:2px;height:5px;overflow:hidden}
+    .dist-bar{height:100%;border-radius:2px;transition:width .5s}
+    .dist-bar.sl{background:var(--red)}.dist-bar.tp{background:var(--green)}.dist-bar.time{background:var(--yellow)}.dist-bar.end{background:var(--a2)}
+    .dist-n{width:26px;text-align:right;color:var(--dim);font-size:12px}
+    .dist-wr{width:34px;text-align:right;color:var(--a2);font-size:12px;font-weight:700}
+
+    /* Trades list */
+    .trade-list{max-height:200px;overflow-y:auto}
+    .trade-list::-webkit-scrollbar{width:3px}.trade-list::-webkit-scrollbar-thumb{background:var(--border)}
+    .trade-row{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:5px;padding:4px 6px;border-radius:4px;font-size:12px;margin-bottom:1px;cursor:default;transition:background .1s}
+    .trade-row:hover{background:rgba(255,255,255,.04)}
+    .trade-row.win{background:rgba(63,185,80,.07)}.trade-row.loss{background:rgba(248,81,73,.07)}
+    .trade-num{color:var(--dim);text-align:right;font-size:12px}
+    .trade-meta{display:flex;flex-direction:column;gap:1px}
+    .trade-dt{color:var(--dim);font-size:12px}
+    .trade-tag{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;font-weight:700;width:fit-content}
+    .trade-tag.SL{background:rgba(248,81,73,.2);color:var(--red)}
+    .trade-tag.TP2,.trade-tag.TP3,.trade-tag.TP4{background:rgba(63,185,80,.2);color:var(--green)}
+    .trade-tag.TIME{background:rgba(210,153,34,.2);color:var(--yellow)}
+    .trade-tag.END{background:rgba(0,229,255,.1);color:var(--a2)}
+    .trade-pnl{font-weight:700;font-size:.78rem;white-space:nowrap;text-align:right}
+    .trade-pnl.pos{color:var(--green)}.trade-pnl.neg{color:var(--red)}
+
+    /* Comparison table */
+    .cmp-table{width:100%;font-size:12px;border-collapse:collapse}
+    .cmp-table th{text-align:right;color:var(--dim);padding:3px 6px;font-weight:600;border-bottom:1px solid var(--border)}
+    .cmp-table th:first-child{text-align:left}
+    .cmp-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.04);text-align:right}
+    .cmp-table td:first-child{text-align:left;font-weight:600;color:var(--text)}
+    .cmp-table tr:hover td{background:rgba(255,255,255,.03)}
+    .cmp-table tr.best td{background:rgba(63,185,80,.06)}
+    .cmp-table tr.best td:first-child{color:var(--green)}
+    .td-pos{color:var(--green)}.td-neg{color:var(--red)}.td-warn{color:var(--yellow)}
+
+    /* ── Main ── */
+    .main{display:flex;flex-direction:column;overflow:hidden}
+    #chart-wrap{flex:1;min-height:0;padding:10px 14px 0;display:flex;flex-direction:column}
+    #chart{width:100%;flex:1;min-height:0}
+
+    /* Status bar */
+    .statusbar{padding:4px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:20px;font-size:12px;color:var(--dim);flex-shrink:0}
+    .sdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#333;margin-right:4px;vertical-align:middle}
+    .sdot.ok{background:var(--green)}.sdot.warn{background:var(--yellow)}
+
+    /* Toast */
+    .toast{position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 16px;font-size:.8rem;z-index:999;opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none;max-width:280px}
+    .toast.show{opacity:1;transform:none}
+    .toast.err{border-color:rgba(248,81,73,.5);color:var(--red)}
+    .toast.ok-t{border-color:rgba(63,185,80,.4);color:var(--green)}
+
+    /* Spinner */
+    .spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--a2);border-radius:50%;animation:rot .6s linear infinite;vertical-align:middle}
+    @keyframes rot{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Волновой анализ <sub>история Мосбиржи</sub></div>
+  <div class="header-right">
+    <a class="pill" href="/" style="color:var(--a2);font-size:.82rem;padding:5px 12px;text-decoration:none">Главная</a>
+    <a class="pill" href="/scenarios" style="color:var(--a2);font-size:.82rem;padding:5px 12px;text-decoration:none">Сценарии движения цены →</a>
+    <button class="btn btn-ghost" id="btn-export" style="width:auto;padding:4px 12px;font-size:12px" disabled>Скачать таблицу сделок</button>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ══ Sidebar ══ -->
+<aside class="sidebar">
+  <div class="card">
+    <div class="card-title">Инструменты</div>
+    <label for="instrument">Загруженная история</label>
+    <select id="instrument" aria-label="Инструмент"><option>Загружаем список…</option></select>
+    <p class="info-box" id="instrument-dates">Даты выбранного ряда появятся после загрузки списка.</p>
+    <a class="btn btn-ghost" id="open-chart" href="/chart/SBER/view" style="margin-top:8px;text-decoration:none">Открыть график</a>
+    <p class="nav-links"><a href="/scan">Обзор инструментов</a><a href="/scenarios">Архив сценариев</a><a href="/history">Полная история сценариев</a><a href="/calendar">Календарь и свечи</a><a href="/finance">Финансовая проверка</a></p>
+    <p class="info-box">Ниже проверяется отдельная стратегия по индикаторам на загруженном CSV. Её результат не оценивает волновые сценарии. Волновой график открывается кнопкой «Открыть график». Дата после конца истории не считается текущей котировкой.</p>
+  </div>
+
+  <!-- Tabs: Data / Settings / Results -->
+  <div class="tabs" id="main-tabs" role="tablist" aria-label="Разделы проверки">
+    <button type="button" id="tab-data" class="tab active" data-tab="data" role="tab" aria-selected="true" aria-controls="panel-data">📂 Данные</button>
+    <button type="button" id="tab-settings" class="tab" data-tab="settings" role="tab" aria-selected="false" aria-controls="panel-settings">⚙ Параметры</button>
+    <button type="button" id="tab-results" class="tab" data-tab="results" role="tab" aria-selected="false" aria-controls="panel-results">📊 Результаты</button>
+  </div>
+
+  <!-- ── Tab: Data ── -->
+  <div class="tab-panel active" id="panel-data" role="tabpanel" aria-labelledby="tab-data">
+    <div class="card">
+      <div class="card-title">Загрузить CSV</div>
+      <label class="upload-zone" for="csv-file" id="upload-zone">
+        <input type="file" id="csv-file" accept=".csv"/>
+        <div>📂 Выберите CSV-файл</div>
+        <div style="font-size:12px;color:var(--dim);margin-top:3px">Финам или Мосбиржа · часовые свечи</div>
+      </label>
+      <div id="data-info" class="info-box" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Скачать с MOEX ISS</div>
+      <label for="dl-ticker">Биржевой код</label>
+      <input type="text" id="dl-ticker" value="SBER" placeholder="SBER, LKOH, ROSN…" style="text-transform:uppercase"/>
+      <label for="dl-days">История (дней)</label>
+      <input type="number" id="dl-days" value="1095" min="30" max="1825" step="30"/>
+      <div class="btn-row">
+        <button class="btn btn-green" id="btn-download">⬇ Скачать данные</button>
+      </div>
+      <div id="dl-info" class="info-box" style="display:none;margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Обновить локальную историю Мосбиржи</div>
+      <p class="info-box">Дописывает сохранённые свечи рабочего списка. Снимки этапа E не меняются.</p>
+      <div class="btn-row">
+        <button class="btn btn-green" id="btn-refresh-one">Обновить выбранный инструмент</button>
+        <button class="btn btn-ghost" id="btn-refresh-all">Обновить весь список</button>
+      </div>
+      <div id="refresh-info" class="info-box" style="display:none;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- ── Tab: Settings ── -->
+  <div class="tab-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
+    <div class="card">
+      <div class="card-title">Как закрывать позицию по частям</div>
+      <label for="p-scheme">Выберите вариант</label>
+      <select id="p-scheme"></select>
+      <div class="scheme-tip" id="scheme-tip"></div>
+      <div class="scheme-tip">За единицу риска принято расстояние от цены входа до исходной границы ограничения убытка.</div>
+      <label for="p-maxhold">Максимальный срок позиции, часов</label>
+      <div class="scheme-tip">Этот срок относится только к отдельной стратегии по индикаторам, а не к волновому сценарию.</div>
+      <input type="number" id="p-maxhold" value="96" min="12" max="240" step="12"/>
+      <label for="p-candles">Максимум свечей на графике</label>
+      <input type="number" id="p-candles" value="700" min="100" max="2000" step="100"/>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-primary" id="btn-bt">▶ Проверить на истории</button>
+        <button class="btn btn-ghost" id="btn-compare">⚖ Сравнить все схемы</button>
+        <button class="btn btn-ghost" id="btn-chart">📈 Обновить график</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab: Results ── -->
+  <div class="tab-panel" id="panel-results" role="tabpanel" aria-labelledby="tab-results">
+    <div id="results-placeholder" style="color:var(--dim);font-size:.75rem;padding:8px">
+      Запустите проверку на истории для просмотра результатов.
+    </div>
+
+    <!-- Metrics -->
+    <div class="card" id="card-metrics" style="display:none">
+      <div class="card-title" id="metrics-title">Результаты</div>
+      <div class="metrics" id="metrics"></div>
+    </div>
+
+    <!-- Exit distribution -->
+    <div class="card" id="card-dist" style="display:none">
+      <div class="card-title">Распределение выходов</div>
+      <div class="dist" id="dist"></div>
+    </div>
+
+    <!-- Scheme comparison -->
+    <div class="card" id="card-cmp" style="display:none">
+      <div class="card-title">Сравнение вариантов закрытия</div>
+      <div style="overflow-x:auto"><table class="cmp-table" id="cmp-table"></table></div>
+    </div>
+
+    <!-- Last trades -->
+    <div class="card" id="card-trades" style="display:none">
+      <div class="card-title">Последние сделки</div>
+      <div class="trade-list" id="trade-list"></div>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ══ Main chart area ══ -->
+<main class="main">
+  <div id="chart-wrap">
+    <p id="chart-empty" style="color:var(--dim);padding:28px 8px;max-width:46ch;line-height:1.5">График проверки появится после загрузки CSV или скачивания истории. Волновой график открывается кнопкой «Открыть график».</p>
+    <div id="chart"></div>
+  </div>
+  <div class="statusbar">
+    <span><span class="sdot" id="sd-data"></span><span id="st-data">Нет данных</span></span>
+    <span><span class="sdot" id="sd-bt"></span><span id="st-bt">Проверка не запущена</span></span>
+    <span id="st-perf" style="margin-left:auto"></span>
+  </div>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════
+// Utilities
+// ══════════════════════════════════════════════════════════════════════
+let _toastT;
+function toast(msg, type='', dur=3500){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='toast show'+(type?' '+type:'');
+  clearTimeout(_toastT); _toastT=setTimeout(()=>el.className='toast',dur);
+}
+function busy(btn,on){
+  if(on){btn._h=btn.innerHTML;btn.innerHTML='<span class="spin"></span> …';btn.disabled=true}
+  else{btn.innerHTML=btn._h;btn.disabled=false}
+}
+function fmtPct(v){return (v>=0?'+':'')+v.toFixed(2).replace('.',',')+' %'}
+function fmtDay(v){return v.slice(0,10).split('-').reverse().join('.')}
+function colorCls(v){return v>0?'pos':v<0?'neg':''}
+function $$(id){return document.getElementById(id)}
+function setChartEmpty(on){
+  const empty=$$('chart-empty');
+  if(empty) empty.hidden=!on;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected','true');
+    $$('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Load schemes ──────────────────────────────────────────────────────
+const TIPS={
+  A:'Части позиции 30 %, 30 %, 25 %, 15 %. Цели равны 1, 1,8, 3 и 5 единицам риска.',
+  B:'Части позиции 40 %, 30 %, 20 %, 10 %. Цели равны 1, 1,8, 3 и 5 единицам риска.',
+  C:'Части позиции по 25 %. Цели равны 1, 1,8, 3 и 5 единицам риска.',
+  D:'Части позиции 50 %, 20 %, 20 %, 10 %. Цели равны 1, 1,8, 3 и 5 единицам риска.',
+  E:'Части позиции 40 %, 35 %, 25 %. Цели равны 1, 2 и 4 единицам риска.',
+  F:'Части позиции 50 %, 30 %, 20 %. Цели равны 0,8, 1,8 и 3,5 единицам риска.',
+  G:'Части позиции 60 % и 40 %. Цели равны 0,8 и 2 единицам риска.',
+};
+async function loadSchemes(){
+  try{
+    const r=await fetch('/api/schemes');
+    if(!r.ok) throw new Error('Не удалось загрузить варианты закрытия.');
+    const s=await r.json();
+    const sel=$$('p-scheme'); sel.innerHTML='';
+    for(const k of Object.keys(s)){
+      const o=document.createElement('option');
+      o.value=k; o.textContent=`Вариант ${k}`; if(k==='F')o.selected=true;
+      sel.appendChild(o);
+    }
+    updateTip();
+  }catch(err){ toast(err.message,'err'); }
+}
+function updateTip(){
+  const k=$$('p-scheme').value;
+  $$('scheme-tip').textContent=TIPS[k]||'';
+}
+$$('p-scheme').addEventListener('change',updateTip);
+
+// ── Init ──────────────────────────────────────────────────────────────
+window.addEventListener('load',async()=>{
+  await loadSchemes();
+  try{
+    const response=await fetch('/api/status');
+    if(!response.ok) throw new Error('Статус проверки недоступен.');
+    const s=await response.json();
+    if(s.data_loaded){
+      $$('sd-data').classList.add('ok');
+      $$('st-data').textContent=`${s.ticker} · ${s.rows} свечей` + (s.rows < 100 ? ' · короткий ряд проверки, волны смотрите на графике инструмента' : '');
+      $$('upload-zone').classList.add('ok');
+      await loadChart();
+    }
+    if(s.backtest_done){
+      $$('sd-bt').classList.add('ok');
+      $$('st-bt').textContent=`удачных ${s.wr_pct}% · ${s.trades} сделок`;
+      if(s.scheme) $$('p-scheme').value=s.scheme;
+      if(s.result){
+        $$('results-placeholder').style.display='none';
+        showMetrics(s.result);
+        showDist(s.result.exit_dist,s.result.trade_list);
+        showTrades(s.result.trade_list);
+      }else{
+        $$('results-placeholder').textContent='Проверка уже выполнялась. Запустите её снова, чтобы снова показать таблицу результатов.';
+      }
+      if(s.trades>0) $$('btn-export').disabled=false;
+    }
+  }catch(err){ toast(err.message,'err'); }
+});
+
+// ══════════════════════════════════════════════════════════════════════
+// Upload CSV
+// ══════════════════════════════════════════════════════════════════════
+async function uploadSelectedFile(e){
+  const file=e.target.files[0]; if(!file)return;
+  const zone=$$('upload-zone');
+  zone.innerHTML='<input type="file" id="csv-file" accept=".csv"/><span class="spin"></span> Загрузка…';
+  rebind();
+  const fd=new FormData(); fd.append('file',file);
+  try{
+    const r=await fetch('/api/upload',{method:'POST',body:fd});
+    const d=await r.json(); if(!r.ok)throw new Error(d.detail);
+    zone.className='upload-zone ok';
+    zone.replaceChildren();
+    const uploaded=document.createElement('input');
+    uploaded.type='file'; uploaded.id='csv-file'; uploaded.accept='.csv';
+    zone.append(uploaded, document.createTextNode('Файл загружен: '+file.name));
+    rebind();
+    const info=$$('data-info'); info.style.display='block';
+    info.replaceChildren();
+    const ticker=document.createElement('b'); ticker.textContent=d.ticker;
+    const rows=document.createElement('b'); rows.textContent=d.rows.toLocaleString('ru-RU');
+    info.append(ticker, document.createTextNode(' · '), rows, document.createTextNode(' свечей'), document.createElement('br'), document.createTextNode(fmtDay(d.from)+' → '+fmtDay(d.to)));
+    $$('sd-data').className='sdot ok'; $$('st-data').textContent=`${d.ticker} · ${d.rows} свечей`;
+    toast('Данные загружены','ok-t');
+    $$('dl-ticker').value=d.ticker;
+  }catch(err){
+    zone.className='upload-zone';
+    zone.innerHTML='<input type="file" id="csv-file" accept=".csv"/>📂 Выберите CSV-файл<div style="font-size:12px;color:var(--dim)">Финам или Мосбиржа · часовые свечи</div>';
+    rebind(); toast(err.message,'err');
+  }
+}
+$$('csv-file').addEventListener('change',uploadSelectedFile);
+function rebind(){
+  const inp=$$('csv-file'); if(inp) inp.addEventListener('change',uploadSelectedFile);
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// Download from MOEX
+// ══════════════════════════════════════════════════════════════════════
+$$('btn-download').addEventListener('click',async()=>{
+  const btn=$$('btn-download'); busy(btn,true);
+  const payload={ticker:$$('dl-ticker').value.toUpperCase(),days:+$$('dl-days').value,interval:'1H'};
+  try{
+    const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json(); if(!r.ok)throw new Error(d.detail);
+    const info=$$('dl-info'); info.style.display='block';
+    info.replaceChildren();
+    const saved=String(d.saved||'').split(/[\\/]/).pop();
+    const rows=document.createElement('b'); rows.textContent=d.rows.toLocaleString('ru-RU');
+    info.append(document.createTextNode(d.ticker+' · '), rows, document.createTextNode(' свечей'), document.createElement('br'), document.createTextNode(fmtDay(d.from)+' → '+fmtDay(d.to)), document.createElement('br'), document.createTextNode('Сохранён файл '+saved));
+    $$('sd-data').className='sdot ok';
+    $$('st-data').textContent=`${d.ticker} · ${d.rows} свечей`;
+    $$('upload-zone').className='upload-zone ok';
+    const zone=$$('upload-zone');
+    zone.replaceChildren();
+    const downloaded=document.createElement('input');
+    downloaded.type='file'; downloaded.id='csv-file'; downloaded.accept='.csv';
+    zone.append(downloaded, document.createTextNode(d.ticker+' загружен с Мосбиржи'));
+    rebind();
+    toast(`${d.ticker} загружен: ${d.rows} свечей`,'ok-t');
+  }catch(err){toast(err.message,'err')}
+  finally{busy(btn,false)}
+});
+async function refreshMarkets(ticker){
+  const info=$$('refresh-info');
+  info.style.display='block';
+  info.textContent='Обновляю локальную историю…';
+  const r=await fetch('/api/markets/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ticker?{ticker}:{})});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.detail||'Не удалось обновить историю.');
+  info.replaceChildren();
+  for(const row of d.journal||[]){
+    const line=document.createElement('div');
+    line.textContent=(row.ticker||'')+' · дописано дневных '+ (row.added_daily??0) +' · конец '+(row.daily_end||'нет даты');
+    info.appendChild(line);
+  }
+}
+$$('btn-refresh-one').addEventListener('click',async()=>{
+  const btn=$$('btn-refresh-one'); busy(btn,true);
+  try{ await refreshMarkets(($$('instrument').value||$$('dl-ticker').value||'SBER').toUpperCase()); }
+  catch(err){ toast(err.message,'err'); }
+  finally{ busy(btn,false); }
+});
+$$('btn-refresh-all').addEventListener('click',async()=>{
+  const btn=$$('btn-refresh-all'); busy(btn,true);
+  try{ await refreshMarkets(''); }
+  catch(err){ toast(err.message,'err'); }
+  finally{ busy(btn,false); }
+});
+
+// ══════════════════════════════════════════════════════════════════════
+// Backtest
+// ══════════════════════════════════════════════════════════════════════
+$$('btn-bt').addEventListener('click',async()=>{
+  const btn=$$('btn-bt'); busy(btn,true);
+  const t0=Date.now();
+  const payload={scheme:$$('p-scheme').value,max_hold:+$$('p-maxhold').value};
+  try{
+    const r=await fetch('/api/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json(); if(!r.ok)throw new Error(d.detail);
+    const sec=((Date.now()-t0)/1000).toFixed(1);
+    $$('sd-bt').className='sdot ok';
+    $$('st-bt').textContent=`удачных ${d.wr_pct}% · ${d.trades} сделок · ${d.scheme.split(' ')[0]}`;
+    $$('st-perf').textContent=sec+' с';
+    $$('results-placeholder').style.display='none';
+    showMetrics(d);
+    showDist(d.exit_dist,d.trade_list);
+    showTrades(d.trade_list);
+    $$('btn-export').disabled=false;
+    toast(`Готово. Доля удачных сделок — ${d.wr_pct} %. Отношение прибыли к убытку — ${d.pf}.`,'ok-t');
+    // switch to results tab
+    document.querySelector('.tab[data-tab="results"]').click();
+    await loadChart();
+  }catch(err){toast(err.message,'err')}
+  finally{busy(btn,false)}
+});
+
+// ══════════════════════════════════════════════════════════════════════
+// Compare schemes
+// ══════════════════════════════════════════════════════════════════════
+$$('btn-compare').addEventListener('click',async()=>{
+  const btn=$$('btn-compare'); busy(btn,true);
+  try{
+    const r=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({max_hold:+$$('p-maxhold').value})});
+    const d=await r.json(); if(!r.ok)throw new Error(d.detail);
+    showCompare(d.schemes);
+    $$('results-placeholder').style.display='none';
+    document.querySelector('.tab[data-tab="results"]').click();
+    toast(`Сравнение завершено. В этой таблице наибольшая доля удачных — ${d.schemes[0].wr_pct}% у варианта ${d.schemes[0].key}. Это не прогноз.`,'ok-t');
+  }catch(err){toast(err.message,'err')}
+  finally{busy(btn,false)}
+});
+
+// ══════════════════════════════════════════════════════════════════════
+// Chart
+// ══════════════════════════════════════════════════════════════════════
+$$('btn-chart').addEventListener('click',loadChart);
+async function loadChart(){
+  const btn=$$('btn-chart'); busy(btn,true);
+  try{
+    const candles=$$('p-candles').value;
+    const r=await fetch(`/api/chart?max_candles=${candles}`);
+    if(!r.ok){const e=await r.json();throw new Error(e.detail);}
+    const fig=await r.json();
+    setChartEmpty(false);
+    await Plotly.react('chart',fig.data,fig.layout,{responsive:true,locale:'ru',displaylogo:false,displayModeBar:false});
+    fitHomeChart();
+  }catch(err){setChartEmpty(true); toast('График: '+err.message,'err')}
+  finally{busy(btn,false)}
+}
+function fitHomeChart(){
+  const wrap=$$('chart-wrap');
+  const chart=$$('chart');
+  if(!wrap||!chart||!chart.data)return;
+  const height=Math.max(360, wrap.clientHeight-4);
+  Plotly.relayout('chart',{autosize:true,height:height});
+  Plotly.Plots.resize('chart');
+}
+window.addEventListener('resize', fitHomeChart);
+
+// ══════════════════════════════════════════════════════════════════════
+// Export
+// ══════════════════════════════════════════════════════════════════════
+$$('btn-export').addEventListener('click',()=>window.open('/api/export'));
+
+// ══════════════════════════════════════════════════════════════════════
+// Display helpers
+// ══════════════════════════════════════════════════════════════════════
+function showMetrics(d){
+  $$('card-metrics').style.display='block';
+  $$('metrics-title').textContent=`${d.ticker} · ${d.scheme.split('(')[0].trim()}`;
+  const items=[
+    {v:d.wr_pct+'%',   l:'Доля удачных сделок',   c:d.wr_pct>=65?'pos':d.wr_pct>=55?'warn':'neg'},
+    {v:d.pf,           l:'Отношение прибыли к убытку',tip:'Сумма прибыли по удачным сделкам делится на сумму убытков по убыточным.',c:d.pf>=1.3?'pos':d.pf>=1.0?'warn':'neg'},
+    {v:fmtPct(d.total_pct), l:'Доходность', c:colorCls(d.total_pct)},
+    {v:d.max_dd_pct+'%',l:'Снижение от максимума',    c:'neg'},
+    {v:d.sharpe,       l:'Коэффициент Шарпа',tip:'Показатель учитывает средний результат сделок и разброс результатов.',c:d.sharpe>=2?'pos':d.sharpe>=0?'warn':'neg'},
+    {v:fmtPct(d.expectancy),l:'Средний результат сделки',c:colorCls(d.expectancy)},
+    {v:d.trades,       l:'Сделок',     c:''},
+    {v:d.wins+'/'+d.losses,l:'Удачные / убыточные',  c:''},
+  ];
+  $$('metrics').innerHTML=items.map(i=>
+    `<div class="metric"${i.tip?` title="${i.tip}"`:''}><div class="v ${i.c}">${i.v}</div><div class="l">${i.l}</div></div>`
+  ).join('');
+}
+
+function showDist(dist,allTrades){
+  $$('card-dist').style.display='block';
+  const total=Object.values(dist).reduce((a,b)=>a+b,0);
+  const wrBy={};
+  for(const t of allTrades){
+    if(!wrBy[t.reason])wrBy[t.reason]={w:0,n:0};
+    wrBy[t.reason].n++;
+    if(t.win)wrBy[t.reason].w++;
+  }
+  const order=['TP4','TP3','TP2','TIME','END','SL'];
+  const sorted=Object.entries(dist).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+  $$('dist').innerHTML=sorted.map(([r,n])=>{
+    const pct=(n/total*100).toFixed(0);
+    const wr=wrBy[r]?Math.round(wrBy[r].w/wrBy[r].n*100):0;
+    const cls=r.startsWith('TP')?'tp':r==='SL'?'sl':r==='TIME'?'time':'end';
+    return `<div class="dist-row">
+      <span class="dist-label">${reasonLabel(r)}</span>
+      <div class="dist-bar-wrap"><div class="dist-bar ${cls}" style="width:${pct}%"></div></div>
+      <span class="dist-n">${n}</span>
+      <span class="dist-wr">${wr}%</span>
+    </div>`;
+  }).join('');
+}
+
+function reasonLabel(code){
+  return ({TP2:'Вторая цель',TP3:'Третья цель',TP4:'Четвёртая цель',TIME:'По сроку',END:'Конец данных',SL:'Ограничение убытка'})[code] || 'Другое условие';
+}
+function showTrades(trades){
+  $$('card-trades').style.display='block';
+  const shown=trades.slice(-50).reverse();
+  $$('trade-list').innerHTML=shown.map(t=>{
+    const tp=t.tps_hit>0?` · целей ${t.tps_hit}`:'';
+    return `<div class="trade-row ${t.win?'win':'loss'}">
+      <span class="trade-num">#${t.idx}</span>
+      <div class="trade-meta">
+        <span class="trade-dt">${fmtDay(t.entry_dt)} · ${t.hold} ч</span>
+        <span class="trade-tag ${t.reason}">${reasonLabel(t.reason)}${tp}</span>
+      </div>
+      <span class="trade-pnl ${t.win?'pos':'neg'}">${fmtPct(t.pnl_pct)}</span>
+    </div>`;
+  }).join('');
+}
+
+function showCompare(rows){
+  $$('card-cmp').style.display='block';
+  const best=rows[0].key;
+  $$('cmp-table').innerHTML=`
+    <thead><tr>
+      <th>Вариант</th><th>Доля удачных</th><th>Доходность</th><th>Прибыль/убыток</th><th>Коэффициент Шарпа</th><th>Снижение</th>
+    </tr></thead>
+    <tbody>${rows.map(r=>`
+      <tr class="${r.key===best?'best':''}">
+        <td>Вариант ${r.key}</td>
+        <td class="${r.wr_pct>=65?'td-pos':r.wr_pct>=55?'td-warn':'td-neg'}">${r.wr_pct}%</td>
+        <td class="${colorCls(r.total_pct)===''?'':colorCls(r.total_pct)==='pos'?'td-pos':'td-neg'}">${fmtPct(r.total_pct)}</td>
+        <td class="${r.pf>=1.3?'td-pos':r.pf>=1?'':'td-neg'}">${r.pf}</td>
+        <td class="${r.sharpe>=2?'td-pos':r.sharpe>=0?'':'td-neg'}">${r.sharpe}</td>
+        <td class="td-neg">${r.max_dd_pct}%</td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+async function loadInstruments(){
+  const select=document.getElementById('instrument');
+  const link=document.getElementById('open-chart');
+  if(!select) return;
+  select.disabled=true;
+  try{
+    const response=await fetch('/api/instruments');
+    if(!response.ok) throw new Error('Список инструментов не загрузился.');
+    const payload=await response.json();
+    select.innerHTML='';
+    for(const item of payload.instruments||[]){
+      if(!item.loaded) continue;
+      const option=document.createElement('option');
+      option.value=item.symbol;
+      const start=String(item.start||'').split('-').reverse().join('.');
+      const end=String(item.end||'').split('-').reverse().join('.');
+      option.textContent=`${item.symbol} · ${item.name}`;
+      option.title=`${item.name} · ${start} — ${end}`;
+      option.dataset.start=start;
+      option.dataset.end=end;
+      select.appendChild(option);
+    }
+    if([...select.options].some(option=>option.value==='SBER')) select.value='SBER';
+    const apply=()=>{
+      if(select.value) link.href='/chart/'+encodeURIComponent(select.value)+'/view';
+      const chosen=select.selectedOptions[0];
+      const dates=document.getElementById('instrument-dates');
+      if(dates && chosen) dates.textContent=(chosen.dataset.start && chosen.dataset.end) ? chosen.dataset.start+' — '+chosen.dataset.end : 'Даты ряда недоступны.';
+    };
+    select.addEventListener('change', apply);
+    apply();
+    select.disabled=false;
+  }catch(err){
+    select.innerHTML='';
+    const option=document.createElement('option');
+    option.textContent=err.message;
+    select.appendChild(option);
+    toast(err.message,'err');
+  }
+}
+loadInstruments();
+</script>
+</body>
+</html>
