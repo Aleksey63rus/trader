@@ -28,6 +28,10 @@ ENV/
 data/investor.db
 data/investor.db-*
 data/cache/
+data/markets/refresh_log.jsonl
+data/markets/schedule_log.jsonl
+data/markets/schedule_runs.log
+data/markets/refresh.lock
 *.db
 *.db-*
 *.sqlite

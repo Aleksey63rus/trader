@@ -1,0 +1,148 @@
+"""Забор свечей Мосбиржи в локальные базы.
+
+Дневной запуск в 13:00 МСК, вечерний в 18:00 МСК, ночной в 02:00 МСК.
+Ряды тикеров не склеиваются. Нулевой объём не заменяется оборотом.
+Более поздние свечи, уже лежащие в базе, не удаляются.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from analysis.market_periods import moscow_now
+
+LOADER = ROOT / "data" / "load_markets.py"
+SPEC = importlib.util.spec_from_file_location("load_markets", LOADER)
+load_markets = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(load_markets)
+
+OUT = ROOT / "data" / "markets"
+LOCK = OUT / "refresh.lock"
+LOG = OUT / "schedule_log.jsonl"
+RUN_LOG = OUT / "schedule_runs.log"
+
+# Московское время. Компьютер может жить в другом поясе.
+SLOTS = {
+    "day": "13:00",
+    "evening": "18:00",
+    "night": "02:00",
+    "backfill": "backfill",
+    "manual": "manual",
+}
+
+
+def local_clock_for_moscow(hhmm: str, *, local_offset_hours: float, moscow_offset_hours: float = 3) -> str:
+    hour, minute = (int(part) for part in hhmm.split(":"))
+    total = hour * 60 + minute + int(round((local_offset_hours - moscow_offset_hours) * 60))
+    total %= 24 * 60
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _lock():
+    OUT.mkdir(parents=True, exist_ok=True)
+    handle = LOCK.open("a+b")
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as exc:
+        handle.close()
+        raise RuntimeError("Забор данных уже идёт.") from exc
+    return handle
+
+
+def _unlock(handle) -> None:
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    finally:
+        handle.close()
+
+
+def refresh_all(*, till: str, slot: str, start_from: str | None = None, symbols: tuple[str, ...] | None = None) -> dict:
+    names = symbols or load_markets.TICKERS
+    started = moscow_now()
+    rows = []
+    failed = []
+    for ticker in names:
+        item = {"ticker": ticker, "till": till, "slot": slot, "status": "ok"}
+        try:
+            hourly = load_markets.refresh_ticker(ticker, till=till, start_from=start_from)
+            minutes = load_markets.refresh_short_intervals(ticker, till=till, start_from=start_from)
+            item.update({
+                "added_daily": hourly["added_daily"],
+                "added_hourly": hourly["added_hourly"],
+                "daily_end": hourly["daily_end"],
+                "hourly_end": hourly["hourly_end"],
+                "added_minutes": minutes["added"],
+                "minute_ends": minutes["ends"],
+            })
+        except Exception as exc:
+            item["status"] = "error"
+            item["error"] = str(exc)
+            failed.append(ticker)
+        rows.append(item)
+        with LOG.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(item, ensure_ascii=False) + "\n")
+        print(json.dumps(item, ensure_ascii=False), flush=True)
+        time.sleep(0.2)
+    summary = {
+        "slot": slot,
+        "till": till,
+        "start_from": start_from,
+        "started_moscow": str(started),
+        "finished_moscow": str(moscow_now()),
+        "failed": failed,
+        "tickers": len(rows),
+    }
+    with LOG.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(summary, ensure_ascii=False) + "\n")
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Забор свечей Мосбиржи")
+    parser.add_argument("--slot", choices=sorted(SLOTS), default="manual")
+    parser.add_argument("--till")
+    parser.add_argument("--from", dest="start_from")
+    parser.add_argument("--symbols")
+    parser.add_argument("--print-times", action="store_true")
+    args = parser.parse_args(argv)
+    if args.print_times:
+        offset = datetime.now().astimezone().utcoffset()
+        local_hours = offset.total_seconds() / 3600 if offset else 0
+        for name in ("day", "evening", "night"):
+            print(f"{name} {SLOTS[name]} MSK -> {local_clock_for_moscow(SLOTS[name], local_offset_hours=local_hours)} local")
+        return 0
+    till = args.till or moscow_now().strftime("%Y-%m-%d")
+    symbols = tuple(part.strip().upper() for part in args.symbols.split(",")) if args.symbols else None
+    handle = _lock()
+    try:
+        summary = refresh_all(till=till, slot=args.slot, start_from=args.start_from, symbols=symbols)
+    finally:
+        _unlock(handle)
+    print(json.dumps(summary, ensure_ascii=False), flush=True)
+    return 1 if summary["failed"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -272,6 +272,72 @@ def load_ticker(ticker: str) -> dict:
     return {"ticker": ticker, "path": str(path), "counts": counts, "quality": meta["quality"], "volume_note": volume_note}
 
 
+def _span_start(existing: pd.DataFrame, start_from: str | None) -> str:
+    """Берёт указанный день либо дату последней свечи. Пустой ряд не разворачивает в полную историю."""
+    if start_from:
+        return str(pd.Timestamp(start_from).date())
+    if existing.empty:
+        return "1990-01-01"
+    return str(pd.Timestamp(existing["ts"].iloc[-1]).date())
+
+
+def _calendar_days(start_from: str, till: str):
+    cursor = pd.Timestamp(start_from).normalize()
+    end = pd.Timestamp(till).normalize()
+    while cursor <= end:
+        yield cursor.strftime("%Y-%m-%d")
+        cursor += pd.Timedelta(days=1)
+
+
+def fetch_span(url: str, interval: int, start_from: str, till: str, *, by_day: bool = False) -> pd.DataFrame:
+    """Короткий ряд читается целиком. Минуты читаются по дням: длинный start у ISS обрезает хвост."""
+    empty = pd.DataFrame(columns=["ts", "open", "high", "low", "close", "volume", "value"])
+    if pd.Timestamp(start_from).normalize() > pd.Timestamp(till).normalize():
+        return empty
+    if not by_day:
+        return fetch_interval(url, interval, start_from, till=till)
+    frames = []
+    for day in _calendar_days(start_from, till):
+        part = fetch_interval(url, interval, day, till=day)
+        if not part.empty:
+            frames.append(part)
+    if not frames:
+        return empty
+    frame = pd.concat(frames, ignore_index=True)
+    return frame.sort_values("ts").drop_duplicates("ts", keep="last").reset_index(drop=True)
+
+
+def refresh_short_intervals(ticker: str, *, till: str | None = None, start_from: str | None = None) -> dict:
+    """Дописывает 10M и 1M. Старые строки и более поздние свечи не удаляет."""
+    code = str(ticker or "").strip().upper()
+    if code not in TICKERS:
+        raise ValueError("Этого инструмента нет в рабочем списке.")
+    path = OUT_DIR / f"{code}.sqlite"
+    if not path.exists():
+        raise FileNotFoundError(code)
+    last_day = till or moscow_now().strftime("%Y-%m-%d")
+    board = primary_board(code)
+    url = candle_url(board, code)
+    added = {}
+    ends = {}
+    with sqlite3.connect(path, timeout=60) as conn:
+        for timeframe, interval in (("10M", 10), ("1M", 1)):
+            before = _read_timeframe(conn, timeframe)
+            if before.empty:
+                added[timeframe] = 0
+                ends[timeframe] = None
+                continue
+            begin = _span_start(before, start_from)
+            fresh = fetch_span(url, interval, begin, last_day, by_day=True)
+            before_count = int(len(before))
+            write_frame(conn, fresh, timeframe, f"ISS candles interval {interval}")
+            after = _read_timeframe(conn, timeframe)
+            added[timeframe] = int(len(after) - before_count)
+            ends[timeframe] = None if after.empty else str(pd.Timestamp(after["ts"].iloc[-1]))
+        conn.commit()
+    return {"ticker": code, "till": last_day, "added": added, "ends": ends}
+
+
 def _read_timeframe(conn: sqlite3.Connection, timeframe: str) -> pd.DataFrame:
     frame = pd.read_sql_query(
         "SELECT ts, open, high, low, close, volume, value FROM candles WHERE timeframe=? ORDER BY ts",
@@ -284,7 +350,7 @@ def _read_timeframe(conn: sqlite3.Connection, timeframe: str) -> pd.DataFrame:
     return frame
 
 
-def refresh_ticker(ticker: str, *, till: str | None = None) -> dict:
+def refresh_ticker(ticker: str, *, till: str | None = None, start_from: str | None = None) -> dict:
     """Дописывает локальную базу тикера. Файл не удаляет и чужие ряды не подмешивает."""
     code = str(ticker or "").strip().upper()
     if code not in TICKERS:
@@ -292,14 +358,14 @@ def refresh_ticker(ticker: str, *, till: str | None = None) -> dict:
     path = OUT_DIR / f"{code}.sqlite"
     if not path.exists():
         raise FileNotFoundError(code)
-    last_day = till or pd.Timestamp.now().strftime("%Y-%m-%d")
+    last_day = till or moscow_now().strftime("%Y-%m-%d")
     board = primary_board(code)
     url = candle_url(board, code)
-    with sqlite3.connect(path) as conn:
+    with sqlite3.connect(path, timeout=60) as conn:
         hourly_before = _read_timeframe(conn, "1H")
         daily_before = _read_timeframe(conn, "D")
-        hourly_from = "1990-01-01" if hourly_before.empty else str(pd.Timestamp(hourly_before["ts"].iloc[-1]).date())
-        daily_from = "1990-01-01" if daily_before.empty else str(pd.Timestamp(daily_before["ts"].iloc[-1]).date())
+        hourly_from = _span_start(hourly_before, start_from)
+        daily_from = _span_start(daily_before, start_from)
         hourly_new = fetch_interval(url, 60, hourly_from, till=last_day)
         daily_new = fetch_interval(url, 24, daily_from, till=last_day)
         write_frame(conn, hourly_new, "1H", "ISS candles interval 60")
