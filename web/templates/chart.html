@@ -140,7 +140,7 @@
 <script src="/assets/plotly.min.js"></script>
 <script src="/static/plot-ru.js"></script>
 <script src="/static/history-request.js"></script>
-<script src="/static/chart-data-guard.js"></script>
+<script src="/static/chart-data-guard.js?v=2"></script>
 <script>
 const symbol = {{ symbol|tojson }};
 const demo = {{ demo|tojson }};
@@ -763,8 +763,11 @@ async function loadChart() {
     status.textContent = withLimit(['Свечи уже на экране. Считаю волновой счёт…', firstNotes].filter(Boolean).join(' '), limitNote);
     const payload = await checkedJson(analysisUrl);
     if (token !== loadSeq) return;
-    if (!payload.analysis_id || !sameChartPage(figure, payload.figure)) {
-      status.textContent = 'Данные изменились во время расчёта. Обновите страницу.';
+    const pageProblem = chartPageProblem(figure, payload);
+    if (pageProblem) {
+      status.textContent = pageProblem === 'incomplete'
+        ? 'Ответ программы неполон или версия страницы не совпадает с запущенной программой. Перезапустите Investor и обновите страницу.'
+        : 'Данные могли измениться во время расчёта. Обновите страницу.';
       return;
     }
     if (payload.figure) {

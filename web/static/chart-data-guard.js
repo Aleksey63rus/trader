@@ -15,6 +15,13 @@
       ap.page === bp.page && ap.pages === bp.pages && ap.bars === bp.bars &&
       ap.start === bp.start && ap.end === bp.end);
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = {sameChartAnalysis, sameChartPage};
-  else { root.sameChartAnalysis = sameChartAnalysis; root.sameChartPage = sameChartPage; }
+  function chartPageProblem(first, analysis) {
+    const a = first && first.layout && first.layout.meta;
+    const b = analysis && analysis.figure && analysis.figure.layout && analysis.figure.layout.meta;
+    if (!analysis || !Object.prototype.hasOwnProperty.call(analysis, 'analysis_id') ||
+        !a || !a.window_page || !b || !b.window_page) return 'incomplete';
+    return !analysis.analysis_id || !sameChartPage(first, analysis.figure) ? 'changed' : null;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = {sameChartAnalysis, sameChartPage, chartPageProblem};
+  else { root.sameChartAnalysis = sameChartAnalysis; root.sameChartPage = sameChartPage; root.chartPageProblem = chartPageProblem; }
 })(globalThis);
