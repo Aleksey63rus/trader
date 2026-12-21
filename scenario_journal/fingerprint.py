@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB_FILES = (
     "web/routers/charts.py", "web/routers/scenario_history.py", "web/routers/replay_journal.py",
     "web/templates/history.html", "web/templates/chart.html", "web/static/chart-data-guard.js",
+    "web/static/chart-wave-focus.js",
     "web/static/scenarios-ru.js", "web/static/history-request.js",
     "scenario_journal/fingerprint.py", "scenario_journal/store.py", "scenario_journal/reconstruction.py",
     "market_sessions/known_gaps.py",

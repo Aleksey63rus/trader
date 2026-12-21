@@ -37,8 +37,9 @@
   #g { flex:1; min-height:420px; cursor:grab; touch-action:none; }
   #g:active { cursor:grabbing; }
   #g .modebar { display:none !important; }
-  .chart-nav { display:flex; align-items:center; gap:8px; padding:6px 12px 2px; flex:0 0 auto; }
+  .chart-nav { display:flex; align-items:center; gap:8px; padding:6px 12px 2px; flex:0 0 auto; flex-wrap:wrap; }
   .chart-nav button { width:32px; height:32px; padding:0; cursor:pointer; font-size:18px; line-height:1; }
+  .chart-nav .wave-focus { width:auto; padding:0 10px; font-size:13px; }
   .chart-nav button:disabled { opacity:.45; cursor:default; }
   #chart-scroll { flex:1; min-width:0; accent-color:#3d8ec4; }
   #chart-scroll:disabled { opacity:.45; }
@@ -105,6 +106,7 @@
       <button type="button" id="zoom-out" aria-label="Уменьшить свечи">−</button>
       <button type="button" id="zoom-in" aria-label="Увеличить свечи">+</button>
       <input type="range" id="chart-scroll" min="0" max="0" value="0" aria-label="Прокрутка графика" disabled>
+      <button type="button" class="wave-focus" id="wave-focus" hidden disabled>Показать основной счёт</button>
     </div>
     <div class="periods page-nav" id="page-nav" role="group" aria-label="Части выбранного периода" hidden>
       <button type="button" id="older-page">Более ранние свечи</button>
@@ -129,6 +131,7 @@
   <section class="side">
     <h2>Варианты</h2>
     <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
+    <div class="card" id="wave-summary" aria-live="polite" hidden></div>
     <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются. Зелёная разметка означает, что проверенные пункты не нарушены; она не подтверждает внутреннее строение модели целиком.</div>
     <div class="card warn">Кластер Фибоначчи объединяет уровни разных построений. Его наличие не подтверждает разворот и не является оценкой вероятности. После исправления кластеров порядок вариантов мог измениться; качество нового порядка ещё не проверено. <a href="/te-guide#differences">Подробнее</a></div>
     <details class="card" id="wave-notes-box">
@@ -141,6 +144,7 @@
 <script src="/static/plot-ru.js"></script>
 <script src="/static/history-request.js"></script>
 <script src="/static/chart-data-guard.js?v=2"></script>
+<script src="/static/chart-wave-focus.js?v=1"></script>
 <script>
 const symbol = {{ symbol|tojson }};
 const demo = {{ demo|tojson }};
@@ -259,6 +263,54 @@ function candleTimes() {
   const trace = candleTrace();
   if (!trace || trace.x == null) return [];
   return Array.from(seriesList(trace.x));
+}
+function waveWindow(payload) {
+  const groups = payload && Array.isArray(payload.wave_points) ? payload.wave_points : [];
+  const primary = groups.find(group => group.role === 'primary');
+  return primary ? waveFocusWindow(candleTimes(), primary.points, MIN_VISIBLE_BARS) : null;
+}
+function clearWavePresentation() {
+  const button = document.getElementById('wave-focus');
+  button.hidden = true;
+  button.disabled = true;
+  document.getElementById('wave-summary').hidden = true;
+}
+function updateWavePresentation(payload) {
+  clearWavePresentation();
+  if (!payload || payload.timeframe === 'D') return;
+  const summary = document.getElementById('wave-summary');
+  const button = document.getElementById('wave-focus');
+  const counts = Array.isArray(payload.hypotheses) ? payload.hypotheses : [];
+  const primary = counts.find(count => count.role === 'primary');
+  const groups = Array.isArray(payload.wave_points) ? payload.wave_points : [];
+  const group = groups.find(item => item.role === 'primary');
+  const points = group && Array.isArray(group.points) ? group.points : [];
+  const focus = waveWindow(payload);
+  summary.hidden = false;
+  button.hidden = false;
+  if (!primary || !points.length) {
+    summary.textContent = 'Основной волновой счёт на этом интервале не определён. Карточки сценариев доступны на дневном графике.';
+  } else if (!focus || focus.outside) {
+    summary.textContent = 'Точки основного счёта находятся вне этой части графика или не совпадают со свечами. Выберите более ранние свечи или больший период. Карточки сценариев доступны на дневном графике.';
+  } else {
+    const confirmation = primary.structure_confirmed === false ? ' Внутреннее строение счёта подтверждено не полностью.' : '';
+    const partial = focus.complete ? '' : ' В этой части графика есть не все опорные точки счёта.';
+    summary.textContent = 'На этом интервале рассчитан основной волновой счёт. Нажмите «Показать основной счёт» под графиком, чтобы перейти к его точкам. Счёт строится по всей истории, поэтому переход может показать более ранние свечи.' +
+      confirmation + partial + ' Карточки сценариев доступны на дневном графике.';
+    button.disabled = false;
+  }
+}
+function focusPrimaryWave() {
+  if (!cachedAnalysis || cachedKey !== analysisKey() || tf === 'D') return;
+  const focus = waveWindow(cachedAnalysis);
+  if (!focus || focus.outside) return;
+  countView = 'primary';
+  selectedScenario = 0;
+  syncPressed('[data-count]', 'count', countView);
+  viewStart = focus.start;
+  viewCount = focus.count;
+  applyToggles();
+  applyChartView();
 }
 function plotInnerWidth() {
   const box = document.getElementById('g');
@@ -675,6 +727,7 @@ async function loadChart() {
   const token = chartRequestGate.begin();
   loadSeq = token;
   const status = document.getElementById('status');
+  clearWavePresentation();
   document.getElementById('g').style.visibility = 'hidden';
   document.getElementById('older-page').disabled = true;
   document.getElementById('newer-page').disabled = true;
@@ -723,6 +776,7 @@ async function loadChart() {
       const payload = Object.assign({}, cachedAnalysis, {figure: figure});
       if (cachedExtra) payload.review = Object.assign({}, payload.review || {}, cachedExtra);
       writeNotes(payload);
+      updateWavePresentation(payload);
       const scenarios = document.getElementById('scenarios');
       if (payload.scenario_panel) {
         scenarios.data = payload.scenario_panel;
@@ -784,6 +838,7 @@ async function loadChart() {
     cachedAnalysis = payload;
     cachedKey = analysisKey();
     cachedExtra = null;
+    updateWavePresentation(payload);
     if (payload.scenario_panel) {
       scenarios.data = payload.scenario_panel;
     } else {
@@ -884,6 +939,7 @@ if (params.get('start') && params.get('end')) {
 }
 document.getElementById('zoom-in').addEventListener('click', () => zoomChart(1));
 document.getElementById('zoom-out').addEventListener('click', () => zoomChart(-1));
+document.getElementById('wave-focus').addEventListener('click', focusPrimaryWave);
 document.getElementById('chart-scroll').addEventListener('input', event => {
   viewStart = Number(event.target.value) || 0;
   applyChartView();

@@ -284,6 +284,10 @@ def test_chart_page_is_dark_terminal():
     assert 'id="zoom-in"' in page
     assert 'id="zoom-out"' in page
     assert 'id="chart-scroll"' in page
+    assert 'id="wave-focus"' in page
+    assert 'id="wave-summary"' in page
+    assert "/static/chart-wave-focus.js" in page
+    assert client.get("/static/chart-wave-focus.js").status_code == 200
     assert "applyChartView" in page
     assert "seriesList" in page
     assert "_inputArray" in page
