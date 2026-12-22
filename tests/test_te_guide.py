@@ -15,7 +15,9 @@ def results(pattern, points):
 
 
 def test_all_requested_topics_and_cards_present():
-    assert [len(topics) for _, topics in SECTIONS] == [1, 6, 10, 4, 5]
+    assert [len(topics) for _, topics in SECTIONS] == [1, 6, 10, 4, 5, 5]
+    assert "Гармония и иерархия" in [title for _, topics in SECTIONS for title, *_ in topics]
+    assert "Окно возможностей" in [title for _, topics in SECTIONS for title, *_ in topics]
     titles = [title for _, topics in SECTIONS for title, *_ in topics]
     assert "Общие правила волн" in titles
     assert "Обычный флет" in titles

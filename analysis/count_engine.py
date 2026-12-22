@@ -10,6 +10,7 @@ import time
 
 from analysis.corrections_te import search_corrections
 from analysis.diagonal_te import search_diagonals
+from analysis.harmony_te import harmony_note, hierarchy_note, prefer_harmony
 from analysis.impulse_te import rank_counts, search_impulses, select_hypotheses
 from analysis.indicators import calc_atr
 from analysis.models import WaveCount
@@ -151,9 +152,9 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     )
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
-    chosen = select_hypotheses(prefer_proven(prefer_latest_swing(
+    chosen = select_hypotheses(prefer_harmony(prefer_proven(prefer_latest_swing(
         rank_counts(chosen, last_price=last_price, mode=rank_mode), latest_swing,
-    )))
+    ))))
     report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
     report["rank_mode"] = rank_mode
     LAST_BEST_CORRECTION.clear()
@@ -299,9 +300,9 @@ def publish_hypotheses(
         report["inspect_limit_hit"] = inspect_limit_hit
         report["recent_inspected"] = recent_inspected
         report["latest_swing"] = latest_swing
-    ordered = prefer_proven(prefer_latest_swing(
+    ordered = prefer_harmony(prefer_proven(prefer_latest_swing(
         rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing,
-    ))
+    )))
     return select_hypotheses(ordered, limit)
 
 
@@ -432,6 +433,13 @@ def _apply_context(count: WaveCount, frame: pd.DataFrame, fine: list, htf: WaveC
         {"name": "volume", "result": _label(parts[4][1])},
         {"name": "htf_alignment", "result": _label(parts[5][1])},
     ]
+    if count.pattern == "impulse":
+        note = harmony_note(count)
+        if note not in count.position_evidence:
+            count.position_evidence.append(note)
+        hierarchy = hierarchy_note(count, fine)
+        if hierarchy not in count.position_evidence:
+            count.position_evidence.append(hierarchy)
 
 
 def _label(value: float | None | str) -> str:

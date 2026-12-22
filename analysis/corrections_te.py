@@ -256,11 +256,23 @@ def evaluate_flat(
         invalidation_rule="c_passes_a_end" if pattern == "running_flat" else "flat_structure",
         invalidation_reason="бегущая плоскость ломается, если C проходит конец A" if pattern == "running_flat" else "B прошла начало A; C должна пройти конец A, чтобы плоскость стала расширенной",
         targets=_targets_for(pattern, points, atr),
-        evidence=[f"{pattern}: B строго проходит начало A; касание расширенной плоскостью не является"],
+        evidence=[
+            f"{pattern}: B строго проходит начало A; касание расширенной плоскостью не является",
+            _flat_retrace_note(points),
+        ],
         symbol=symbol,
         timeframe=timeframe,
         degree=degree,
     )
+
+
+def _flat_retrace_note(points: list[SwingPoint]) -> str:
+    retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
+    if retrace is None:
+        return "откат B относительно A измерить нельзя"
+    if retrace > 1.05:
+        return "B откатывает больше 105% A: урок автора относит такую плоскость к расширенной"
+    return "B прошла начало A, но откат не больше 105%: поиск оставляет тип по методичке, урок автора для расширенной плоскости называет порог 105%"
 
 
 def _near_price(price: float, target: float, wave_length: float, atr: float | None) -> bool | None:
@@ -557,6 +569,8 @@ def evaluate_triangle(
         rules.append(_rule("triangle_internal", internal))
         failed = failed or internal == "FAIL"
     evidence = [f"треугольник {kind}", "нисходящий треугольник — зеркало восходящего, не отдельная цитата TE" if kind == "descending" else "тип по правилам TE"]
+    if len(points) >= 3 and _passed(points[2].price, points[0].price, points[2].kind):
+        evidence.append("бегущий треугольник: волна B проходит начало A; остальные границы те же")
     status = "complete" if len(points) >= 6 and not failed else "developing"
     current = "ABCDE"[min(len(points), 5) - 1] if points else "A"
     return _count(

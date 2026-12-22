@@ -7,6 +7,7 @@ from analysis.data_fingerprint import data_slice_id
 from analysis.event_research import verified_research
 from analysis.history import POINT_SYMBOLS, quality_report
 from analysis.labels_ru import instrument_name
+from analysis.harmony_te import opportunity_window
 from analysis.models import WaveCount
 from analysis.probability import boundary_of
 from analysis.research_e import freeze_hypothesis
@@ -91,8 +92,10 @@ def build_scenario_panel(
         "weekly_available": weekly_bars > 0,
         "bad_ohlc_bars": quality["bad_ohlc"],
         "scenarios": [],
+        "window": opportunity_window(None),
     }
     if not counts or counts[0].status == "unlabeled":
+        panel["window"] = opportunity_window(counts[0] if counts else None)
         return panel
 
     raw = []
@@ -163,6 +166,7 @@ def build_scenario_panel(
             seen[marker] = scenario
         merged.append(scenario)
     panel["scenarios"] = merged[:3]
+    panel["window"] = opportunity_window(counts[0])
     _check_nested_targets(panel["scenarios"])
     return panel
 

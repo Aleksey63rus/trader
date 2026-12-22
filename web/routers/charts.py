@@ -34,6 +34,7 @@ from analysis.chart_history import (
 )
 from analysis.wave_chain import higher_note, higher_timeframe_code, prior_chain, prior_chains, prior_note
 from analysis.chart_overlay import alternation_note, projected_leg, volume_note
+from analysis.harmony_te import harmony_note, opportunity_note
 from analysis.chart_review import (
     channel_lines,
     combination_notes,
@@ -454,6 +455,7 @@ def _review(
             if higher_prior
             else ""
         ),
+        "window": opportunity_note(primary, higher_count),
     }
 
 
@@ -631,12 +633,14 @@ def _overlay(counts, history) -> dict:
     if primary is None or primary.status == "unlabeled":
         return {
             "alternation": "Подходящая модель пока не найдена.",
+            "harmony": "",
             "volume": volume_note(primary, history) if primary is not None else "Ряд объёма отсутствует.",
             "projection": [],
             "projection_note": "",
         }
     return {
         "alternation": alternation_note(primary),
+        "harmony": harmony_note(primary),
         "volume": volume_note(primary, history),
         "projection": projected_leg(primary),
         "projection_note": (
