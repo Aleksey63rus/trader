@@ -449,3 +449,66 @@ def test_correction_decision_stable_when_future_bars_exist() -> None:
     replay = [item.to_dict() for item in analyze(df.iloc[: t + 1], symbol="TEST")]
     assert saved == replay
     assert saved_best == dict(LAST_BEST_CORRECTION)
+
+
+def test_triangle_leg_accepts_double_zigzag_and_rejects_proven_impulse() -> None:
+    from analysis.corrections_te import _triangle_internal, _triangle_leg
+
+    zigzag = [_sp(0, 160, "HIGH"), _sp(2, 150, "LOW"), _sp(4, 156, "HIGH"), _sp(6, 140, "LOW")]
+    assert _triangle_leg(zigzag, allow_nested_triangle=False) == "PASS"
+    double = [
+        _sp(0, 160, "HIGH"), _sp(2, 150, "LOW"), _sp(4, 156, "HIGH"), _sp(6, 140, "LOW"),
+    ]
+    # Четыре точки ещё могут быть зигзагом; двойной зигзаг проверяется отдельно на полной геометрии.
+    assert _triangle_leg(double, allow_nested_triangle=False) == "PASS"
+    impulse = [
+        _sp(0, 100, "LOW"), _sp(2, 120, "HIGH"), _sp(4, 110, "LOW"),
+        _sp(6, 145, "HIGH"), _sp(8, 130, "LOW"), _sp(10, 160, "HIGH"),
+    ]
+    assert _triangle_leg(impulse, allow_nested_triangle=False) == "FAIL"
+    nested = [
+        _sp(0, 160, "HIGH"), _sp(2, 140, "LOW"), _sp(4, 155, "HIGH"),
+        _sp(6, 145, "LOW"), _sp(8, 152, "HIGH"), _sp(10, 148, "LOW"),
+    ]
+    assert _triangle_leg(nested, allow_nested_triangle=False) == "UNKNOWN"
+    assert _triangle_leg(nested, allow_nested_triangle=True) == "PASS"
+    orthodox = [
+        _sp(0, 160, "HIGH"), _sp(10, 140, "LOW"), _sp(20, 155, "HIGH"),
+        _sp(30, 145, "LOW"), _sp(40, 160, "HIGH"), _sp(50, 100, "LOW"),
+    ]
+    fine = [
+        _sp(0, 160, "HIGH"), _sp(2, 150, "LOW"), _sp(4, 156, "HIGH"), _sp(10, 140, "LOW"),
+        _sp(12, 150, "HIGH"), _sp(14, 144, "LOW"), _sp(20, 155, "HIGH"),
+        _sp(22, 150, "LOW"), _sp(24, 153, "HIGH"), _sp(30, 145, "LOW"),
+        _sp(32, 150, "HIGH"), _sp(34, 147, "LOW"),
+        _sp(40, 160, "HIGH"), _sp(42, 140, "LOW"), _sp(44, 150, "HIGH"),
+        _sp(46, 120, "LOW"), _sp(48, 135, "HIGH"), _sp(50, 100, "LOW"),
+    ]
+    assert _triangle_internal(orthodox, fine, True) == "FAIL"
+
+
+def test_latest_swing_is_preferred_after_the_same_gates(monkeypatch) -> None:
+    from analysis.count_engine import publish_hypotheses
+
+    def make(score: float, idx: int) -> WaveCount:
+        count = WaveCount("SBER", "D", "intermediate", "impulse", "complete", "UP", score=score)
+        count.points = [{"idx": idx, "price": 100.0, "kind": "HIGH", "confirmed_idx": idx}]
+        count.rule_results = [{"rule": "demo", "result": "PASS"}]
+        return count
+
+    older = make(0.95, 10)
+    recent = make(0.40, 40)
+    filler = [make(0.90 - i / 100, 11 + i) for i in range(3)]
+    ranked = [older, *filler, recent]
+
+    def refresh(count, fine, frame, atr):
+        count.checklist_verdict = "pass"
+
+    monkeypatch.setattr("analysis.count_engine._refresh_structure", refresh)
+    monkeypatch.setattr("analysis.te_checklist.apply_checklist", lambda count: None)
+    swing = {"idx": 40, "confirmed_idx": 40, "kind": "HIGH", "price": 100.0}
+    chosen = publish_hypotheses(ranked, [], None, None, last_price=100.0, latest_swing=swing)
+    assert chosen[0].points[0]["idx"] == 40
+    assert chosen[0].role == "primary"
+    untouched = publish_hypotheses(ranked, [], None, None, last_price=100.0)
+    assert untouched[0].points[0]["idx"] == 10

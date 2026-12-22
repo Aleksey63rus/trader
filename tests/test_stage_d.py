@@ -160,6 +160,9 @@ def test_oscillator_is_causal_and_unavailable_is_not_zero() -> None:
     assert abs(float(full.iloc[39]) - float(early.iloc[39])) < 1e-9
     short = pd.DataFrame({"high": [1, 2], "low": [1, 1], "close": [1, 2]})
     assert oscillator_confirmation(short, [{"idx": 0}, {"idx": 0}, {"idx": 0}, {"idx": 1}], "UP") is None
+    from analysis.oscillators import _in_cluster
+    assert _in_cluster(100.0, [{"low": 99.0, "high": 101.0}]) is True
+    assert _in_cluster(100.0, [{"low": 110.0, "high": 120.0}]) is False
     score, coverage = guideline_score([(0.30, None), (0.20, None), (0.15, None), (0.15, None), (0.10, None), (0.10, "NOT_APPLICABLE")])
     assert score is None and coverage == 0.0
     empty_score, empty_coverage = guideline_score([(0.10, "NOT_APPLICABLE")])

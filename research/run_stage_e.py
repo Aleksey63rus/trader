@@ -29,9 +29,10 @@ from analysis.research_e import (
     walk_symbol,
 )
 from config import RULES_VERSION
-from research.archive_guard import require_original_rules
+from research.archive_guard import require_archive_write, require_original_rules
 
-OUT = ROOT / "research" / "stage_e"
+ORIGINAL_OUT = ROOT / "research" / "stage_e"
+OUT = ORIGINAL_OUT
 
 
 def _settings() -> dict:
@@ -191,7 +192,7 @@ def _json_ready(value):
 
 
 def save_result(result: dict) -> None:
-    require_original_rules()
+    require_archive_write(OUT, ORIGINAL_OUT)
     OUT.mkdir(parents=True, exist_ok=True)
     symbol = result["symbol"]
     (OUT / f"{symbol}_summary.json").write_text(
@@ -229,7 +230,7 @@ def save_result(result: dict) -> None:
 
 
 def main() -> None:
-    require_original_rules()
+    global OUT
     parser = argparse.ArgumentParser()
     parser.add_argument("--symbols", default="SBER,IMOEX")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
@@ -237,7 +238,10 @@ def main() -> None:
     parser.add_argument("--end", type=int, default=-1)
     parser.add_argument("--sequential", action="store_true")
     parser.add_argument("--measure-bars", type=int, default=0)
+    parser.add_argument("--out", default=str(ORIGINAL_OUT))
     args = parser.parse_args()
+    OUT = Path(args.out)
+    require_archive_write(OUT, ORIGINAL_OUT)
     OUT.mkdir(parents=True, exist_ok=True)
     if args.measure_bars:
         frame, _name, _source = load_history("SBER")

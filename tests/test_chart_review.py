@@ -39,6 +39,15 @@ def test_rank_reason_is_not_a_probability():
     assert "балл" in text
 
 
+def test_rank_reason_names_later_confirmed_point():
+    primary = _count("leading_diagonal", 0.4, 3)
+    alternate = _count("impulse", 0.8, 4)
+    primary.points = [{"idx": 1, "price": 10.0}, {"idx": 8, "price": 12.0}]
+    text = rank_reason(primary, alternate)
+    assert "более поздней подтверждённой точке" in text
+    assert "вероятностью" in text
+
+
 def test_stability_detects_same_count():
     current = _count("impulse", 0.8, 4)
     previous = _count("impulse", 0.7, 3)

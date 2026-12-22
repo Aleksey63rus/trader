@@ -21,7 +21,7 @@ from analysis.history import HORIZON_BARS, WARMUP_BARS, load_sqlite_daily, quali
 from analysis.indicators import calc_atr
 from analysis.research_e import advance_active, analyze_prefix, evaluate_episode, freeze_hypothesis, hypotheses_for_mode, summarize
 from config import ATR_PERIOD, RULES_VERSION
-from research.archive_guard import require_original_rules
+from research.archive_guard import require_archive_write, require_original_rules
 
 TICKERS = (
     "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
@@ -29,7 +29,8 @@ TICKERS = (
     "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX",
 )
 
-OUT = ROOT / "research" / "stage_e1" / "markets"
+ORIGINAL_OUT = ROOT / "research" / "stage_e1" / "markets"
+OUT = ORIGINAL_OUT
 SHORT_FIRST = (
     "X5", "OZPH", "YDEX", "VSEH", "DELI", "IMOEXF", "GEMC", "OZON", "SMLT", "IMOEX2",
     "T", "KAZT", "ABRD", "SAGO", "MTLR", "SBER", "TGKA", "MGNT", "NVTK", "ROSN",
@@ -217,7 +218,7 @@ def record_matching_daily_digests() -> list[str]:
 
 
 def save_result(result: dict) -> None:
-    require_original_rules()
+    require_archive_write(OUT, ORIGINAL_OUT)
     OUT.mkdir(parents=True, exist_ok=True)
     symbol = result["symbol"]
     summary = {key: result[key] for key in result if key != "episodes"}
@@ -229,12 +230,17 @@ def save_result(result: dict) -> None:
 
 
 def main() -> None:
-    require_original_rules()
+    global OUT
     parser = argparse.ArgumentParser()
     parser.add_argument("--symbols", default=",".join(SHORT_FIRST))
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--out", default=str(ORIGINAL_OUT))
     args = parser.parse_args()
+    OUT = Path(args.out)
+    require_archive_write(OUT, ORIGINAL_OUT)
+    if args.force and OUT.resolve() == ORIGINAL_OUT.resolve():
+        raise SystemExit("Исходный архив E.1 не перезаписывается.")
     OUT.mkdir(parents=True, exist_ok=True)
     reports = []
     for symbol in [item.strip() for item in args.symbols.split(",") if item.strip()]:

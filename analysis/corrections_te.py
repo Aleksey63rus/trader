@@ -441,15 +441,46 @@ def _horizontal(left: float, right: float, base: float, atr: float | None) -> st
     return "PASS" if abs(left - right) <= tol else "FAIL"
 
 
+def _double_zigzag_leg(points: list[SwingPoint]) -> str:
+    """Звено треугольника может быть двойным зигзагом. Неполный набор точек не отказ."""
+    if len(points) < 4:
+        return "UNKNOWN"
+    checked = evaluate_double_zigzag(points[:4], points[:4], None, check_children=False)
+    if checked is None:
+        return "UNKNOWN"
+    if checked.status == "invalid":
+        return "FAIL"
+    return "PASS" if checked.status == "complete" else "UNKNOWN"
+
+
+def _triangle_leg(points: list[SwingPoint], *, allow_nested_triangle: bool) -> str:
+    """Зигзаг, двойной зигзаг или, в D и E, редкий вложенный треугольник."""
+    # Шесть точек с правилами импульса — пятиволновое звено, даже если первые четыре похожи на зигзаг.
+    if len(points) >= 6 and _motive_leg(points, None) == "PASS":
+        return "FAIL"
+    if _zigzag_leg(points) == "PASS" or _double_zigzag_leg(points) == "PASS":
+        return "PASS"
+    if allow_nested_triangle and len(points) >= 6:
+        nested = evaluate_triangle(points[:6], atr=1.0, check_children=False)
+        if nested is not None and nested.status == "complete":
+            return "PASS"
+    return "UNKNOWN"
+
+
 def _triangle_internal(points: list[SwingPoint], fine_swings: list[SwingPoint] | None, check_children: bool) -> str:
-    """Пять звеньев как зигзаги. Нет данных или глубина исчерпана — UNKNOWN, не PASS."""
+    """Звенья треугольника. Нет данных — UNKNOWN. Доказанный импульс внутри звена — FAIL."""
     if not check_children or fine_swings is None or len(points) < 6:
         return "UNKNOWN"
-    for left, right in zip(points, points[1:]):
+    results = []
+    for index, (left, right) in enumerate(zip(points, points[1:])):
         inside = [point for point in fine_swings if left.idx <= point.idx <= right.idx]
-        if _zigzag_leg(inside) != "PASS":
-            return "UNKNOWN"
-    return "PASS"
+        # Карточки D и E допускают вложенный треугольник как редкость.
+        results.append(_triangle_leg(inside, allow_nested_triangle=index >= 3))
+    if any(item == "FAIL" for item in results):
+        return "FAIL"
+    if all(item == "PASS" for item in results):
+        return "PASS"
+    return "UNKNOWN"
 
 
 def evaluate_triangle(
@@ -512,7 +543,9 @@ def evaluate_triangle(
             failed = False
         else:
             return None
-        rules.append(_rule("triangle_internal", _triangle_internal(points, fine_swings, check_children)))
+        internal = _triangle_internal(points, fine_swings, check_children)
+        rules.append(_rule("triangle_internal", internal))
+        failed = failed or internal == "FAIL"
     evidence = [f"треугольник {kind}", "нисходящий треугольник — зеркало восходящего, не отдельная цитата TE" if kind == "descending" else "тип по правилам TE"]
     status = "complete" if len(points) >= 6 and not failed else "developing"
     current = "ABCDE"[min(len(points), 5) - 1] if points else "A"

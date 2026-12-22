@@ -122,6 +122,7 @@ def prepare_search(
         "found": found,
         "frame": frame,
         "fine": fine,
+        "coarse": coarse,
         "atr": atr,
         "htf_count": htf_count,
         "report": report,
@@ -141,14 +142,18 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     htf_count = prepared["htf_count"]
     report = dict(prepared["report"])
     last_price = float(frame["close"].iloc[-1])
+    latest_swing = _latest_confirmed_swing(prepared.get("coarse") or [])
     ranked = rank_counts(found, last_price=last_price, mode=rank_mode)
     rejected: list[WaveCount] = []
     chosen = publish_hypotheses(
         ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode, rejected=rejected,
+        latest_swing=latest_swing,
     )
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
-    chosen = select_hypotheses(rank_counts(chosen, last_price=last_price, mode=rank_mode))
+    chosen = select_hypotheses(prefer_latest_swing(
+        rank_counts(chosen, last_price=last_price, mode=rank_mode), latest_swing,
+    ))
     report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
     report["rank_mode"] = rank_mode
     LAST_BEST_CORRECTION.clear()
@@ -240,37 +245,61 @@ def publish_hypotheses(
     report: dict | None = None,
     rank_mode: str = "score",
     rejected: list[WaveCount] | None = None,
+    latest_swing: dict | None = None,
 ) -> list[WaveCount]:
     """Идём по предварительному рейтингу. FAIL исключаем и берём следующую гипотезу."""
     from analysis.te_checklist import apply_checklist
 
     accepted: list[WaveCount] = []
     inspected = 0
+    recent_inspected = 0
     inspect_limit_hit = False
     blocked = {"combination_candidate", "complex_zigzag"}
     live = [
         count for count in ranked
         if count.pattern not in blocked and not count.overlap_exception and count.status in {"complete", "developing"}
     ]
+    seen: set[int] = set()
+
+    def consider(count: WaveCount, *, recent: bool = False) -> bool:
+        nonlocal inspected, recent_inspected
+        _refresh_structure(count, fine, frame, atr)
+        apply_checklist(count)
+        if recent:
+            recent_inspected += 1
+        else:
+            inspected += 1
+        seen.add(id(count))
+        if count.status == "invalid" or count.checklist_verdict == "fail":
+            if rejected is not None:
+                rejected.append(count)
+            return False
+        accepted.append(count)
+        return True
+
     for count in live:
         if inspected >= inspect_cap:
             inspect_limit_hit = True
             break
-        inspected += 1
-        _refresh_structure(count, fine, frame, atr)
-        apply_checklist(count)
-        if count.status == "invalid" or count.checklist_verdict == "fail":
-            if rejected is not None:
-                rejected.append(count)
-            continue
-        accepted.append(count)
+        consider(count)
         if len(accepted) >= limit:
             break
+    if latest_swing is not None:
+        # Отдельный добор вариантов у последнего подтверждённого экстремума.
+        # Это предел перебора, не правило Эллиотта и не смена весов.
+        for count in live:
+            if recent_inspected >= inspect_cap:
+                break
+            if id(count) in seen or not _ends_at_swing(count, latest_swing):
+                continue
+            consider(count, recent=True)
     if report is not None:
         report["inspected"] = inspected
         report["inspect_cap"] = inspect_cap
         report["inspect_limit_hit"] = inspect_limit_hit
-    ordered = rank_counts(accepted, last_price=last_price, mode=rank_mode)
+        report["recent_inspected"] = recent_inspected
+        report["latest_swing"] = latest_swing
+    ordered = prefer_latest_swing(rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing)
     return select_hypotheses(ordered, limit)
 
 
@@ -379,7 +408,8 @@ def _apply_context(count: WaveCount, frame: pd.DataFrame, fine: list, htf: WaveC
         return fallback
 
     alternation: float | None | str = "NOT_APPLICABLE" if count.pattern in {"leading_diagonal", "ending_diagonal"} else _alternation(count, fine)
-    oscillator = oscillator_confirmation(frame, count.points, count.direction, count.pattern)
+    clusters = [item for item in count.targets if item.get("kind") == "cluster"]
+    oscillator = oscillator_confirmation(frame, count.points, count.direction, count.pattern, clusters=clusters)
     htf_part: float | None | str = "NOT_APPLICABLE" if htf is None else htf_alignment(count, htf)
     parts = [
         (0.30, value_of("fib_cluster", None)),
@@ -440,6 +470,44 @@ def _family(start: dict, end: dict, fine: list) -> str | None:
         if triangle is not None and triangle.status == "complete":
             return "sideways"
     return None
+
+
+def _latest_confirmed_swing(coarse: list) -> dict | None:
+    """Последний подтверждённый экстремум. Если на одной свече оба края, порядок неизвестен."""
+    if not coarse:
+        return None
+    latest = coarse[-1]
+    if latest.confirmed_idx is None:
+        return None
+    if len(coarse) > 1 and coarse[-2].idx == latest.idx and coarse[-2].kind != latest.kind:
+        return None
+    return {
+        "idx": int(latest.idx),
+        "confirmed_idx": int(latest.confirmed_idx),
+        "kind": latest.kind,
+        "price": float(latest.price),
+    }
+
+
+def _ends_at_swing(count: WaveCount, swing: dict) -> bool:
+    if not count.points:
+        return False
+    end = count.points[-1]
+    return (
+        end.get("idx") == swing["idx"]
+        and end.get("confirmed_idx") == swing["confirmed_idx"]
+        and end.get("kind") == swing["kind"]
+        and end.get("price") == swing["price"]
+    )
+
+
+def prefer_latest_swing(counts: list[WaveCount], swing: dict | None) -> list[WaveCount]:
+    """Среди уже допущенных вариантов выше ставит те, что заканчиваются на последнем экстремуме."""
+    if swing is None:
+        return counts
+    current = [count for count in counts if _ends_at_swing(count, swing)]
+    older = [count for count in counts if not _ends_at_swing(count, swing)]
+    return current + older
 
 
 def _unlabeled(symbol: str, timeframe: str, degree: str, quality: str) -> WaveCount:

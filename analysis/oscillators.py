@@ -26,12 +26,14 @@ def oscillator_confirmation(
     points: list[dict],
     direction: str,
     pattern: str = "impulse",
+    clusters: list[dict] | None = None,
 ) -> float | None:
     """
     Рекомендация, не правило.
     1.0 — пик MACD/AO у конца волны 3, дивергенция 3–5, либо дивергенция A–C / W–Y.
     0.0 — ряд достаточен, но подтверждения нет.
     None — данных мало.
+    Если переданы кластеры, дивергенция подтверждает вариант только внутри кластера.
     """
     if df is None or len(points) < 4 or len(df) < 34:
         return None
@@ -46,6 +48,8 @@ def oscillator_confirmation(
             _diverges_pair(macd, points, direction, 1, 3)
             or _diverges_pair(ao, points, direction, 1, 3)
         )
+        if divergence and clusters is not None:
+            divergence = _in_cluster(float(points[3]["price"]), clusters)
         return 1.0 if divergence else 0.0
     w3_end = int(points[3]["idx"])
     if w3_end >= len(df) or pd.isna(macd.iloc[w3_end]) or pd.isna(ao.iloc[w3_end]):
@@ -59,7 +63,18 @@ def oscillator_confirmation(
         w5_end = int(points[5]["idx"])
         if w5_end < len(df):
             divergence = _diverges_pair(macd, points, direction, 3, 5) or _diverges_pair(ao, points, direction, 3, 5)
+            if divergence and clusters is not None:
+                divergence = _in_cluster(float(points[5]["price"]), clusters)
     return 1.0 if peak or divergence else 0.0
+
+
+def _in_cluster(price: float, clusters: list[dict]) -> bool:
+    for cluster in clusters:
+        low = cluster.get("low")
+        high = cluster.get("high")
+        if isinstance(low, (int, float)) and isinstance(high, (int, float)) and low <= price <= high:
+            return True
+    return False
 
 
 def _is_peak(series: pd.Series, start: int, end: int, direction: str) -> bool:

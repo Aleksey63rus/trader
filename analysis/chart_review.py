@@ -32,6 +32,8 @@ def rank_reason(primary: WaveCount | None, alternate: WaveCount | None) -> str:
     if alternate is None:
         return "Запасного счёта нет. Основной вариант стоит один."
     reasons = []
+    if primary.points and alternate.points and int(primary.points[-1]["idx"]) > int(alternate.points[-1]["idx"]):
+        reasons.append("основной заканчивается на более поздней подтверждённой точке")
     if primary.score is not None and alternate.score is not None and primary.score != alternate.score:
         if primary.score > alternate.score:
             reasons.append("у основного выше балл совпадения признаков")
