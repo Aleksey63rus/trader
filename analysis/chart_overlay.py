@@ -20,11 +20,25 @@ LETTERS = {
     "double_zigzag": ("", "W", "X", "Y"),
 }
 FIB_RATIOS = (0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0)
+DEGREE_TEXT = {
+    "primary": "#f4cf83",
+    "intermediate": "#e8edf5",
+    "minor": "#8fbfff",
+    "minute": "#c4b5fd",
+}
 MINUTE_MARKS = {
     "1": "i", "2": "ii", "3": "iii", "4": "iv", "5": "v",
     "A": "a", "B": "b", "C": "c", "D": "d", "E": "e",
     "W": "w", "X": "x", "Y": "y",
 }
+
+
+def degree_text_color(degree: str | None) -> str:
+    return DEGREE_TEXT.get(str(degree or ""), "#e8edf5")
+
+
+def wave_marker_symbol(pattern: str | None) -> str:
+    return "diamond" if str(pattern or "") in MOTIVE else "circle"
 
 
 def degree_label(label: str, degree: str | None) -> str:

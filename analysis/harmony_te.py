@@ -6,7 +6,12 @@
 """
 from __future__ import annotations
 
+import pandas as pd
+
+from analysis.entry_confirm import confirmation_state
 from analysis.models import WaveCount
+from analysis.swing_detector import find_swings
+from config import ATR_MULTIPLIER, ATR_PERIOD, FINE_LOOKBACK
 
 COMBINATION = {"combination_candidate", "complex_zigzag"}
 
@@ -120,8 +125,25 @@ def _largest_junior_correction(count: WaveCount, fine: list) -> float | None:
     return max(spans) if spans else None
 
 
-def opportunity_window(primary: WaveCount | None, higher: WaveCount | None = None) -> dict[str, str | bool]:
-    """Окно закрыто, пока нет доказанной структуры и подтверждения входа. Сделки не предлагаются."""
+def _fine_from_frame(frame: pd.DataFrame | None):
+    if frame is None or len(frame) == 0:
+        return None
+    source = frame if "datetime" in frame.columns else frame.reset_index(names="datetime")
+    return find_swings(
+        source,
+        lookback=FINE_LOOKBACK,
+        atr_period=ATR_PERIOD,
+        atr_multiplier=ATR_MULTIPLIER,
+    )
+
+
+def opportunity_window(
+    primary: WaveCount | None,
+    higher: WaveCount | None = None,
+    frame: pd.DataFrame | None = None,
+    fine_swings=None,
+) -> dict[str, str | bool]:
+    """Окно анализа. Сделки не предлагаются даже при открытом окне."""
     if primary is None or primary.status == "unlabeled":
         return {"open": False, "reason": "нет допустимого счёта"}
     if primary.pattern in COMBINATION:
@@ -132,12 +154,18 @@ def opportunity_window(primary: WaveCount | None, higher: WaveCount | None = Non
         return {"open": False, "reason": "модель ещё не завершена или строение не подтверждено"}
     if higher is None or higher.status == "unlabeled" or not higher.structure_confirmed:
         return {"open": False, "reason": "нет подтверждённого старшего контекста"}
-    return {
-        "open": False,
-        "reason": "разметка понятна, но подтверждающего заходного импульса или фрактального сигнала нет; сделки программа не предлагает",
-    }
+    swings = fine_swings if fine_swings is not None else _fine_from_frame(frame)
+    confirmed, reason = confirmation_state(primary, frame, swings)
+    return {"open": confirmed, "reason": reason}
 
 
-def opportunity_note(primary: WaveCount | None, higher: WaveCount | None = None) -> str:
-    window = opportunity_window(primary, higher)
+def opportunity_note(
+    primary: WaveCount | None,
+    higher: WaveCount | None = None,
+    frame: pd.DataFrame | None = None,
+    fine_swings=None,
+) -> str:
+    window = opportunity_window(primary, higher, frame, fine_swings)
+    if window["open"]:
+        return f"Окно возможностей открыто для анализа: {window['reason']}."
     return f"Окно возможностей закрыто: {window['reason']}."

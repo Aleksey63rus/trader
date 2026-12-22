@@ -130,7 +130,7 @@ def test_partial_prefixes_are_developing() -> None:
 
 
 def test_extended_wave3_keeps_internal_pivots() -> None:
-    swings = [
+    seven = [
         _sp(0, 100.0, "LOW"),
         _sp(8, 118.0, "HIGH"),
         _sp(16, 108.0, "LOW"),
@@ -140,6 +140,13 @@ def test_extended_wave3_keeps_internal_pivots() -> None:
         _sp(40, 128.0, "LOW"),
         _sp(48, 158.0, "HIGH"),
     ]
+    seven_found = search_impulses(seven, None)
+    full = [c for c in seven_found if len(c.points) == 6 and c.points[0]["idx"] == 0 and c.points[-1]["idx"] == 48]
+    assert full and all(item.status == "developing" for item in full)
+    swings = sorted(
+        seven + [_sp(36, 140.0, "LOW"), _sp(38, 152.0, "HIGH")],
+        key=lambda point: point.idx,
+    )
     found = search_impulses(swings, None)
     complete = [c for c in found if c.status == "complete" and len(c.points) == 6]
     assert complete

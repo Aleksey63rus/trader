@@ -16,6 +16,7 @@ from analysis.fib_te import (
 from analysis.models import WaveCount, guideline_score
 from analysis.rules_te import channel_unavailable, pct_length, retracement_ratio, wave3_not_shortest
 from analysis.swing_detector import SwingPoint
+from analysis.visible_count import FINISHED_VISIBLE, visible_wave_count
 from config import (
     CLUSTER_MIN_HITS,
     CLUSTER_WIDTH_ATR,
@@ -249,6 +250,13 @@ def evaluate_impulse(
     w5_internal = next((item["result"] for item in internals if item["rule"] == "w5_internal"), "UNKNOWN")
     truncation_confirmed = bool(truncated and w5_internal == "PASS")
 
+    visible = visible_wave_count(points, swings)
+    unfinished_visible = bool(
+        complete and visible is not None and visible not in FINISHED_VISIBLE
+    )
+    if unfinished_visible:
+        complete = False
+
     if failed and not overlap:
         status = "invalid"
     elif complete:
@@ -270,6 +278,15 @@ def evaluate_impulse(
     )
 
     current_wave, current_status, evidence = _current_wave(points, complete)
+    if visible is not None:
+        if visible == 1:
+            evidence.append("видима одна направленная палка: это завершённый импульс, внутренние волны не дробятся")
+        elif visible in FINISHED_VISIBLE:
+            evidence.append(f"видимых волн {visible}: завершённый импульс считают как 5, 9, 13 или 17")
+        elif unfinished_visible:
+            evidence.append(
+                f"видимых волн {visible}: это не 5, 9, 13 или 17, импульс ещё не завершён"
+            )
     if complete:
         evidence.append("подтверждённый свинг завершает геометрию волны 5, но не её внутренний состав")
     if truncated and not truncation_confirmed:
@@ -410,6 +427,8 @@ def _current_wave(points: list[SwingPoint], complete: bool) -> tuple[str, str, l
         return "5", "developing", evidence + ["волна 4 завершена, волна 5 ещё строится"]
     if complete:
         return "5", "complete", evidence + ["пять волн завершены"]
+    if n >= 6:
+        return "5", "developing", evidence + ["ортодоксальные точки волны 5 есть, импульс ещё не завершён"]
     return "unknown", "developing", evidence
 
 

@@ -5,7 +5,14 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from analysis.chart_overlay import degree_label, fibonacci_levels, point_labels, projected_leg
+from analysis.chart_overlay import (
+    degree_label,
+    degree_text_color,
+    fibonacci_levels,
+    point_labels,
+    projected_leg,
+    wave_marker_symbol,
+)
 from analysis.chart_review import channel_lines, degree_ru
 from analysis.history import POINT_SYMBOLS
 from analysis.labels_ru import direction_ru, pattern_ru, role_ru, status_ru
@@ -430,12 +437,12 @@ def build_figure(
                 mode="lines+markers" if dense and primary_line else "lines+markers+text",
                 text=None if dense and primary_line else labels,
                 textposition=None if dense and primary_line else positions,
-                textfont={"color": TEXT, "size": 14},
-                name=f"{role_ru(count.role)} · {pattern_ru(count.pattern)}",
+                textfont={"color": degree_text_color(count.degree), "size": 14},
+                name=f"{role_ru(count.role)} · {pattern_ru(count.pattern)} · {degree_ru(count.degree)}",
                 visible=True if primary_line or count.role == "rejected" else False,
                 cliponaxis=False,
                 line={"width": 2.2 if primary_line or count.role == "rejected" else 1.4, "dash": "solid" if primary_line or count.role == "rejected" else "dot", "color": line_color},
-                marker={"size": 8, "color": line_color},
+                marker={"size": 8, "color": line_color, "symbol": wave_marker_symbol(count.pattern)},
                 hovertemplate=(
                     f"{role_ru(count.role)}<br>{pattern_ru(count.pattern)}, {direction_ru(count.direction)}<br>"
                     f"волна {count.current_wave}: {status_ru(count.current_wave_status)}<extra></extra>"
@@ -567,13 +574,13 @@ def build_figure(
                 mode="lines+markers+text",
                 text=labels,
                 textposition=swing_label_positions(ys),
-                textfont={"color": color, "size": 12},
+                textfont={"color": degree_text_color(count.degree), "size": 12},
                 name=name,
                 legendgroup=group,
                 visible=visible,
                 cliponaxis=False,
                 line={"width": 1.6, "dash": dash, "color": color},
-                marker={"size": 7, "color": color},
+                marker={"size": 7, "color": color, "symbol": wave_marker_symbol(count.pattern)},
                 hovertemplate=(
                     f"{name}<br>{pattern_ru(count.pattern)}, {direction_ru(count.direction)}<br>"
                     f"волна {count.current_wave}: {status_ru(count.current_wave_status)}<extra></extra>"

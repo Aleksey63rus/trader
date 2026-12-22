@@ -95,7 +95,7 @@ def build_scenario_panel(
         "window": opportunity_window(None),
     }
     if not counts or counts[0].status == "unlabeled":
-        panel["window"] = opportunity_window(counts[0] if counts else None)
+        panel["window"] = opportunity_window(counts[0] if counts else None, frame=frame)
         return panel
 
     raw = []
@@ -166,7 +166,7 @@ def build_scenario_panel(
             seen[marker] = scenario
         merged.append(scenario)
     panel["scenarios"] = merged[:3]
-    panel["window"] = opportunity_window(counts[0])
+    panel["window"] = opportunity_window(counts[0], frame=frame)
     _check_nested_targets(panel["scenarios"])
     return panel
 

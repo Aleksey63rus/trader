@@ -433,7 +433,12 @@ def _review(
     if not previous:
         previous = "Перед текущим счётом завершённая модель на этом интервале не сложилась."
     return {
-        "degree": degree_ru(primary.degree) if primary is not None else "степень не указана",
+        "degree": (
+            f"Степень на этом интервале: {degree_ru(primary.degree)}. "
+            "Движущие волны подписаны цифрами, коррекции — буквами; цвет подписи отличает степень."
+            if primary is not None
+            else "Степень не указана."
+        ),
         "checklist": checklist_note(
             primary if primary is not None and primary.status != "unlabeled" else next((item for item in counts if item.role == "rejected"), primary)
         ),
@@ -455,7 +460,7 @@ def _review(
             if higher_prior
             else ""
         ),
-        "window": opportunity_note(primary, higher_count),
+        "window": opportunity_note(primary, higher_count, history),
     }
 
 
@@ -634,13 +639,18 @@ def _overlay(counts, history) -> dict:
         return {
             "alternation": "Подходящая модель пока не найдена.",
             "harmony": "",
+            "visible": "",
             "volume": volume_note(primary, history) if primary is not None else "Ряд объёма отсутствует.",
             "projection": [],
             "projection_note": "",
         }
+    visible = ""
+    if primary.pattern == "impulse":
+        visible = next((item for item in primary.position_evidence if "видимых волн" in item or "палка" in item), "")
     return {
         "alternation": alternation_note(primary),
         "harmony": harmony_note(primary),
+        "visible": visible,
         "volume": volume_note(primary, history),
         "projection": projected_leg(primary),
         "projection_note": (

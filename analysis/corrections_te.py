@@ -22,6 +22,8 @@ from config import (
 )
 
 _FIB = FibConfig(FIB_TOLERANCE, FIB_MIN_WAVE_TICKS, FIB_ATR_TOLERANCE, CLUSTER_WIDTH_ATR, CLUSTER_MIN_HITS)
+# Число урока автора, не допуск программы: расширенная плоскость — откат B больше 105% A.
+EXPANDED_FLAT_RETRACE = 1.05
 _EXCLUDED = {"combination_candidate", "complex_zigzag"}
 _HARD_IMPULSE = {
     "w2_holds_w1_start",
@@ -232,15 +234,26 @@ def evaluate_flat(
     if not b_breaks:
         return None
     rules = [_rule("b_breaks_a_start", "PASS")]
+    retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
+    if retrace is None:
+        return None
     if len(points) < 4:
         rules.append(_rule("c_versus_a_end", "UNKNOWN"))
-        pattern = "expanded_flat"
+        if retrace > EXPANDED_FLAT_RETRACE:
+            pattern = "expanded_flat"
+        else:
+            return None
         failed = False
     else:
         c_passes = _passed(points[3].price, points[1].price, points[3].kind)
-        pattern = "expanded_flat" if c_passes else "running_flat"
-        rule_name = "c_passes_a_end" if c_passes else "c_holds_before_a_end"
-        rules.append(_rule(rule_name, "PASS"))
+        if c_passes and retrace > EXPANDED_FLAT_RETRACE:
+            pattern = "expanded_flat"
+            rules.append(_rule("c_passes_a_end", "PASS"))
+        elif (not c_passes) and retrace > 1.0:
+            pattern = "running_flat"
+            rules.append(_rule("c_holds_before_a_end", "PASS"))
+        else:
+            return None
         failed = False
     rules.extend(_children(points, fine_swings, df, direction, check_children, flat=True))
     status = "invalid" if failed else ("complete" if len(points) >= 4 else "developing")
@@ -258,7 +271,7 @@ def evaluate_flat(
         targets=_targets_for(pattern, points, atr),
         evidence=[
             f"{pattern}: B строго проходит начало A; касание расширенной плоскостью не является",
-            _flat_retrace_note(points),
+            _flat_retrace_note(points, pattern),
         ],
         symbol=symbol,
         timeframe=timeframe,
@@ -266,13 +279,15 @@ def evaluate_flat(
     )
 
 
-def _flat_retrace_note(points: list[SwingPoint]) -> str:
+def _flat_retrace_note(points: list[SwingPoint], pattern: str) -> str:
     retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
     if retrace is None:
         return "откат B относительно A измерить нельзя"
-    if retrace > 1.05:
+    if pattern == "expanded_flat" and retrace > EXPANDED_FLAT_RETRACE:
         return "B откатывает больше 105% A: урок автора относит такую плоскость к расширенной"
-    return "B прошла начало A, но откат не больше 105%: поиск оставляет тип по методичке, урок автора для расширенной плоскости называет порог 105%"
+    if pattern == "running_flat":
+        return "B прошла больше 100% A, C не прошла конец A: это бегущая плоскость"
+    return "откат B измерен; расширенной плоскость становится только если B больше 105% A и C проходит конец A"
 
 
 def _near_price(price: float, target: float, wave_length: float, atr: float | None) -> bool | None:
@@ -571,6 +586,7 @@ def evaluate_triangle(
     evidence = [f"треугольник {kind}", "нисходящий треугольник — зеркало восходящего, не отдельная цитата TE" if kind == "descending" else "тип по правилам TE"]
     if len(points) >= 3 and _passed(points[2].price, points[0].price, points[2].kind):
         evidence.append("бегущий треугольник: волна B проходит начало A; остальные границы те же")
+    evidence.append("правило одной сложной подволны не применяется: автор считает его спорным")
     status = "complete" if len(points) >= 6 and not failed else "developing"
     current = "ABCDE"[min(len(points), 5) - 1] if points else "A"
     return _count(
