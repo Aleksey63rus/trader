@@ -90,7 +90,7 @@
 | `docs/ELLIOTT_ANALYSIS_PLAN.md` | Согласованный план девяти этапов |
 | `docs/ELLIOTT_STAGE1_AUDIT.md` | Задание этапа 1 |
 | `docs/ELLIOTT_WAVE.md` | Рабочий справочник; раздел 12 устарел |
-| `docs/TE_REFERENCE_CASES.md` | Искусственная регрессия; до этой записи ещё стояла версия `TE-2026-12` |
+| `docs/TE_REFERENCE_CASES.md` | Искусственная регрессия `TE-2026-12-guide7`, не эталон автора |
 | `docs/TE_SOURCE_REVIEW_2026-12-21.md` | Сверка методички и ограничений поиска |
 | `docs/SCENARIO_PROTOCOL.md` | Политика `level-20-v1` |
 | `docs/PROBABILITY_AUDIT_PROTOCOL.md` | Условия допуска вероятности |
