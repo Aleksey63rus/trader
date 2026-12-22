@@ -55,7 +55,7 @@
   .warn { color:#f5d38a; }
   wave-scenarios-ru[hidden] { display:none !important; }
   .tickers-toggle { display:none; margin:8px 12px; }
-  .count-switch { display:flex; gap:6px; }
+  .count-switch { display:flex; gap:6px; flex-wrap:wrap; }
   @media (max-width:1100px) {
     .shell { display:flex; flex-direction:column; height:auto; }
     .stage { order:1; min-height:70vh; }
@@ -94,6 +94,7 @@
       <div class="count-switch" role="group" aria-label="Какой счёт показать">
         <button type="button" data-count="primary" aria-pressed="true">Основной счёт</button>
         <button type="button" data-count="alternate" aria-pressed="false">Другие варианты</button>
+        <button type="button" data-count="recent" aria-pressed="false" hidden disabled>Недавняя гипотеза</button>
         <button type="button" data-count="combination" aria-pressed="false">Комбинация</button>
       </div>
       <button type="button" id="refresh-history">Обновить историю</button>
@@ -132,6 +133,7 @@
     <h2>Варианты</h2>
     <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
     <div class="card" id="wave-summary" aria-live="polite" hidden></div>
+    <div class="card" id="recent-summary" aria-live="polite" hidden></div>
     <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются. Зелёная разметка означает, что проверенные пункты не нарушены; она не подтверждает внутреннее строение модели целиком.</div>
     <div class="card warn">Кластер Фибоначчи объединяет уровни разных построений. Его наличие не подтверждает разворот и не является оценкой вероятности. После исправления кластеров порядок вариантов мог измениться; качество нового порядка ещё не проверено. <a href="/te-guide#differences">Подробнее</a></div>
     <details class="card" id="wave-notes-box">
@@ -311,6 +313,65 @@ function focusPrimaryWave() {
   viewCount = focus.count;
   applyToggles();
   applyChartView();
+}
+function recentTime(value) {
+  const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/);
+  return match ? match[3] + '.' + match[2] + '.' + match[1] + (match[4] ? ' ' + match[4] + ' МСК' : '') : 'не установлено';
+}
+function clearRecentPresentation() {
+  const button = document.querySelector('[data-count="recent"]');
+  button.hidden = true;
+  button.disabled = true;
+  document.getElementById('recent-summary').hidden = true;
+}
+function updateRecentPresentation(payload) {
+  clearRecentPresentation();
+  const recent = payload && payload.recent_wave;
+  const button = document.querySelector('[data-count="recent"]');
+  const summary = document.getElementById('recent-summary');
+  if (!recent) {
+    if (countView === 'recent') { countView = 'primary'; syncPressed('[data-count]', 'count', countView); }
+    return;
+  }
+  summary.hidden = false;
+  button.hidden = false;
+  const pivot = recent.latest_swing;
+  const unit = payload.unit === 'пунктах' ? ' п.' : ' ₽';
+  const point = pivot ? ' Последний подтверждённый алгоритмом ' + (pivot.kind === 'HIGH' ? 'максимум' : 'минимум') +
+    ': ' + money(pivot.price) + unit + '; свеча ' + recentTime(pivot.extremum_at) +
+    ', доступен алгоритму с ' + recentTime(pivot.earliest_confirmation_at) + '.' : '';
+  const bar = recent.last_bar ? ' Начало последней закрытой свечи: ' + recentTime(recent.last_bar) + '.' : '';
+  const candidate = recent.candidate;
+  const meta = figure && figure.layout && figure.layout.meta;
+  const currentPage = meta && meta.window_page && !meta.window_page.has_newer;
+  const visible = Boolean(candidate && meta && meta.recent_in_window && currentPage);
+  if (recent.state === 'ambiguous_swing' && recent.ambiguous_swing) {
+    summary.textContent = 'В одной свече (' + recentTime(recent.ambiguous_swing.extremum_at) +
+      ') алгоритм отметил и максимум ' + money(recent.ambiguous_swing.high) + unit + ', и минимум ' +
+      money(recent.ambiguous_swing.low) + unit + '. Их порядок внутри свечи неизвестен, поэтому предварительная разметка не выбрана.' + bar;
+  } else if (!candidate) {
+    summary.textContent = 'Предварительная разметка последних свечей не найдена в пределах проверки. ' +
+      'Другие варианты не исключены; последние свечи могут оставаться без волновой метки.' + point + bar;
+  } else {
+    const note = 'Предварительная гипотеза: ' + candidate.pattern_label + ', направление модели — ' + candidate.direction_label +
+      ', возможная волна ' + candidate.current_wave + '. Это один из вариантов ограниченного перебора; другие не исключены. ' +
+      'Внутреннее строение не подтверждено. Свечи после последней точки не имеют подтверждённой волновой метки. Это не прогноз и не оценка вероятности.';
+    const navigation = visible ? ' Нажмите «Недавняя гипотеза», чтобы увидеть её на графике. Уровни Фибоначчи основного счёта при этом скрыты.' :
+      ' Чтобы её увидеть, откройте более позднюю часть или больший период графика.';
+    summary.textContent = note + point + bar + navigation;
+    button.disabled = !visible;
+  }
+  if (countView === 'recent' && !visible) { countView = 'primary'; syncPressed('[data-count]', 'count', countView); }
+}
+function focusRecentView() {
+  const candidate = cachedAnalysis && cachedAnalysis.recent_wave && cachedAnalysis.recent_wave.candidate;
+  const times = candleTimes();
+  if (!candidate || !times.length) return;
+  const points = (candidate.points || []).concat([{extremum_at: times[times.length - 1]}]);
+  const focus = waveFocusWindow(times, points, MIN_VISIBLE_BARS);
+  if (!focus || focus.outside) return;
+  viewStart = focus.start;
+  viewCount = focus.count;
 }
 function plotInnerWidth() {
   const box = document.getElementById('g');
@@ -501,7 +562,7 @@ function traceIndexes(name) {
 function applyToggles() {
   if (!figure) return;
   const groups = [
-    ['Фибоначчи', document.getElementById('show-fib').checked],
+    ['Фибоначчи', document.getElementById('show-fib').checked && countView !== 'recent'],
     ['Зигзаг', document.getElementById('show-zigzag').checked],
     ['Проекция', document.getElementById('show-projection').checked],
     ['Канал', document.getElementById('show-channel').checked],
@@ -521,6 +582,9 @@ function applyToggles() {
     }
     if (name.startsWith('Основной сценарий')) primaryIndexes.push(index);
     if (name.startsWith('Другой возможный сценарий')) alternateIndexes.push(index);
+    if (name === 'Предварительная разметка') {
+      Plotly.restyle('g', {visible: countView === 'recent'}, [index]);
+    }
     if (name === 'Комбинация') {
       Plotly.restyle('g', {visible: countView === 'combination'}, [index]);
     }
@@ -562,7 +626,7 @@ function applyToggles() {
       return Object.assign({}, item, {visible: document.getElementById('show-projection').checked && primaryCountVisible});
     }
     if (name === 'Фибоначчи') {
-      return Object.assign({}, item, {visible: document.getElementById('show-fib').checked});
+      return Object.assign({}, item, {visible: document.getElementById('show-fib').checked && countView !== 'recent'});
     }
     if (name === 'Старший таймфрейм') {
       return Object.assign({}, item, {visible: countView !== 'combination'});
@@ -728,6 +792,7 @@ async function loadChart() {
   loadSeq = token;
   const status = document.getElementById('status');
   clearWavePresentation();
+  clearRecentPresentation();
   document.getElementById('g').style.visibility = 'hidden';
   document.getElementById('older-page').disabled = true;
   document.getElementById('newer-page').disabled = true;
@@ -777,6 +842,7 @@ async function loadChart() {
       if (cachedExtra) payload.review = Object.assign({}, payload.review || {}, cachedExtra);
       writeNotes(payload);
       updateWavePresentation(payload);
+      updateRecentPresentation(payload);
       const scenarios = document.getElementById('scenarios');
       if (payload.scenario_panel) {
         scenarios.data = payload.scenario_panel;
@@ -839,6 +905,7 @@ async function loadChart() {
     cachedKey = analysisKey();
     cachedExtra = null;
     updateWavePresentation(payload);
+    updateRecentPresentation(payload);
     if (payload.scenario_panel) {
       scenarios.data = payload.scenario_panel;
     } else {
@@ -851,6 +918,8 @@ async function loadChart() {
     if (token !== loadSeq) return;
     writeNotes(null);
     clearScenarios();
+    clearRecentPresentation();
+    if (countView === 'recent') { countView = 'primary'; syncPressed('[data-count]', 'count', countView); }
     status.textContent = error && error.message ? error.message : 'Не удалось загрузить график.';
   }
 }
@@ -867,6 +936,7 @@ for (const id of ['show-fib', 'show-zigzag', 'show-projection', 'show-channel'])
 document.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click', () => {
   countView = button.dataset.count;
   document.querySelectorAll('[data-count]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  if (countView === 'recent') focusRecentView();
   applyToggles();
 }));
 document.getElementById('scenarios').addEventListener('scenario-selection', event => {

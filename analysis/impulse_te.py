@@ -508,12 +508,10 @@ def _guidelines(
         if len(measurements) >= CLUSTER_MIN_HITS:
             fib_hit = 0.0
     channel_hit: float | None = None
-    if len(points) >= 5 and not channel_unavailable(points[2].idx, points[4].idx):
-        channel_hit = 0.0
-        if len(points) >= 6:
-            slope = (points[4].price - points[2].price) / (points[4].idx - points[2].idx)
-            base = points[2].price + slope * (points[5].idx - points[2].idx)
-            channel_hit = 1.0 if abs(points[5].price - base) <= max(abs(points[1].price - points[0].price) * 0.15, TICK_SIZE) else 0.0
+    if len(points) >= 6 and not channel_unavailable(points[2].idx, points[4].idx):
+        slope = (points[4].price - points[2].price) / (points[4].idx - points[2].idx)
+        base = points[2].price + slope * (points[5].idx - points[2].idx)
+        channel_hit = 1.0 if abs(points[5].price - base) <= max(abs(points[1].price - points[0].price) * 0.15, TICK_SIZE) else 0.0
     volume_hit: float | None = None
     if df is not None and "volume" in df.columns and len(points) >= 6:
         w3 = df["volume"].iloc[points[2].idx : points[3].idx + 1]

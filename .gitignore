@@ -28,6 +28,7 @@ ENV/
 data/investor.db
 data/investor.db-*
 data/cache/
+data/research/recent_wave_review_20261221/
 data/markets/refresh_log.jsonl
 data/markets/schedule_log.jsonl
 data/markets/schedule_runs.log

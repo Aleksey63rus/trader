@@ -16,7 +16,7 @@ from web.routers.charts import load_symbol_frame
 
 def test_fib_tolerance_is_single_config_value() -> None:
     assert FIB_TOLERANCE == 0.05
-    assert RULES_VERSION == "TE-2026-12-guide1"
+    assert RULES_VERSION == "TE-2026-12-guide2"
 
 
 def test_short_wave_without_atr_returns_none() -> None:

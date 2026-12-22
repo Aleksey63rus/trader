@@ -18,7 +18,7 @@ from fastapi.templating import Jinja2Templates
 from copy import deepcopy
 
 from analysis.atr_stable import find_swings_stable
-from analysis.chart_figure import build_figure, price_unit
+from analysis.chart_figure import add_recent_count, build_figure, price_unit
 from analysis.te_checklist import checklist_note
 from analysis.chart_history import (
     PERIOD_LABELS,
@@ -58,6 +58,7 @@ from analysis.jobs import remember, run_once, status as job_status
 from analysis.labels_ru import direction_ru, pattern_ru
 from analysis.market_periods import calendar_weeks, closed_daily
 from analysis.models import WaveCount
+from analysis.recent_wave import analyze_recent_wave
 from analysis.mtf import htf_alignment
 from analysis.scenario_panel import build_scenario_panel
 from analysis.swing_detector import find_swings
@@ -500,6 +501,7 @@ def _chart_figure(
     combination_swings=None,
     page: int = 0,
     candles_only: bool = False,
+    recent_candidate: WaveCount | None = None,
 ) -> dict:
     shown, page_info = display_page(history, period, page)
     swings = [] if candles_only else find_swings_stable(history.reset_index(names="datetime"))
@@ -519,6 +521,7 @@ def _chart_figure(
         extend_prior=page_info["pages"] == 1,
         max_display_bars=DISPLAY_PAGE_BARS,
     )
+    recent_in_window = add_recent_count(figure, recent_candidate, history)
     notes = _screen_notes(symbol, history, code)
     if page_info["pages"] > 1:
         notes["screen_notes"].append(
@@ -537,12 +540,38 @@ def _chart_figure(
             "timeframe": code,
             "zero_volume": bool((figure.layout.meta or {}).get("zero_volume")),
             "count_outside_window": outside,
+            "recent_in_window": recent_in_window,
             "display_bars": int(len(shown)),
             "window_page": page_info,
             **notes,
         }
     )
     return json.loads(figure.to_json())
+
+
+def _recent_for_chart(history: pd.DataFrame, code: str, found: list[WaveCount]) -> dict | None:
+    if code not in {"1H", "2H", "4H", "8H"}:
+        return None
+    return analyze_recent_wave(history, found)
+
+
+def _recent_public(result: dict | None, history: pd.DataFrame, code: str) -> dict | None:
+    if result is None:
+        return None
+    public = {key: result[key] for key in ("policy", "state", "latest_swing", "last_bar", "eligible", "inspected", "inspect_cap")}
+    public["ambiguous_swing"] = result.get("ambiguous_swing")
+    count = result["candidate"]
+    public["candidate"] = None
+    if count is not None:
+        groups = describe_wave_points([count], history, code)
+        public["candidate"] = {
+            "pattern": count.pattern, "pattern_label": pattern_ru(count.pattern),
+            "direction": count.direction, "direction_label": direction_ru(count.direction),
+            "current_wave": count.current_wave, "structure_confirmed": count.structure_confirmed,
+            "checklist_verdict": count.checklist_verdict, "rule_results": count.rule_results,
+            "points": groups[0]["points"] if groups else [],
+        }
+    return public
 
 
 def _ru_day(value: str) -> str:
@@ -680,16 +709,19 @@ async def chart_data(
         counts = await asyncio.to_thread(lambda: analyze(history, symbol=symbol, timeframe="D", htf_df=None))
         code = "D"
         found, higher_count, higher_prior = [], None, []
+        recent = None
     else:
         history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
         counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+        recent = await asyncio.to_thread(_recent_for_chart, history, code, found)
         source = "MOEX ISS sqlite"
         shown, _page_info = display_page(history, period_code, page)
         higher_count, higher_prior = await asyncio.to_thread(
             _higher_markup, symbol, code, higher, shown.index[0] if len(shown) else None,
         )
     figure = await asyncio.to_thread(
-        lambda: _chart_figure(symbol, history, code, period_code, counts, source, found, higher_count, higher_prior, page=page),
+        lambda: _chart_figure(symbol, history, code, period_code, counts, source, found, higher_count, higher_prior,
+                              page=page, recent_candidate=recent["candidate"] if recent else None),
     )
     return JSONResponse(content=figure)
 
@@ -713,6 +745,7 @@ async def chart_analysis(
         raise _bad_choice(exc) from exc
     history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
     counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+    recent = await asyncio.to_thread(_recent_for_chart, history, code, found)
     view_id = _analysis_view_id(symbol, code, history, higher)
     shown, page_info = display_page(history, period_code, page)
     higher_count, higher_prior = await asyncio.to_thread(
@@ -732,7 +765,7 @@ async def chart_analysis(
     swings = await asyncio.to_thread(lambda: find_swings(history.reset_index(names="datetime")))
     figure = await asyncio.to_thread(
         lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
-                              higher_prior, swings, page=page),
+                              higher_prior, swings, page=page, recent_candidate=recent["candidate"] if recent else None),
     )
     if view_id != _analysis_view_id(symbol, code, history, higher):
         view_id = None
@@ -779,6 +812,7 @@ async def chart_analysis(
             "weekly_bars": higher_bars if code == "D" else 0,
             "hypotheses": [item.to_dict() for item in counts],
             "wave_points": describe_wave_points(counts, history, code),
+            "recent_wave": _recent_public(recent, history, code),
             "scenario_panel": panel,
             "reconstruction": reconstruction,
             "overlay": _overlay(counts, history),
@@ -808,6 +842,7 @@ async def chart_figure_window(
         raise _bad_choice(exc) from exc
     history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
     counts, higher, found, higher_count = await asyncio.to_thread(analyze_chart, symbol, history, code)
+    recent = await asyncio.to_thread(_recent_for_chart, history, code, found)
     view_id = _analysis_view_id(symbol, code, history, higher)
     shown, _page_info = display_page(history, period_code, page)
     higher_count, higher_prior = await asyncio.to_thread(
@@ -815,7 +850,7 @@ async def chart_figure_window(
     )
     figure = await asyncio.to_thread(
         lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
-                              higher_prior, page=page),
+                              higher_prior, page=page, recent_candidate=recent["candidate"] if recent else None),
     )
     if view_id != _analysis_view_id(symbol, code, history, higher):
         view_id = None

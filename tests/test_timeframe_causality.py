@@ -11,7 +11,7 @@ def _candles(index):
     return pd.DataFrame({"open": 100., "high": 101., "low": 99., "close": 100., "volume": 1.}, index=index)
 
 
-@pytest.mark.parametrize("timeframe", ["1H", "2H", "4H"])
+@pytest.mark.parametrize("timeframe", ["1H", "2H", "4H", "8H"])
 def test_intraday_weekly_context_never_reads_unclosed_daily_candle(monkeypatch, timeframe):
     daily = _candles(pd.bdate_range("2026-12-07", "2026-12-18"))
     intraday = _candles(pd.to_datetime(["2026-12-18 10:00:00"]))

@@ -93,6 +93,33 @@ def clip_to_window(xs, ys, labels, left, right, *, keep_neighbors: bool = True):
     return [xs[i] for i in chosen], [ys[i] for i in chosen], [labels[i] for i in chosen], outside
 
 
+def add_recent_count(figure, count: WaveCount | None, analysis: pd.DataFrame) -> bool:
+    """Отдельная выключенная разметка; не добавляет целей, канала или вероятностей."""
+    if count is None or count.role != "recent" or count.status != "developing" or len(count.points) < 3:
+        return False
+    candles = next((trace for trace in figure.data if trace.name == "Свечи"), None)
+    if candles is None or candles.x is None or len(candles.x) == 0:
+        return False
+    left, right = pd.Timestamp(candles.x[0]), pd.Timestamp(candles.x[-1])
+    xs = [_stamp(point, analysis) for point in count.points]
+    ys = [float(point["price"]) for point in count.points]
+    xs, ys, labels, _ = clip_to_window(xs, ys, point_labels(count), left, right)
+    if not xs:
+        return False
+    figure.add_trace(
+        go.Scatter(
+            x=xs, y=ys, mode="lines+markers+text", text=labels, textposition=swing_label_positions(ys),
+            textfont={"color": "#c4b5fd", "size": 14}, name="Предварительная разметка",
+            visible=False, showlegend=False, cliponaxis=True,
+            line={"width": 2, "dash": "dot", "color": "#c4b5fd"},
+            marker={"size": 8, "color": "#c4b5fd"},
+            hovertemplate="Предварительная гипотеза; структура не подтверждена<extra></extra>",
+        ),
+        row=1, col=1,
+    )
+    return True
+
+
 def _ru_price(value: float) -> str:
     return f"{float(value):.2f}".replace(".", ",")
 

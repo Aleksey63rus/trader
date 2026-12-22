@@ -14,7 +14,7 @@ def candles(times):
                          "volume": values, "value": values, "source": "ISS"}, index=index)
 
 
-@pytest.mark.parametrize("size", [2, 4])
+@pytest.mark.parametrize("size", [2, 4, 8])
 def test_every_closed_hour_is_used_once_without_crossing_gaps_or_days(size):
     frame = candles(["2026-12-18 06:00", "2026-12-18 07:00", "2026-12-18 08:00",
                      "2026-12-18 10:00", "2026-12-18 11:00", "2026-12-18 12:00",
@@ -53,6 +53,21 @@ def test_older_asof_does_not_use_later_hour_prices(monkeypatch):
     pd.testing.assert_frame_equal(before, after)
     assert before.index.tolist() == [pd.Timestamp("2026-12-18 06:00")]
     assert before.iloc[0].period_end == pd.Timestamp("2026-12-18 10:00")
+
+
+def test_8h_weekend_prefix_is_unchanged_by_future_sunday_prices():
+    friday = pd.date_range("2026-12-18 10:00", periods=8, freq="h")
+    saturday = pd.date_range("2026-12-19 09:00", periods=8, freq="h")
+    sunday = pd.date_range("2026-12-20 09:00", periods=8, freq="h")
+    source = candles(friday.append(saturday).append(sunday))
+    cutoff = pd.Timestamp("2026-12-20 00:00")
+    before = aggregate_hours(source, 8, cutoff=cutoff)
+    changed = source.copy()
+    changed.loc[sunday, ["open", "high", "low", "close", "volume"]] *= 3
+    after = aggregate_hours(changed, 8, cutoff=cutoff)
+    pd.testing.assert_frame_equal(before, after)
+    assert before.index.tolist() == [friday[0], saturday[0]]
+    assert before.iloc[-1].source_hours == 8
 
 
 def test_future_duplicate_hour_cannot_change_earlier_aggregation():
