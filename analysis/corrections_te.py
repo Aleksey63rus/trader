@@ -176,18 +176,19 @@ def evaluate_zigzag(
     failed = False
     if len(points) >= 3:
         kind = points[2].kind
-        ok = _not_beyond(points[2].price, points[0].price, kind)
+        ok = _not_beyond(points[2].price, points[0].price, kind) and _shadow_holds(df, points[1].idx, points[2].idx, kind, points[0].price)
         rules.append(_rule("b_not_beyond_a_start", "PASS" if ok else "FAIL"))
         failed = not ok
     else:
         rules.append(_rule("b_not_beyond_a_start", "UNKNOWN"))
     if len(points) >= 4:
-        ok = _passed(points[3].price, points[1].price, points[3].kind)
+        ok = _passed(points[3].price, points[1].price, points[3].kind) or _shadow_passes(df, points[2].idx, points[3].idx, points[3].kind, points[1].price)
         rules.append(_rule("c_passes_a_end", "PASS" if ok else "FAIL"))
         failed = failed or not ok
     else:
         rules.append(_rule("c_passes_a_end", "UNKNOWN"))
     rules.extend(_children(points, fine_swings, df, direction, check_children, flat=False))
+    failed = failed or any(item["result"] == "FAIL" for item in rules)
     status = "invalid" if failed else ("complete" if len(points) >= 4 else "developing")
     names = {1: "A", 2: "B", 3: "C", 4: "C"}
     current = names[min(len(points), 4)]
@@ -256,6 +257,7 @@ def evaluate_flat(
             return None
         failed = False
     rules.extend(_children(points, fine_swings, df, direction, check_children, flat=True))
+    failed = failed or any(item["result"] == "FAIL" for item in rules)
     status = "invalid" if failed else ("complete" if len(points) >= 4 else "developing")
     return _count(
         points,
@@ -382,7 +384,7 @@ def _children(
             continue
         inside = [point for point in fine_swings if points[left].idx <= point.idx <= points[right].idx]
         if name == "b_internal":
-            rules.append(_rule(name, _corrective_leg(inside)))
+            rules.append(_rule(name, _flat_b(inside) if flat else _corrective_leg(inside)))
         elif flat and name == "a_internal":
             rules.append(_rule(name, _flat_a(inside, df)))
         else:
@@ -416,6 +418,39 @@ def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None, role: str = "
     if any(item["result"] == "UNKNOWN" for item in hard):
         return "UNKNOWN"
     return "PASS"
+
+
+def _shadow_holds(df: pd.DataFrame | None, start_idx: int, end_idx: int, kind: str, level: float) -> bool:
+    """Тень волны B или X не проходит начало. Без свечей остаётся проверка точки."""
+    if df is None or end_idx < start_idx or end_idx >= len(df):
+        return True
+    window = df.iloc[start_idx : end_idx + 1]
+    if window.empty:
+        return True
+    if kind == "LOW":
+        return float(window["low"].min()) >= level
+    return float(window["high"].max()) <= level
+
+
+def _shadow_passes(df: pd.DataFrame | None, start_idx: int, end_idx: int, kind: str, level: float) -> bool:
+    """Тень волны C или Y проходит конец, даже если точка свинга его не отметила."""
+    if df is None or end_idx < start_idx or end_idx >= len(df):
+        return False
+    window = df.iloc[start_idx : end_idx + 1]
+    if window.empty:
+        return False
+    if kind == "LOW":
+        return float(window["low"].min()) < level
+    return float(window["high"].max()) > level
+
+
+def _flat_b(points: list[SwingPoint]) -> str:
+    """Волна B плоскости — зигзаг, двойной зигзаг или редко плоскость. Треугольник запрещён."""
+    if len(points) == 6:
+        triangle = evaluate_triangle(points, atr=1.0, check_children=False)
+        if triangle is not None and triangle.status == "complete":
+            return "FAIL"
+    return _corrective_leg(points)
 
 
 def _flat_a(points: list[SwingPoint], df: pd.DataFrame | None) -> str:
@@ -626,13 +661,17 @@ def evaluate_double_zigzag(
     rules = []
     failed = False
     if len(points) >= 3:
-        ok = _not_beyond(points[2].price, points[0].price, points[2].kind)
+        ok = _not_beyond(points[2].price, points[0].price, points[2].kind) and _shadow_holds(
+            df, points[1].idx, points[2].idx, points[2].kind, points[0].price
+        )
         rules.append(_rule("x_not_beyond_w_start", "PASS" if ok else "FAIL"))
         failed = not ok
     else:
         rules.append(_rule("x_not_beyond_w_start", "UNKNOWN"))
     if len(points) >= 4:
-        ok = _passed(points[3].price, points[1].price, points[3].kind)
+        ok = _passed(points[3].price, points[1].price, points[3].kind) or _shadow_passes(
+            df, points[2].idx, points[3].idx, points[3].kind, points[1].price
+        )
         rules.append(_rule("y_passes_w_end", "PASS" if ok else "FAIL"))
         failed = failed or not ok
     else:

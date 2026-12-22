@@ -240,7 +240,7 @@ def _leg_form(inside: list[SwingPoint], allow_impulse: bool) -> str:
 
     zigzag = _zigzag_leg(inside)
     impulse = "UNKNOWN"
-    if allow_impulse and len(inside) == 6:
+    if len(inside) == 6:
         checked = evaluate_impulse(inside, inside, None, fine_swings=None, developing_tail=False, depth=1)
         if checked is not None and checked.status == "complete" and not any(
             item["result"] == "FAIL" for item in checked.rule_results if not item["rule"].endswith("_internal")
@@ -248,7 +248,16 @@ def _leg_form(inside: list[SwingPoint], allow_impulse: bool) -> str:
             impulse = "PASS"
         elif checked is not None and any(item["result"] == "FAIL" for item in checked.rule_results if not item["rule"].endswith("_internal")):
             impulse = "FAIL"
-    if impulse == "PASS":
+    # Корректирующее звено диагонали и любая волна конечной диагонали — зигзаг, не импульс и не треугольник.
+    if not allow_impulse and impulse == "PASS":
+        return "FAIL"
+    if len(inside) == 6:
+        from analysis.corrections_te import evaluate_triangle
+
+        triangle = evaluate_triangle(inside, atr=1.0, check_children=False)
+        if triangle is not None and triangle.status == "complete" and zigzag != "PASS" and impulse != "PASS":
+            return "FAIL"
+    if allow_impulse and impulse == "PASS":
         return "5"
     if zigzag == "PASS":
         return "3"
