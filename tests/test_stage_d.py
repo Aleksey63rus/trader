@@ -216,6 +216,36 @@ def test_confirmed_diagonals_and_rejected_leading_sequence() -> None:
     assert ("3", "5", "3") not in _LEADING_SEQUENCES
 
 
+def test_diagonal_wave_end_must_be_the_interval_extreme() -> None:
+    points = _leading_up()
+    index = pd.date_range("2024-01-01", periods=51, freq="D")
+    highs = [120.0] * 51
+    lows = [120.0] * 51
+    bounds = ((100.0, 130.0), (115.0, 130.0), (115.0, 140.0), (128.0, 140.0), (128.0, 145.0))
+    for wave_no, (low, high) in enumerate(bounds):
+        start = points[wave_no].idx
+        end = points[wave_no + 1].idx
+        for idx in range(start, end + 1):
+            lows[idx] = low
+            highs[idx] = high
+    lows[35] = 110.0
+    frame = pd.DataFrame(
+        {"open": 120.0, "high": highs, "low": lows, "close": 120.0, "volume": 1.0},
+        index=index,
+    )
+    checked = evaluate_diagonal(points, points, frame, kind="leading", developing_tail=False)
+    assert checked is not None and checked.status == "invalid"
+    assert any(item["rule"] == "w4_end_extreme" and item["result"] == "FAIL" for item in checked.rule_results)
+    from analysis.te_checklist import evaluate_checklist
+
+    labeled = evaluate_diagonal(points, kind="leading", developing_tail=False)
+    assert labeled is not None
+    labeled.points[4]["price"] = 132.0
+    result = evaluate_checklist(labeled)
+    overlap = next(item for item in result["items"] if "зону 1" in item["label"])
+    assert overlap["result"] == "FAIL"
+
+
 def test_touch_counts_as_overlap_for_impulse_and_diagonal() -> None:
     points = _leading_up()
     points[4] = _sp(40, 130, "LOW")

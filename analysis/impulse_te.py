@@ -358,7 +358,7 @@ def _child_impulse(points: list[SwingPoint], df: pd.DataFrame | None, direction:
     if len(points) < 6:
         return "UNKNOWN"
     window = points[:6] if points[0].kind == ("LOW" if direction == "UP" else "HIGH") else points[1:7]
-    if len(window) < 6:
+    if len(window) < 6 or window[-1].idx != points[-1].idx:
         return "UNKNOWN"
     checked = evaluate_impulse(window, window, df, fine_swings=None, developing_tail=False, depth=1)
     if checked is None:

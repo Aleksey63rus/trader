@@ -2,7 +2,8 @@
 
 Текст пунктов записан с живой страницы. Нарушение пункта отменяет вариант.
 Пункт о внутреннем составе остаётся непроверенным, если подволны не видны:
-для импульса страница допускает вид «палки».
+для импульса страница допускает вид «палки». Непроверенный пункт не делает
+чек-лист пройденным и не красит волну зелёным.
 """
 from __future__ import annotations
 
@@ -321,21 +322,24 @@ def _diagonal_items(count: WaveCount, labels: tuple[str, ...], *, ending: bool) 
         items.append(_item(labels[shift + 1], "UNKNOWN"))
 
     if len(prices) >= 3:
-        items.append(_item(labels[shift + 2], "PASS" if _holds(direction, prices[2], prices[0]) else "FAIL"))
+        extreme = _range_extreme(count, 2, direction == "DOWN")
+        held = _holds(direction, prices[2], prices[0]) and (extreme is None or _holds(direction, extreme, prices[0]))
+        items.append(_item(labels[shift + 2], "PASS" if held else "FAIL"))
     else:
         items.append(_item(labels[shift + 2], _from_rule(rules, "w2_holds_w1_start")))
 
     if len(prices) >= 5:
-        items.append(_item(labels[shift + 3], "PASS" if _retraces_less(direction, prices[4], prices[2]) else "FAIL"))
+        extreme = _range_extreme(count, 4, direction == "DOWN")
+        held = _retraces_less(direction, prices[4], prices[2]) and (
+            extreme is None or _retraces_less(direction, extreme, prices[2])
+        )
+        items.append(_item(labels[shift + 3], "PASS" if held else "FAIL"))
     else:
         items.append(_item(labels[shift + 3], _from_rule(rules, "w4_holds_before_w2_end")))
 
     if len(prices) >= 5:
-        extreme = _range_extreme(count, 4, direction == "DOWN")
-        overlap = _enters_zone(direction, prices[4], prices[1]) or (
-            extreme is not None and _enters_zone(direction, extreme, prices[1])
-        )
-        items.append(_item(labels[shift + 4], "PASS" if overlap else "FAIL"))
+        # Заход в зону 1 считается по концу волны 4, а не по пропущенному экстремуму внутри участка.
+        items.append(_item(labels[shift + 4], "PASS" if _enters_zone(direction, prices[4], prices[1]) else "FAIL"))
     else:
         items.append(_item(labels[shift + 4], _from_rule(rules, "w4_overlaps_w1")))
 
@@ -496,9 +500,7 @@ def evaluate_checklist(count: WaveCount) -> dict:
             items = _flat_items(count, labels)
     if any(item["result"] == "FAIL" for item in items) or count.status == "invalid":
         verdict = "fail"
-    elif count.status == "complete" and all(item["result"] in {"PASS", "UNKNOWN"} for item in items) and all(
-        item["result"] == "PASS" for item in items if not _is_internal_label(item["label"])
-    ):
+    elif count.status == "complete" and items and all(item["result"] == "PASS" for item in items):
         verdict = "pass"
     else:
         verdict = "open"
@@ -551,8 +553,8 @@ def checklist_note(count: WaveCount | None) -> str:
     if result["verdict"] == "fail":
         return "Чек-лист TE не пройден: " + "; ".join(failed)
     if result["verdict"] == "pass":
-        open_items = [item["label"] for item in result["items"] if item["result"] == "UNKNOWN"]
-        if open_items:
-            return "Чек-лист TE пройден по видимым правилам. Подволны не видны: " + "; ".join(open_items)
         return "Чек-лист TE пройден, волна зелёная."
+    open_items = [item["label"] for item in result["items"] if item["result"] == "UNKNOWN"]
+    if open_items:
+        return "Чек-лист TE не доказан, волна не зелёная. Не проверено: " + "; ".join(open_items)
     return "Чек-лист TE ещё не закрыт: модель не завершена или часть правил пока нельзя проверить."

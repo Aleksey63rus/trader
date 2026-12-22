@@ -38,8 +38,9 @@ def test_up_impulse_passes_visible_rules() -> None:
     checked = evaluate_impulse(points, points, None, developing_tail=False)
     assert checked is not None and checked.status == "complete"
     result = evaluate_checklist(checked)
-    assert result["verdict"] == "pass"
+    assert result["verdict"] == "open"
     assert all(item["result"] != "FAIL" for item in result["items"])
+    assert any(item["result"] == "UNKNOWN" for item in result["items"])
 
 
 def test_wave4_touching_wave1_fails_impulse_checklist() -> None:
@@ -54,22 +55,22 @@ def test_down_zigzag_requires_c_to_break_a_low() -> None:
     held = _count("zigzag", [150, 120, 140, 125], "DOWN")
     broken = _count("zigzag", [150, 120, 140, 110], "DOWN")
     assert evaluate_checklist(held)["verdict"] == "fail"
-    assert evaluate_checklist(broken)["verdict"] == "pass"
+    assert evaluate_checklist(broken)["verdict"] == "open"
 
 
 def test_guide_triangle_types_pass_and_broken_bounds_fail() -> None:
     contracting = _count("triangle", [160, 140, 155, 145, 152, 148], "DOWN")
     expanding = _count("triangle", [160, 140, 155, 130, 165, 120], "DOWN")
     broken = _count("triangle", [160, 140, 155, 130, 150, 148], "DOWN")
-    assert evaluate_checklist(contracting)["verdict"] == "pass"
-    assert evaluate_checklist(expanding)["verdict"] == "pass"
+    assert evaluate_checklist(contracting)["verdict"] == "open"
+    assert evaluate_checklist(expanding)["verdict"] == "open"
     assert evaluate_checklist(broken)["verdict"] == "fail"
 
 
 def test_regular_flat_uses_guide_rules_not_expanded_flat_tab() -> None:
     regular = _count("regular_flat", [150, 130, 149, 131], "DOWN")
     shallow = _count("regular_flat", [150, 130, 140, 131], "DOWN")
-    assert evaluate_checklist(regular)["verdict"] == "pass"
+    assert evaluate_checklist(regular)["verdict"] == "open"
     assert evaluate_checklist(shallow)["verdict"] == "fail"
 
 
@@ -113,6 +114,11 @@ def test_chart_colors_pass_green_and_fail_red() -> None:
         index=index,
     )
     passed = _count("impulse", [100, 120, 108, 150, 130, 165], "UP")
+    passed.rule_results = [
+        {"rule": "w1_internal", "result": "PASS"},
+        {"rule": "w3_internal", "result": "PASS"},
+        {"rule": "w5_internal", "result": "PASS"},
+    ]
     failed = _count("impulse", [100, 120, 108, 150, 120, 165], "UP")
     failed.role = "rejected"
     failed.status = "invalid"
@@ -126,3 +132,11 @@ def test_chart_colors_pass_green_and_fail_red() -> None:
     red_line = next(trace for trace in red.data if str(trace.name).startswith("Непрошедший"))
     assert green_line.line.color == PASS_COLOR
     assert red_line.line.color == FAIL_COLOR
+    unproven = _count("impulse", [100, 120, 108, 150, 130, 165], "UP")
+    for point, stamp in zip(unproven.points, index):
+        point["timestamp"] = str(stamp.date())
+        point["idx"] = int(frame.index.get_loc(stamp))
+    open_figure = build_figure("SBER", frame, frame, [unproven], [], source="test")
+    open_line = next(trace for trace in open_figure.data if str(trace.name).startswith("Основной"))
+    assert open_line.line.color != PASS_COLOR
+    assert evaluate_checklist(unproven)["verdict"] == "open"

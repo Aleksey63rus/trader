@@ -151,9 +151,9 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     )
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
-    chosen = select_hypotheses(prefer_latest_swing(
+    chosen = select_hypotheses(prefer_proven(prefer_latest_swing(
         rank_counts(chosen, last_price=last_price, mode=rank_mode), latest_swing,
-    ))
+    )))
     report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
     report["rank_mode"] = rank_mode
     LAST_BEST_CORRECTION.clear()
@@ -299,7 +299,9 @@ def publish_hypotheses(
         report["inspect_limit_hit"] = inspect_limit_hit
         report["recent_inspected"] = recent_inspected
         report["latest_swing"] = latest_swing
-    ordered = prefer_latest_swing(rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing)
+    ordered = prefer_proven(prefer_latest_swing(
+        rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing,
+    ))
     return select_hypotheses(ordered, limit)
 
 
@@ -508,6 +510,13 @@ def prefer_latest_swing(counts: list[WaveCount], swing: dict | None) -> list[Wav
     current = [count for count in counts if _ends_at_swing(count, swing)]
     older = [count for count in counts if not _ends_at_swing(count, swing)]
     return current + older
+
+
+def prefer_proven(counts: list[WaveCount]) -> list[WaveCount]:
+    """Доказанный чек-лист выше недоказанного. Более поздняя точка этого не отменяет."""
+    proven = [count for count in counts if count.checklist_verdict == "pass"]
+    rest = [count for count in counts if count.checklist_verdict != "pass"]
+    return proven + rest
 
 
 def _unlabeled(symbol: str, timeframe: str, degree: str, quality: str) -> WaveCount:

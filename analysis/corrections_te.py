@@ -369,7 +369,10 @@ def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None, role: str = "
     from analysis.diagonal_te import evaluate_diagonal
     from analysis.impulse_te import evaluate_impulse
 
-    checked = evaluate_impulse(points[:6], points[:6], df, fine_swings=None, developing_tail=False, depth=1)
+    window = points[:6]
+    if window[-1].idx != points[-1].idx:
+        return "UNKNOWN"
+    checked = evaluate_impulse(window, window, df, fine_swings=None, developing_tail=False, depth=1)
     if checked is None:
         return "UNKNOWN"
     hard = [item for item in checked.rule_results if item["rule"] in _HARD_IMPULSE or item["rule"].endswith("_motive_extreme")]
@@ -379,7 +382,7 @@ def _motive_leg(points: list[SwingPoint], df: pd.DataFrame | None, role: str = "
         if other or not overlap:
             return "FAIL"
         kind = "leading" if role == "A" else "ending"
-        diagonal = evaluate_diagonal(points[:6], points[:6], df, kind=kind, developing_tail=False, depth=1, parent_role=role)
+        diagonal = evaluate_diagonal(window, window, df, kind=kind, developing_tail=False, depth=1, parent_role=role)
         if diagonal is None or any(item["result"] == "FAIL" for item in diagonal.rule_results):
             return "UNKNOWN"
         return "PASS" if diagonal.structure_confirmed else "UNKNOWN"
@@ -406,7 +409,10 @@ def _zigzag_leg(points: list[SwingPoint]) -> str:
     """Только зигзаг, без вложенных детей. Плоскость здесь не подходит."""
     if len(points) < 4:
         return "UNKNOWN"
-    zigzag = evaluate_zigzag(points[:4], points[:4], None, check_children=False)
+    # Первые четыре точки не доказывают всё звено, если дальше есть ещё развороты.
+    if len(points) > 4:
+        return "UNKNOWN"
+    zigzag = evaluate_zigzag(points, points, None, check_children=False)
     if zigzag is None:
         return "UNKNOWN"
     if zigzag.status == "invalid":
@@ -420,10 +426,12 @@ def _corrective_leg(points: list[SwingPoint]) -> str:
     zigzag = _zigzag_leg(points)
     if zigzag == "PASS":
         return "PASS"
-    flat = evaluate_flat(points[:4], points[:4], None, check_children=False)
+    if len(points) > 4:
+        return "UNKNOWN"
+    flat = evaluate_flat(points, points, None, check_children=False)
     if flat and flat.status == "complete":
         return "PASS"
-    regular = evaluate_regular_flat(points[:4], points[:4], None, check_children=False)
+    regular = evaluate_regular_flat(points, points, None, check_children=False)
     if regular and regular.status == "complete":
         return "PASS"
     if len(points) >= 6:
@@ -445,7 +453,9 @@ def _double_zigzag_leg(points: list[SwingPoint]) -> str:
     """Звено треугольника может быть двойным зигзагом. Неполный набор точек не отказ."""
     if len(points) < 4:
         return "UNKNOWN"
-    checked = evaluate_double_zigzag(points[:4], points[:4], None, check_children=False)
+    if len(points) > 4:
+        return "UNKNOWN"
+    checked = evaluate_double_zigzag(points, points, None, check_children=False)
     if checked is None:
         return "UNKNOWN"
     if checked.status == "invalid":
@@ -460,8 +470,8 @@ def _triangle_leg(points: list[SwingPoint], *, allow_nested_triangle: bool) -> s
         return "FAIL"
     if _zigzag_leg(points) == "PASS" or _double_zigzag_leg(points) == "PASS":
         return "PASS"
-    if allow_nested_triangle and len(points) >= 6:
-        nested = evaluate_triangle(points[:6], atr=1.0, check_children=False)
+    if allow_nested_triangle and len(points) == 6:
+        nested = evaluate_triangle(points, atr=1.0, check_children=False)
         if nested is not None and nested.status == "complete":
             return "PASS"
     return "UNKNOWN"

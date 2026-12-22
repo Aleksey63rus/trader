@@ -90,6 +90,18 @@ def evaluate_diagonal(
             failed = True
 
     tail = ranges[-1] if ranges and int(ranges[-1]["wave"]) == len(points) else None
+    # Конец волны — экстремум своего участка. Иначе подпись пропускает настоящий разворот.
+    for wave_no in range(1, len(points)):
+        if wave_no > len(ranges):
+            break
+        wave = ranges[wave_no - 1]
+        end = points[wave_no]
+        if end.kind == "HIGH" and wave["high"] > end.price + 1e-9:
+            add(f"w{wave_no}_end_extreme", "FAIL")
+        elif end.kind == "LOW" and wave["low"] < end.price - 1e-9:
+            add(f"w{wave_no}_end_extreme", "FAIL")
+        else:
+            add(f"w{wave_no}_end_extreme", "PASS")
     if len(points) >= 3:
         extreme = ranges[1]["low"] if direction == "UP" else ranges[1]["high"]
         orthodox_ok = _cmp_beyond(direction, points[2].price, points[0].price, strict=False)
@@ -116,7 +128,7 @@ def evaluate_diagonal(
         extreme = ranges[3]["low"] if direction == "UP" else ranges[3]["high"]
         holds = _cmp_beyond(direction, points[4].price, points[2].price, strict=True) and _cmp_beyond(direction, extreme, points[2].price, strict=True)
         add("w4_holds_before_w2_end", "PASS" if holds else "FAIL")
-        overlap = _enters_zone(direction, points[4].price, points[1].price) or _enters_zone(direction, extreme, points[1].price)
+        overlap = _enters_zone(direction, points[4].price, points[1].price) and _enters_zone(direction, extreme, points[1].price)
         add("w4_overlaps_w1", "PASS" if overlap else "FAIL")
     elif len(points) == 4 and developing_tail and tail is not None:
         extreme = tail["low"] if direction == "UP" else tail["high"]
@@ -228,8 +240,8 @@ def _leg_form(inside: list[SwingPoint], allow_impulse: bool) -> str:
 
     zigzag = _zigzag_leg(inside)
     impulse = "UNKNOWN"
-    if allow_impulse and len(inside) >= 6:
-        checked = evaluate_impulse(inside[:6], inside[:6], None, fine_swings=None, developing_tail=False, depth=1)
+    if allow_impulse and len(inside) == 6:
+        checked = evaluate_impulse(inside, inside, None, fine_swings=None, developing_tail=False, depth=1)
         if checked is not None and checked.status == "complete" and not any(
             item["result"] == "FAIL" for item in checked.rule_results if not item["rule"].endswith("_internal")
         ):
