@@ -28,7 +28,7 @@ def _passed(count: WaveCount) -> int:
 
 def rank_reason(primary: WaveCount | None, alternate: WaveCount | None) -> str:
     if primary is None or primary.status == "unlabeled":
-        return "Основной счёт не выбран: подходящая модель пока не найдена."
+        return "Основной счёт не выбран: подходящая модель не найдена в пределах выполненного поиска."
     if alternate is None:
         return "Запасного счёта нет. Основной вариант стоит один."
     reasons = []
@@ -57,7 +57,7 @@ def rank_reason(primary: WaveCount | None, alternate: WaveCount | None) -> str:
         reasons.append("счета близки, порядок задан устойчивым сравнением точек")
     return (
         f"Основной счёт — {pattern_ru(primary.pattern)}, {direction_ru(primary.direction)}. "
-        f"Выше запасного, потому что {', '.join(reasons)}. Балл не является вероятностью."
+        f"При сопоставлении вариантов: {', '.join(reasons)}. Это не полное объяснение порядка; балл не является вероятностью."
     )
 
 

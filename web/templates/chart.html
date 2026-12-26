@@ -134,6 +134,11 @@
     <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
     <div class="card" id="wave-summary" aria-live="polite" hidden></div>
     <div class="card" id="recent-summary" aria-live="polite" hidden></div>
+    <div class="card" id="search-evidence-card" aria-live="polite" hidden>
+      <strong>Ограничения поиска</strong>
+      <p id="search-evidence-summary"></p>
+      <details><summary>Проверенные правила и отказы</summary><div id="search-evidence-lines"></div></details>
+    </div>
     <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются. Зелёная разметка означает, что проверенные пункты не нарушены; она не подтверждает внутреннее строение модели целиком.</div>
     <div class="card warn">Кластер Фибоначчи объединяет уровни разных построений. Его наличие не подтверждает разворот и не является оценкой вероятности. После исправления кластеров порядок вариантов мог измениться; качество нового порядка ещё не проверено. <a href="/te-guide#differences">Подробнее</a></div>
     <details class="card" id="wave-notes-box">
@@ -654,7 +659,26 @@ function applyToggles() {
 }
 function writeNotes(payload) {
   const box = document.getElementById('wave-notes');
-  if (!payload) { box.textContent = ''; return; }
+  const evidenceCard = document.getElementById('search-evidence-card');
+  if (!payload) { box.textContent = ''; evidenceCard.hidden = true; return; }
+  const evidence = payload.search_explanation;
+  evidenceCard.hidden = false;
+  document.getElementById('search-evidence-summary').textContent = evidence && evidence.summary
+    ? evidence.summary : 'Подробности поиска для этого расчёта не сохранены.';
+  const evidenceLines = document.getElementById('search-evidence-lines');
+  evidenceLines.replaceChildren();
+  const evidenceText = [...(evidence && evidence.lines || [])];
+  if (evidence && evidence.rejected && evidence.rejected.length) {
+    evidenceText.push('Варианты, отклонённые при структурной проверке:');
+    evidenceText.push(...evidence.rejected);
+  } else if (evidence && evidence.available) {
+    evidenceText.push('Среди проверенных вариантов отказы не зафиксированы.');
+  }
+  for (const line of evidenceText) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = line;
+    evidenceLines.appendChild(paragraph);
+  }
   const overlay = payload.overlay || {};
   const review = payload.review || {};
   const lines = [

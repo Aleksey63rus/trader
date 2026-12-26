@@ -150,6 +150,12 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
         ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode, rejected=rejected,
         latest_swing=latest_swing,
     )
+    report["rejected_checked"] = [
+        {"pattern": item.pattern, "direction": item.direction, "current_wave": item.current_wave,
+         "points": deepcopy(item.points), "checklist_items": deepcopy(item.checklist_items),
+         "rule_results": deepcopy(item.rule_results)}
+        for item in rejected
+    ]
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
     chosen = select_hypotheses(prefer_harmony(prefer_proven(prefer_latest_swing(
@@ -295,11 +301,16 @@ def publish_hypotheses(
                 continue
             consider(count, recent=True)
     if report is not None:
+        recent_eligible = [count for count in live if latest_swing is not None and _ends_at_swing(count, latest_swing)]
         report["inspected"] = inspected
         report["inspect_cap"] = inspect_cap
         report["inspect_limit_hit"] = inspect_limit_hit
         report["recent_inspected"] = recent_inspected
         report["latest_swing"] = latest_swing
+        report["eligible_count"] = len(live)
+        report["unchecked_count"] = sum(id(count) not in seen for count in live)
+        report["recent_eligible_count"] = len(recent_eligible)
+        report["recent_unchecked_count"] = sum(id(count) not in seen for count in recent_eligible)
     ordered = prefer_harmony(prefer_proven(prefer_latest_swing(
         rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing,
     )))

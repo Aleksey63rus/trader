@@ -46,7 +46,7 @@ from analysis.chart_review import (
     stability_note,
     truncation_note,
 )
-from analysis.count_engine import LAST_BEST_CORRECTION, analyze, clear_htf_cache, prepare_search, publish_from_search
+from analysis.count_engine import LAST_BEST_CORRECTION, LAST_SEARCH, analyze, clear_htf_cache, prepare_search, publish_from_search
 from analysis.data_fingerprint import data_slice_id
 from analysis.combination_te import find_combinations
 from analysis.contour import FROZEN_DETAIL, is_active, is_frozen, is_stored
@@ -63,6 +63,7 @@ from analysis.labels_ru import direction_ru, pattern_ru
 from analysis.market_periods import calendar_weeks, closed_daily
 from analysis.models import WaveCount
 from analysis.recent_wave import analyze_recent_wave
+from analysis.search_explain import explain_search
 from analysis.mtf import htf_alignment
 from analysis.scenario_panel import build_scenario_panel
 from analysis.swing_detector import find_swings
@@ -235,6 +236,7 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
                     found = prepared["found"]
                     higher_count = prepared["htf_count"]
                 extra = deepcopy(LAST_BEST_CORRECTION)
+                extra["_search_report"] = deepcopy(LAST_SEARCH) if prepared is not None else None
                 extra["_calculated_at"] = str(pd.Timestamp.now(tz="Europe/Moscow").tz_localize(None))
                 extra["_from_cache"] = False
                 result = {
@@ -264,6 +266,7 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
     _ANALYSIS_TIMING[key] = stamp
     extra.pop("_calculated_at", None)
     extra.pop("_from_cache", None)
+    extra.pop("_search_report", None)
     LAST_BEST_CORRECTION.clear()
     LAST_BEST_CORRECTION.update(extra)
     return job["result"]["counts"], job["result"]["higher"]
@@ -291,7 +294,10 @@ def load_symbol_frame(symbol: str, bars: int = 220):
 
 
 def _require_working_symbol(symbol: str) -> str:
-    ticker = normalize_symbol(symbol)
+    try:
+        ticker = normalize_symbol(symbol)
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
     if not is_active(ticker):
         detail = FROZEN_DETAIL if is_frozen(ticker) or is_stored(ticker) else "Этого инструмента нет в рабочем списке."
         raise HTTPException(status_code=404, detail=detail)
@@ -306,6 +312,14 @@ def _analysis_timing(symbol: str, timeframe: str, history: pd.DataFrame, higher)
     times = series_times(symbol, history, timeframe=timeframe)
     stamp = calculation_stamp(extra.get("_calculated_at"), from_cache=extra.get("_from_cache"))
     return {**times, **stamp, "versions": current_versions()}
+
+
+def _search_explanation(symbol: str, timeframe: str, history: pd.DataFrame, higher, counts) -> dict:
+    key = _analysis_key(symbol, timeframe, history, higher=higher)
+    job = job_status(key)
+    result = job.get("result") or {}
+    report = (result.get("extra") or {}).get("_search_report")
+    return explain_search(report, counts)
 
 
 def _load(symbol: str, timeframe: str, as_of: str | None) -> tuple[pd.DataFrame, str]:
@@ -466,7 +480,7 @@ def _review(
     chains = _cached_chains(symbol, history, timeframe, period, counts, found, shown=shown)
     previous = prior_note(chains[0], display_left=shown.index[0] if len(shown) and chains else None) if chains else ""
     if not previous:
-        previous = "Перед текущим счётом завершённая модель на этом интервале не сложилась."
+        previous = "В найденном наборе предыдущая завершённая модель не найдена; более ранний поиск отдельно не выполнялся."
     return {
         "degree": (
             f"Степень на этом интервале: {degree_ru(primary.degree)}. "
@@ -868,6 +882,7 @@ async def chart_analysis(
             "weekly_bars": higher_bars if code == "D" else 0,
             "hypotheses": [item.to_dict() for item in counts],
             "wave_points": describe_wave_points(counts, history, code),
+            "search_explanation": _search_explanation(symbol, code, history, higher, counts),
             "recent_wave": _recent_public(recent, history, code),
             "scenario_panel": panel,
             "reconstruction": reconstruction,

@@ -545,7 +545,7 @@ def wave_line_color(count: WaveCount, *, primary: bool) -> str:
 
 def checklist_note(count: WaveCount | None) -> str:
     if count is None or count.status == "unlabeled":
-        return "Чек-лист TE: подходящий вариант не найден, волна отмечается красным, если есть непрошедшая разметка."
+        return "Чек-лист TE: подходящий вариант не найден в пределах выполненного поиска."
     result = evaluate_checklist(count)
     if result["verdict"] == "none":
         return ""

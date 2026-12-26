@@ -198,7 +198,7 @@ def prior_note(chain: list[WaveCount], *, display_left=None) -> str:
         text += f"; раньше ещё {len(chain) - len(shown)}, начиная с {earliest}"
     text += "."
     if display_left is not None and not _starts_before(chain[-1], display_left):
-        text += " Дальше влево завершённая модель на этом интервале не сложилась."
+        text += " Дальше влево цепочка не показана; это не доказывает отсутствия модели."
     return text
 
 
