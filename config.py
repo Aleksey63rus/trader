@@ -29,7 +29,7 @@ RULES_VERSION = "TE-2026-12-guide7"
 # Раздельные версии этапа 2. RULES_VERSION остаётся ключом текущей методики.
 TE_SOURCE_VERSION = "TE-2026-12"
 TE_RULES_VERSION = RULES_VERSION
-SEARCH_VERSION = "search-guide7-v1"
+SEARCH_VERSION = "search-guide7-v2-recent-complete"
 MARKET_DATA_VERSION = "market-data-closed-calendar-v1"
 STATISTICAL_PROTOCOL_VERSION = "level-until-event-v1"
 DATA_TIMEZONE = "Europe/Moscow"

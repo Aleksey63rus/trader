@@ -152,9 +152,16 @@ def explain_search(report: dict | None, counts: list) -> dict:
         f"{report['recent_inspected']}. Без структурной проверки осталось {unchecked}, "
         f"из них у последнего экстремума — {recent_left}. Это не число правильных или неверных моделей."
     )
+    if "completed_inspected" in report:
+        summary += (f" Очередь недавно завершённых импульсов проверила {report['completed_inspected']}; "
+                    f"в ней осталось непроверенных {report['completed_unchecked_count']}.")
     lines = []
     if report.get("inspect_cap") is not None:
         lines.append(f"Предел структурных проверок каждой очереди: {report['inspect_cap']}.")
+    if "completed_inspected" in report:
+        lines.append("Недавний завершённый импульс ищется у двух последних подтверждённых экстремумов; "
+                     "одному допущенному варианту выделяется место среди вариантов. "
+                     "Если порядок экстремумов в свече неизвестен, очередь не запускается.")
     if report.get("max_search_swings") is not None and report.get("max_skip_pivots") is not None:
         lines.append(
             f"Поиск импульсов: окно до {report['max_search_swings']} экстремумов, "

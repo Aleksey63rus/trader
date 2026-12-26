@@ -146,11 +146,12 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     report = dict(prepared["report"])
     last_price = float(frame["close"].iloc[-1])
     latest_swing = _latest_confirmed_swing(prepared.get("coarse") or [])
+    completed_swings = _recent_completed_swings(prepared.get("coarse") or [])
     ranked = rank_counts(found, last_price=last_price, mode=rank_mode)
     rejected: list[WaveCount] = []
     chosen = publish_hypotheses(
         ranked, fine, frame, atr, last_price=last_price, report=report, rank_mode=rank_mode, rejected=rejected,
-        latest_swing=latest_swing,
+        latest_swing=latest_swing, completed_swings=completed_swings,
     )
     report["rejected_checked"] = [
         {"pattern": item.pattern, "direction": item.direction, "current_wave": item.current_wave,
@@ -170,7 +171,7 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     final_steps.append(rank_snapshot("чек-лист", chosen))
     chosen = prefer_harmony(chosen)
     final_steps.append(rank_snapshot("гармония", chosen))
-    chosen = select_hypotheses(chosen)
+    chosen = _select_with_recent_completed(chosen, completed_swings, MAX_HYPOTHESES)
     final_steps.append(rank_snapshot("итог", chosen))
     report["rank_final_steps"] = final_steps
     report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
@@ -265,6 +266,7 @@ def publish_hypotheses(
     rank_mode: str = "score",
     rejected: list[WaveCount] | None = None,
     latest_swing: dict | None = None,
+    completed_swings: list[dict] | None = None,
 ) -> list[WaveCount]:
     """Идём по предварительному рейтингу. FAIL исключаем и берём следующую гипотезу."""
     from analysis.te_checklist import apply_checklist
@@ -272,6 +274,7 @@ def publish_hypotheses(
     accepted: list[WaveCount] = []
     inspected = 0
     recent_inspected = 0
+    completed_inspected = 0
     inspect_limit_hit = False
     blocked = {"combination_candidate", "complex_zigzag"}
     live = [
@@ -288,14 +291,16 @@ def publish_hypotheses(
     preliminary_positions = {id(c): index + 1 for index, c in enumerate(ranked)} if report is not None else {}
     preliminary: dict = {}
 
-    def consider(count: WaveCount, *, recent: bool = False) -> bool:
-        nonlocal inspected, recent_inspected
+    def consider(count: WaveCount, *, recent: bool = False, completed: bool = False) -> bool:
+        nonlocal inspected, recent_inspected, completed_inspected
         before = _rank_factors([count], last_price, latest_swing) if report is not None else {}
         _refresh_structure(count, fine, frame, atr)
         apply_checklist(count)
         if report is not None:
             preliminary[rank_id(count)] = {"position": preliminary_positions[id(count)], "factors": next(iter(before.values()))}
-        if recent:
+        if completed:
+            completed_inspected += 1
+        elif recent:
             recent_inspected += 1
         else:
             inspected += 1
@@ -323,12 +328,31 @@ def publish_hypotheses(
             if id(count) in seen or not _ends_at_swing(count, latest_swing):
                 continue
             consider(count, recent=True)
+    # Отдельная ограниченная очередь для завершённого импульса на одном из
+    # двух последних подтверждённых экстремумов. Старые модели не добираются.
+    completed_swings = completed_swings or []
+    for swing in completed_swings:
+        for count in live:
+            if completed_inspected >= inspect_cap:
+                break
+            if (id(count) in seen or count.pattern != "impulse" or count.status != "complete"
+                    or not _ends_at_swing(count, swing)):
+                continue
+            consider(count, completed=True)
+        if completed_inspected >= inspect_cap:
+            break
     if report is not None:
         recent_eligible = [count for count in live if latest_swing is not None and _ends_at_swing(count, latest_swing)]
         report["inspected"] = inspected
         report["inspect_cap"] = inspect_cap
         report["inspect_limit_hit"] = inspect_limit_hit
         report["recent_inspected"] = recent_inspected
+        report["completed_inspected"] = completed_inspected
+        report["completed_swings"] = completed_swings
+        completed_eligible = [c for c in live if c.pattern == "impulse" and c.status == "complete"
+                              and any(_ends_at_swing(c, s) for s in completed_swings)]
+        report["completed_eligible_count"] = len(completed_eligible)
+        report["completed_unchecked_count"] = sum(id(c) not in seen for c in completed_eligible)
         report["latest_swing"] = latest_swing
         report["eligible_count"] = len(live)
         report["unchecked_count"] = sum(id(count) not in seen for count in live)
@@ -356,8 +380,9 @@ def publish_hypotheses(
     ordered = prefer_harmony(ordered)
     if report is not None:
         steps.append(rank_snapshot("гармония", ordered))
-    selected = select_hypotheses(ordered, limit)
+    selected = _select_with_recent_completed(ordered, completed_swings, limit)
     if report is not None:
+        steps.append(rank_snapshot("место для недавнего завершённого импульса", selected))
         steps.append(rank_snapshot("отобраны", selected))
         report["rank_shortlist_steps"] = steps
     return selected
@@ -583,6 +608,46 @@ def _ends_at_swing(count: WaveCount, swing: dict) -> bool:
         and end.get("kind") == swing["kind"]
         and end.get("price") == swing["price"]
     )
+
+
+def _recent_completed_swings(coarse: list) -> list[dict]:
+    """Два последних экстремума, только если их порядок однозначен."""
+    if not coarse or _latest_confirmed_swing(coarse) is None:
+        return []
+    result = []
+    for index in range(len(coarse) - 1, max(-1, len(coarse) - 3), -1):
+        point = coarse[index]
+        if point.confirmed_idx is None:
+            return []
+        # Не назначаем последовательность, если в той же свече есть другой край.
+        if any(other.idx == point.idx and other.kind != point.kind for other in coarse):
+            return []
+        result.append({"idx": int(point.idx), "confirmed_idx": int(point.confirmed_idx),
+                       "kind": point.kind, "price": float(point.price)})
+    return result
+
+
+def _select_with_recent_completed(counts: list[WaveCount], swings: list[dict], limit: int) -> list[WaveCount]:
+    """Оставляет одно место для проверенного завершённого импульса у недавнего экстремума."""
+    selected = select_hypotheses(counts, limit)
+    if not swings or limit < 2 or not selected:
+        return selected
+    def eligible(count: WaveCount, swing: dict) -> bool:
+        return (count.status == "complete" and count.pattern == "impulse"
+                and count.checklist_verdict != "fail" and not count.overlap_exception
+                and _ends_at_swing(count, swing))
+    if any(eligible(count, swing) for count in selected for swing in swings):
+        return selected
+    candidate = next((count for swing in swings for count in counts if eligible(count, swing)), None)
+    if candidate is None:
+        return selected
+    if len(selected) == limit:
+        selected[-1] = candidate
+    else:
+        selected.append(candidate)
+    for index, count in enumerate(selected):
+        count.role = "primary" if index == 0 else "alternate"
+    return selected
 
 
 def prefer_latest_swing(counts: list[WaveCount], swing: dict | None) -> list[WaveCount]:

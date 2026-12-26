@@ -135,3 +135,52 @@ def test_rank_trace_records_recency_then_checklist_reversal(monkeypatch):
     report["rank_final_steps"] = [{"stage": "итог", "order": [rank_id(old), rank_id(recent)]}]
     report["rank_mode"] = "score"
     assert any("предпочтение варианту с пройденным чек-листом" in text for text in _rank_lines(report))
+
+
+def test_recent_completed_impulse_is_checked_and_kept_as_alternative(monkeypatch):
+    import analysis.count_engine as engine
+    import analysis.te_checklist as checklist
+    monkeypatch.setattr(engine, "_refresh_structure", lambda *_args: None)
+    monkeypatch.setattr(checklist, "apply_checklist", lambda item: item)
+    leading = [_count(i) for i in range(3)]
+    complete = _count(3)
+    complete.status = "complete"
+    complete.checklist_verdict = "open"
+    last = _count(4).points[-1]
+    previous = complete.points[-1]
+    swings = [{k: p[k] for k in ("idx", "confirmed_idx", "kind", "price")}
+              for p in (last, previous)]
+    report = {}
+    result = publish_hypotheses(leading + [complete], [], None, None, last_price=10.,
+                               limit=3, inspect_cap=2, completed_swings=swings, report=report)
+    assert report["inspected"] == 2
+    assert report["completed_inspected"] == 1
+    assert complete in result and complete.role == "alternate"
+    assert result[0] in leading
+    assert len(result) <= 3
+
+
+def test_recent_completed_queue_does_not_show_failed_or_stale(monkeypatch):
+    import analysis.count_engine as engine
+    import analysis.te_checklist as checklist
+    monkeypatch.setattr(engine, "_refresh_structure", lambda *_args: None)
+    monkeypatch.setattr(checklist, "apply_checklist", lambda item: item)
+    leading = [_count(i) for i in range(3)]
+    failed, stale = _count(3), _count(4)
+    failed.status = stale.status = "complete"
+    failed.checklist_verdict = "fail"
+    swing = {k: failed.points[-1][k] for k in ("idx", "confirmed_idx", "kind", "price")}
+    report = {}
+    result = publish_hypotheses(leading + [failed, stale], [], None, None, last_price=10.,
+                               limit=3, completed_swings=[swing], report=report)
+    assert failed not in result and stale not in result
+    assert report["completed_inspected"] == 1
+
+
+def test_recent_completed_swings_excludes_ambiguous_previous_candle():
+    from analysis.count_engine import _recent_completed_swings
+    from analysis.swing_detector import SwingPoint
+    points = [SwingPoint(1, "2026-12-01", 10., "LOW", 3),
+              SwingPoint(1, "2026-12-01", 12., "HIGH", 3),
+              SwingPoint(4, "2026-12-04", 9., "LOW", 6)]
+    assert _recent_completed_swings(points) == []
