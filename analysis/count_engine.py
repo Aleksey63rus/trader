@@ -360,6 +360,9 @@ def publish_hypotheses(
         report["recent_unchecked_count"] = sum(id(count) not in seen for count in recent_eligible)
         report["rank_preliminary"] = preliminary
     if report is not None:
+        # Снимок всех прошедших проверку до ограничения показа. Старший
+        # контекст на этом шаге ещё не применён, роли экрана не присваиваются.
+        report["accepted_before_context"] = [dict(c.to_dict(), role="unranked") for c in accepted]
         report["rank_candidates"] = {
             rank_id(c): {"pattern": c.pattern, "direction": c.direction,
                          "last": str(c.points[-1].get("timestamp", "")) if c.points else "",

@@ -156,6 +156,10 @@ def explain_search(report: dict | None, counts: list) -> dict:
         summary += (f" Очередь недавно завершённых импульсов проверила {report['completed_inspected']}; "
                     f"в ней осталось непроверенных {report['completed_unchecked_count']}.")
     lines = []
+    if "accepted_before_context" in report:
+        lines.append(f"Структурную проверку прошли {len(report['accepted_before_context'])} вариантов; "
+                     "предварительные снимки доступны в результате до применения старшего контекста. "
+                     "Дисковый кэш может сохранить их до очистки, если запись прошла успешно; открытый чек-лист не доказывает структуру.")
     if report.get("inspect_cap") is not None:
         lines.append(f"Предел структурных проверок каждой очереди: {report['inspect_cap']}.")
     if "completed_inspected" in report:
