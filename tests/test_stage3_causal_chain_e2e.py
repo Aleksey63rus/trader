@@ -78,3 +78,33 @@ def test_weekly_context_does_not_invent_holiday_or_weekend_bars():
     weekly = calendar_weeks(frame, cutoff=pd.Timestamp("2026-12-21"))
     assert len(weekly) == 1
     assert weekly.iloc[0]["volume"] == 40.
+
+
+def test_explicit_monday_closes_friday_week_without_inventing_weekend(monkeypatch):
+    import analysis.count_engine as engine
+    index = pd.bdate_range("2026-06-01", "2026-12-23").difference(pd.DatetimeIndex(["2026-12-16"]))
+    close = 100 + np.sin(np.arange(len(index)) / 4) * 5
+    frame = pd.DataFrame({"open": close, "high": close + 1, "low": close - 1,
+                          "close": close, "volume": 10.}, index=index)
+    received = []
+    monkeypatch.setattr(engine, "_htf_primary", lambda weekly, *a, **kw: received.append(weekly.copy()) or None)
+    args = dict(available_through=pd.Timestamp("2026-12-18"), symbol="SBER", timeframe="D",
+                degree="intermediate", weekly_context=True)
+    analyze_asof(frame, observed_at="2026-12-20 23:59", **args)
+    assert received[-1].index[-1] == pd.Timestamp("2026-12-13")
+    monday = analyze_asof(frame, observed_at="2026-12-21 00:00", **args)
+    assert received[-1].index[-1] == pd.Timestamp("2026-12-20")
+    assert received[-1].iloc[-1]["volume"] == 40.
+    changed = frame.copy()
+    changed.loc[pd.Timestamp("2026-12-21"), "high"] += 1000
+    repeated = analyze_asof(changed, observed_at="2026-12-21 00:00", **args)
+    assert [[c.to_dict() for c in part] for part in monday] == [[c.to_dict() for c in part] for part in repeated]
+    with pytest.raises(ValueError, match="более поздняя"):
+        analyze_asof(frame, observed_at="2026-12-22 00:00", **args)
+    with pytest.raises(ValueError, match="ещё не закрыта"):
+        analyze_asof(frame, observed_at="2026-12-18 12:00", **args)
+    weekend = frame.loc[[pd.Timestamp("2026-12-18")]].copy()
+    weekend.index = pd.DatetimeIndex(["2026-12-20"])
+    with_weekend = pd.concat([frame, weekend]).sort_index()
+    with pytest.raises(ValueError, match="более поздняя"):
+        analyze_asof(with_weekend, observed_at="2026-12-21 00:00", **args)

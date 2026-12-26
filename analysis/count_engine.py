@@ -57,6 +57,7 @@ def prepare_search(
     htf_df: pd.DataFrame | None = None,
     htf_timeframe: str = "W",
     htf_degree: str = "primary",
+    htf_asof=None,
     nested: bool = False,
     use_cache: bool = True,
 ) -> dict | None:
@@ -111,7 +112,7 @@ def prepare_search(
     if htf_df is not None and not nested and asof is not None:
         from analysis.mtf import closed_htf_prefix
 
-        prefix = closed_htf_prefix(htf_df, asof)
+        prefix = closed_htf_prefix(htf_df, asof if htf_asof is None else htf_asof)
         if prefix is not None and len(prefix):
             htf_count = _htf_primary(
                 prefix, symbol, timeframe=htf_timeframe, degree=htf_degree, use_cache=use_cache,
