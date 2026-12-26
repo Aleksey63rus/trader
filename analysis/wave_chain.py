@@ -89,15 +89,31 @@ def _frame(history: pd.DataFrame) -> pd.DataFrame:
     return history.reset_index(drop=True)
 
 
-def _search_before(history: pd.DataFrame, end_idx: int, *, symbol: str, timeframe: str, degree: str) -> list[WaveCount]:
-    """Ищет завершённые модели в окне свингов, которое заканчивается на стыке."""
-    frame = _frame(history)
+def _available_history(history: pd.DataFrame, available_through) -> pd.DataFrame:
+    """Префикс по метке последней доступной закрытой свечи; календарных допущений нет."""
+    if available_through is None or not isinstance(history.index, pd.DatetimeIndex):
+        raise ValueError("Нужна дата последней доступной закрытой свечи и временной индекс")
+    if not history.index.is_monotonic_increasing or not history.index.is_unique:
+        raise ValueError("Временной индекс должен быть упорядочен и не содержать дубликатов")
+    stamp = pd.Timestamp(available_through)
+    if pd.isna(stamp) or (stamp.tzinfo is None) != (history.index.tz is None):
+        raise ValueError("Дата доступности должна иметь тот же часовой пояс, что и ряд")
+    if stamp not in history.index:
+        raise ValueError("Дата доступности должна совпадать с меткой сохранённой свечи")
+    return history.iloc[:int(history.index.get_loc(stamp)) + 1]
+
+
+def _search_before(history: pd.DataFrame, end_idx: int, *, symbol: str, timeframe: str, degree: str, available_through) -> list[WaveCount]:
+    """Ищет до стыка, используя только префикс по метке последней закрытой свечи."""
+    frame = _frame(_available_history(history, available_through))
     if end_idx < 0 or end_idx >= len(frame):
         return []
     atr_series = calc_atr(frame, ATR_PERIOD)
     atr = float(atr_series.iloc[-1]) if len(atr_series) and pd.notna(atr_series.iloc[-1]) else None
-    coarse = [point for point in find_swings(frame, lookback=LOOKBACK, atr_period=ATR_PERIOD, atr_multiplier=ATR_MULTIPLIER) if point.idx <= end_idx]
-    fine = find_swings(frame, lookback=FINE_LOOKBACK, atr_period=ATR_PERIOD, atr_multiplier=ATR_MULTIPLIER)
+    def available(point):
+        return point.confirmed_idx is not None and 0 <= point.idx <= point.confirmed_idx < len(frame)
+    coarse = [point for point in find_swings(frame, lookback=LOOKBACK, atr_period=ATR_PERIOD, atr_multiplier=ATR_MULTIPLIER) if point.idx <= end_idx and available(point)]
+    fine = [point for point in find_swings(frame, lookback=FINE_LOOKBACK, atr_period=ATR_PERIOD, atr_multiplier=ATR_MULTIPLIER) if available(point)]
     found = search_impulses(coarse, frame, symbol=symbol, timeframe=timeframe, degree=degree, fine_swings=fine, atr=atr)
     found.extend(search_corrections(
         coarse, frame, fine_swings=fine, atr=atr, symbol=symbol, timeframe=timeframe, degree=degree, check_children=False,
@@ -128,10 +144,26 @@ def prior_chain(
     display_left=None,
     extra_limit: int = 0,
     search_cache: dict | None = None,
+    available_through=None,
 ) -> list[WaveCount]:
     """Собирает завершённые модели назад от начала текущего счёта."""
     if count.status == "unlabeled" or not count.points:
         return []
+    if extra_limit > 0:
+        if history is None:
+            raise ValueError("Для дополнительного поиска нужна история")
+        if found:
+            raise ValueError("Дополнительный поиск принимает только пустой пул: происхождение готовых вариантов не подтверждено")
+        available = _available_history(history, available_through)
+        from analysis.data_fingerprint import data_slice_id
+        cache_context = (symbol, timeframe, degree, data_slice_id(available))
+        for point in count.points:
+            confirmed = point.get("confirmed_idx")
+            idx = int(point["idx"])
+            if idx < 0 or idx >= len(available) or confirmed is None or int(confirmed) < idx or int(confirmed) >= len(available):
+                raise ValueError("Основной счёт содержит точку без доступного подтверждения")
+            if pd.Timestamp(point.get("timestamp")) != available.index[idx]:
+                raise ValueError("Дата точки основного счёта не совпадает с доступным рядом")
     chain: list[WaveCount] = []
     pool = list(found or [])
     end = int(count.points[0]["idx"])
@@ -143,13 +175,14 @@ def prior_chain(
         if chain and _starts_before(chain[-1], display_left):
             break
         pick = _best_connecting(pool, end, seen, junction)
-        if pick is None and history is not None and extra < extra_limit and end not in cache:
-            cache[end] = _search_before(history, end, symbol=symbol, timeframe=timeframe, degree=degree)
+        cache_key = (end, cache_context) if extra_limit > 0 else end
+        if pick is None and history is not None and extra < extra_limit and cache_key not in cache:
+            cache[cache_key] = _search_before(history, end, symbol=symbol, timeframe=timeframe, degree=degree, available_through=available_through)
             extra += 1
-            pool.extend(cache[end])
+            pool.extend(cache[cache_key])
             pick = _best_connecting(pool, end, seen, junction)
-        elif pick is None and end in cache:
-            pool.extend(cache[end])
+        elif pick is None and cache_key in cache:
+            pool.extend(cache[cache_key])
             pick = _best_connecting(pool, end, seen, junction)
         if pick is None:
             break
