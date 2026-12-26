@@ -27,7 +27,7 @@
 <body>
 <main>
   <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a></p>
-  <h1>Обзор 23 инструментов</h1>
+  <h1>Обзор SBER, GAZP и IMOEX2</h1>
   <p class="dim">Сначала открывается список и даты сохранённых свечей. Дневной счёт и слой 4 часа подгружаются следом. Правила TE не меняются. Балл здесь не показывается как вероятность.</p>
   <p class="dim" id="scan-status" role="status">Открываем список инструментов…</p>
   <table>
@@ -52,7 +52,7 @@ function placeholder(symbol, meta) {
   tr.dataset.symbol = symbol;
   const name = document.createElement('td');
   const link = document.createElement('a');
-  const end = meta && meta.end ? String(meta.end) : '';
+  const end = meta && (meta.last_closed_candle || meta.end) ? String(meta.last_closed_candle || meta.end).slice(0, 10) : '';
   link.href = '/chart/' + encodeURIComponent(symbol) + '/view?tf=D&period=1y' + (end ? '&as_of=' + encodeURIComponent(end) : '');
   link.textContent = symbol;
   const caption = document.createElement('div');

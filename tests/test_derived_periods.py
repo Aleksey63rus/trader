@@ -256,7 +256,7 @@ def test_8h_chart_api_includes_complete_candles(saved_market):
     from fastapi.testclient import TestClient
     from web.app import app
 
-    response = TestClient(app).get("/chart/TEST/candles", params={"tf": "8H", "period": "1m", "as_of": "2026-11-28"})
+    response = TestClient(app).get("/chart/SBER/candles", params={"tf": "8H", "period": "1m", "as_of": "2026-11-28"})
     assert response.status_code == 200
     assert response.json()["layout"]["meta"]["timeframe"] == "8H"
 

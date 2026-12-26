@@ -134,12 +134,12 @@ class TestUpload:
         response = client.get("/api/instruments")
         assert response.status_code == 200
         symbols = {row["symbol"] for row in response.json()["instruments"] if row.get("loaded")}
-        assert "X5" in symbols
-        assert "SBER" in symbols
+        assert symbols == {"SBER", "GAZP", "IMOEX2"}
         assert "IMOEX" not in symbols
+        assert "X5" not in symbols
 
     def test_date_after_snapshot_is_not_a_live_quote(self):
-        response = client.get("/chart/X5/analysis", params={"as_of": "2026-12-31"})
+        response = client.get("/chart/SBER/analysis", params={"as_of": "2026-12-31"})
         assert response.status_code == 400
         assert "котировка" in response.json()["detail"]
 

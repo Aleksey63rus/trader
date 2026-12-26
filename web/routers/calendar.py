@@ -24,7 +24,8 @@ def calendar_page():
 def calendar_for_symbol(symbol: str, start: date, end: date):
     code = symbol.upper()
     if code not in LIVE_SYMBOLS:
-        raise HTTPException(404, "Инструмент отсутствует в рабочем списке.")
+        from analysis.contour import FROZEN_DETAIL, is_frozen
+        raise HTTPException(404, FROZEN_DETAIL if is_frozen(code) else "Инструмент отсутствует в рабочем списке.")
     if start > end or (end - start).days > 365 or end == date.max:
         raise HTTPException(400, "Выберите период не больше 366 календарных дней.")
     try:

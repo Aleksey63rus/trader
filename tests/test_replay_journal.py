@@ -69,9 +69,9 @@ def test_api_requires_same_snapshot_and_distinguishes_save_types(tmp_path, monke
 
     monkeypatch.setattr(replay_journal, "live_scenario_history", current)
     client = TestClient(app)
-    panel17 = {"symbol": "X5", "asOf": "2026-12-17", "daily_data_sha256": "a" * 64,
+    panel17 = {"symbol": "SBER", "asOf": "2026-12-17", "daily_data_sha256": "a" * 64,
                "horizon": None, "scenarios": [{"estimate": None}]}
-    body = {"kind": "reconstruction", "symbol": "X5", "as_of": "2026-12-17",
+    body = {"kind": "reconstruction", "symbol": "SBER", "as_of": "2026-12-17",
             "daily_sha256": "a" * 64, "code_sha256": "b" * 64,
             "panel_sha256": panel_fingerprint(panel17, ["Ограничение данных"])}
     response = client.post("/api/replay-journal", json=body)
@@ -92,7 +92,7 @@ def test_api_requires_same_snapshot_and_distinguishes_save_types(tmp_path, monke
     captured = client.post("/api/replay-journal", json={**body, "kind": "captured_now", "as_of": "2026-12-18",
                                                         "panel_sha256": panel_fingerprint(panel18, ["Ограничение данных"])})
     assert captured.status_code == 200 and captured.json()["kind"] == "captured_now"
-    assert len(client.get("/api/replay-journal?symbol=X5").json()["entries"]) == 3
+    assert len(client.get("/api/replay-journal?symbol=SBER").json()["entries"]) == 3
     monkeypatch.setattr(replay_journal, "runtime_fingerprint", lambda: "c" * 64)
     assert client.post("/api/replay-journal", json=body).status_code == 409
-    assert len(client.get("/api/replay-journal?symbol=X5").json()["entries"]) == 3
+    assert len(client.get("/api/replay-journal?symbol=SBER").json()["entries"]) == 3

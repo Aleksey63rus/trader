@@ -253,11 +253,11 @@ def test_graph_and_scenario_api_expose_same_full_daily_slice(tmp_path, monkeypat
     monkeypatch.setattr(charts, "find_swings_stable", lambda *_args, **_kw: [])
     monkeypatch.setattr(charts, "LAST_BEST_CORRECTION", {})
     client = TestClient(app)
-    figure = client.get("/chart/TEST/data").json()
-    analysis = client.get("/chart/TEST/analysis").json()
+    figure = client.get("/chart/SBER/data").json()
+    analysis = client.get("/chart/SBER/analysis").json()
     assert figure["layout"]["meta"]["data_slice_id"] == analysis["data_slice_id"]
     assert analysis["data_slice_id"] == data_slice_id(frame)
-    assert figure["layout"]["meta"]["symbol"] == analysis["symbol"] == "TEST"
+    assert figure["layout"]["meta"]["symbol"] == analysis["symbol"] == "SBER"
 
 
 def test_unadjusted_diagnostics_do_not_authorize_probability(monkeypatch):

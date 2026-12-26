@@ -1,0 +1,563 @@
+{
+  "SBER": {
+    "2H": {
+      "built": 24790,
+      "loaded": 24790,
+      "shared": 24790,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47708,
+      "closed_hours": 47709,
+      "unconfirmed_tail_hours": 1,
+      "source_hours_once": true
+    },
+    "4H": {
+      "built": 13877,
+      "loaded": 13877,
+      "shared": 13877,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47706,
+      "closed_hours": 47709,
+      "unconfirmed_tail_hours": 3,
+      "source_hours_once": true
+    },
+    "8H": {
+      "built": 8418,
+      "loaded": 8418,
+      "shared": 8418,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47706,
+      "closed_hours": 47709,
+      "unconfirmed_tail_hours": 3,
+      "source_hours_once": true
+    },
+    "W": {
+      "closed_weeks": 1007,
+      "weekend_daily_bars": 163,
+      "weekend_days_kept_in_week": 163,
+      "bad_source_bars": 0
+    },
+    "M": {
+      "closed_months": 233,
+      "bad_source_bars": 0,
+      "bad_ohlc_dates": []
+    },
+    "D": {
+      "bad_ohlc_dates": [],
+      "duplicates": 0,
+      "volume_zero": 2
+    },
+    "daily_vs_hours_count": 876,
+    "daily_vs_hours_ohlc": 676,
+    "daily_vs_hours_volume_only": 200,
+    "daily_vs_hours_sample": [
+      {
+        "date": "2011-11-17",
+        "hour_bars": 9,
+        "first_hour": "2011-11-17 10:00:00",
+        "last_hour": "2011-11-17 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 79.75,
+            "hours": 79.7
+          },
+          "volume": {
+            "daily": 419760950.0,
+            "hours": 419445260.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-18",
+        "hour_bars": 9,
+        "first_hour": "2011-11-18 10:00:00",
+        "last_hour": "2011-11-18 18:00:00",
+        "differences": {
+          "volume": {
+            "daily": 262470430.0,
+            "hours": 261927310.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-21",
+        "hour_bars": 9,
+        "first_hour": "2011-11-21 10:00:00",
+        "last_hour": "2011-11-21 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 79.0,
+            "hours": 79.02
+          },
+          "close": {
+            "daily": 75.99,
+            "hours": 75.85
+          },
+          "volume": {
+            "daily": 293803290.0,
+            "hours": 293522200.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-22",
+        "hour_bars": 9,
+        "first_hour": "2011-11-22 10:00:00",
+        "last_hour": "2011-11-22 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 76.4,
+            "hours": 76.36
+          },
+          "close": {
+            "daily": 76.4,
+            "hours": 76.18
+          },
+          "volume": {
+            "daily": 272599350.0,
+            "hours": 272390750.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-23",
+        "hour_bars": 9,
+        "first_hour": "2011-11-23 10:00:00",
+        "last_hour": "2011-11-23 18:00:00",
+        "differences": {
+          "close": {
+            "daily": 76.8,
+            "hours": 76.76
+          },
+          "volume": {
+            "daily": 335403030.0,
+            "hours": 334749270.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-24",
+        "hour_bars": 9,
+        "first_hour": "2011-11-24 10:00:00",
+        "last_hour": "2011-11-24 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 76.73,
+            "hours": 76.7
+          },
+          "low": {
+            "daily": 73.82,
+            "hours": 75.51
+          },
+          "close": {
+            "daily": 73.82,
+            "hours": 75.71
+          },
+          "volume": {
+            "daily": 177337880.0,
+            "hours": 177025610.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-28",
+        "hour_bars": 9,
+        "first_hour": "2011-11-28 10:00:00",
+        "last_hour": "2011-11-28 18:00:00",
+        "differences": {
+          "close": {
+            "daily": 83.0,
+            "hours": 82.92
+          },
+          "volume": {
+            "daily": 320434010.0,
+            "hours": 319644400.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-29",
+        "hour_bars": 9,
+        "first_hour": "2011-11-29 10:00:00",
+        "last_hour": "2011-11-29 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 83.52,
+            "hours": 83.51
+          },
+          "volume": {
+            "daily": 251721600.0,
+            "hours": 251455610.0
+          }
+        }
+      }
+    ],
+    "note": "Расхождения дневной свечи ISS и суммы часов зафиксированы без подмены цены."
+  },
+  "GAZP": {
+    "2H": {
+      "built": 24792,
+      "loaded": 24792,
+      "shared": 24792,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47713,
+      "closed_hours": 47714,
+      "unconfirmed_tail_hours": 1,
+      "source_hours_once": true
+    },
+    "4H": {
+      "built": 13879,
+      "loaded": 13879,
+      "shared": 13879,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47711,
+      "closed_hours": 47714,
+      "unconfirmed_tail_hours": 3,
+      "source_hours_once": true
+    },
+    "8H": {
+      "built": 8420,
+      "loaded": 8420,
+      "shared": 8420,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 47711,
+      "closed_hours": 47714,
+      "unconfirmed_tail_hours": 3,
+      "source_hours_once": true
+    },
+    "W": {
+      "closed_weeks": 1083,
+      "weekend_daily_bars": 167,
+      "weekend_days_kept_in_week": 167,
+      "bad_source_bars": 0
+    },
+    "M": {
+      "closed_months": 251,
+      "bad_source_bars": 0,
+      "bad_ohlc_dates": []
+    },
+    "D": {
+      "bad_ohlc_dates": [],
+      "duplicates": 0,
+      "volume_zero": 2
+    },
+    "daily_vs_hours_count": 876,
+    "daily_vs_hours_ohlc": 724,
+    "daily_vs_hours_volume_only": 152,
+    "daily_vs_hours_sample": [
+      {
+        "date": "2011-11-17",
+        "hour_bars": 9,
+        "first_hour": "2011-11-17 10:00:00",
+        "last_hour": "2011-11-17 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 187.18,
+            "hours": 187.2
+          },
+          "volume": {
+            "daily": 96297960.0,
+            "hours": 96251200.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-18",
+        "hour_bars": 9,
+        "first_hour": "2011-11-18 10:00:00",
+        "last_hour": "2011-11-18 18:00:00",
+        "differences": {
+          "volume": {
+            "daily": 57151560.0,
+            "hours": 57084100.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-21",
+        "hour_bars": 9,
+        "first_hour": "2011-11-21 10:00:00",
+        "last_hour": "2011-11-21 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 177.98,
+            "hours": 177.97
+          },
+          "close": {
+            "daily": 169.74,
+            "hours": 169.75
+          },
+          "volume": {
+            "daily": 80821960.0,
+            "hours": 80749970.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-22",
+        "hour_bars": 9,
+        "first_hour": "2011-11-22 10:00:00",
+        "last_hour": "2011-11-22 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 170.03,
+            "hours": 170.05
+          },
+          "close": {
+            "daily": 169.2,
+            "hours": 169.0
+          },
+          "volume": {
+            "daily": 72587940.0,
+            "hours": 72536120.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-23",
+        "hour_bars": 9,
+        "first_hour": "2011-11-23 10:00:00",
+        "last_hour": "2011-11-23 18:00:00",
+        "differences": {
+          "close": {
+            "daily": 167.9,
+            "hours": 167.7
+          },
+          "volume": {
+            "daily": 85580180.0,
+            "hours": 85377260.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-24",
+        "hour_bars": 9,
+        "first_hour": "2011-11-24 10:00:00",
+        "last_hour": "2011-11-24 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 167.35,
+            "hours": 167.34
+          },
+          "low": {
+            "daily": 161.83,
+            "hours": 165.66
+          },
+          "close": {
+            "daily": 161.83,
+            "hours": 166.0
+          },
+          "volume": {
+            "daily": 41176910.0,
+            "hours": 40949750.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-28",
+        "hour_bars": 9,
+        "first_hour": "2011-11-28 10:00:00",
+        "last_hour": "2011-11-28 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 168.0,
+            "hours": 168.08
+          },
+          "high": {
+            "daily": 172.13,
+            "hours": 172.03
+          },
+          "close": {
+            "daily": 172.13,
+            "hours": 171.98
+          },
+          "volume": {
+            "daily": 61464270.0,
+            "hours": 61304450.0
+          }
+        }
+      },
+      {
+        "date": "2011-11-29",
+        "hour_bars": 9,
+        "first_hour": "2011-11-29 10:00:00",
+        "last_hour": "2011-11-29 18:00:00",
+        "differences": {
+          "open": {
+            "daily": 173.0,
+            "hours": 172.98
+          },
+          "low": {
+            "daily": 170.05,
+            "hours": 170.22
+          },
+          "close": {
+            "daily": 170.05,
+            "hours": 170.89
+          },
+          "volume": {
+            "daily": 55508510.0,
+            "hours": 54921520.0
+          }
+        }
+      }
+    ],
+    "note": "Расхождения дневной свечи ISS и суммы часов зафиксированы без подмены цены."
+  },
+  "IMOEX2": {
+    "2H": {
+      "built": 11407,
+      "loaded": 11407,
+      "shared": 11407,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 21786,
+      "closed_hours": 21786,
+      "unconfirmed_tail_hours": 0,
+      "source_hours_once": true
+    },
+    "4H": {
+      "built": 6579,
+      "loaded": 6579,
+      "shared": 6579,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 21786,
+      "closed_hours": 21786,
+      "unconfirmed_tail_hours": 0,
+      "source_hours_once": true
+    },
+    "8H": {
+      "built": 3680,
+      "loaded": 3680,
+      "shared": 3680,
+      "ohlcv_mismatch": 0,
+      "source_hours_used": 21782,
+      "closed_hours": 21786,
+      "unconfirmed_tail_hours": 4,
+      "source_hours_once": true
+    },
+    "W": {
+      "closed_weeks": 336,
+      "weekend_daily_bars": 123,
+      "weekend_days_kept_in_week": 123,
+      "bad_source_bars": 6
+    },
+    "M": {
+      "closed_months": 78,
+      "bad_source_bars": 6,
+      "bad_ohlc_dates": []
+    },
+    "D": {
+      "bad_ohlc_dates": [
+        "2025-07-07",
+        "2025-07-21",
+        "2025-08-25",
+        "2025-09-08",
+        "2025-11-17",
+        "2026-03-02"
+      ],
+      "duplicates": 0,
+      "volume_zero": 1757
+    },
+    "daily_vs_hours_count": 144,
+    "daily_vs_hours_ohlc": 144,
+    "daily_vs_hours_volume_only": 0,
+    "daily_vs_hours_sample": [
+      {
+        "date": "2020-06-25",
+        "hour_bars": 5,
+        "first_hour": "2020-06-25 19:00:00",
+        "last_hour": "2020-06-25 23:00:00",
+        "differences": {
+          "low": {
+            "daily": 2760.75,
+            "hours": 2763.18
+          }
+        }
+      },
+      {
+        "date": "2020-07-03",
+        "hour_bars": 5,
+        "first_hour": "2020-07-03 19:00:00",
+        "last_hour": "2020-07-03 23:00:00",
+        "differences": {
+          "low": {
+            "daily": 2801.66,
+            "hours": 2802.59
+          }
+        }
+      },
+      {
+        "date": "2020-07-06",
+        "hour_bars": 5,
+        "first_hour": "2020-07-06 19:00:00",
+        "last_hour": "2020-07-06 23:00:00",
+        "differences": {
+          "high": {
+            "daily": 2835.18,
+            "hours": 2834.19
+          }
+        }
+      },
+      {
+        "date": "2020-07-10",
+        "hour_bars": 5,
+        "first_hour": "2020-07-10 19:00:00",
+        "last_hour": "2020-07-10 23:00:00",
+        "differences": {
+          "high": {
+            "daily": 2800.94,
+            "hours": 2800.48
+          }
+        }
+      },
+      {
+        "date": "2020-07-17",
+        "hour_bars": 5,
+        "first_hour": "2020-07-17 19:00:00",
+        "last_hour": "2020-07-17 23:00:00",
+        "differences": {
+          "high": {
+            "daily": 2774.79,
+            "hours": 2774.64
+          }
+        }
+      },
+      {
+        "date": "2020-07-22",
+        "hour_bars": 5,
+        "first_hour": "2020-07-22 19:00:00",
+        "last_hour": "2020-07-22 23:00:00",
+        "differences": {
+          "low": {
+            "daily": 2834.65,
+            "hours": 2835.01
+          }
+        }
+      },
+      {
+        "date": "2020-07-27",
+        "hour_bars": 5,
+        "first_hour": "2020-07-27 19:00:00",
+        "last_hour": "2020-07-27 23:00:00",
+        "differences": {
+          "low": {
+            "daily": 2884.88,
+            "hours": 2886.11
+          }
+        }
+      },
+      {
+        "date": "2020-07-28",
+        "hour_bars": 5,
+        "first_hour": "2020-07-28 19:00:00",
+        "last_hour": "2020-07-28 23:00:00",
+        "differences": {
+          "high": {
+            "daily": 2895.45,
+            "hours": 2895.16
+          }
+        }
+      }
+    ],
+    "note": "Расхождения дневной свечи ISS и суммы часов зафиксированы без подмены цены."
+  }
+}

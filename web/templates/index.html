@@ -119,8 +119,8 @@
   </header>
   <main class="wrap">
     <h1>Волновой анализ сохранённой истории</h1>
-    <p class="lead">Программа открывает локальные свечи 23 инструментов, строит волновой счёт по правилам {{ rules_version }} и показывает дневные сценарии. Это рабочий экран для разбора уже записанной истории, а не терминал с текущими котировками.</p>
-    <p class="note">Последняя свеча в базе — это конец сохранённого ряда, а не живая цена. Балл и полнота анализа нужны для сравнения вариантов и не являются вероятностью. Если численной оценки нет, экран так и говорит.</p>
+    <p class="lead">Программа открывает локальные свечи SBER, GAZP и IMOEX2, строит волновой счёт по правилам {{ rules_version }} и показывает дневные сценарии. Это рабочий экран для разбора уже записанной истории, а не терминал с текущими котировками.</p>
+    <p class="note">Последняя сохранённая цена и последняя закрытая свеча расчёта подписаны раздельно. Время указано по Москве. Балл и полнота анализа нужны для сравнения вариантов и не являются вероятностью. Если численной оценки нет, экран так и говорит.</p>
 
     <div class="start">
       <section class="panel">
@@ -151,7 +151,7 @@
       </div>
       <div class="section">
         <a href="/scan">Обзор инструментов</a>
-        <p class="muted">Список всех 23 рядов. Сначала видны названия и даты свечей, затем появляются дневные счета.</p>
+        <p class="muted">Список рабочего контура SBER, GAZP и IMOEX2. Сначала видны названия и даты свечей, затем появляются дневные счета.</p>
       </div>
       <div class="section">
         <a href="/history">История сценариев</a>
@@ -201,8 +201,12 @@
       link.href = href;
       sectionChart.href = href;
       const chosen = select.selectedOptions[0];
-      dates.textContent = (chosen.dataset.start && chosen.dataset.end)
-        ? chosen.dataset.start + ' — ' + chosen.dataset.end
+      const saved = chosen.dataset.end || '';
+      const closed = chosen.dataset.closed || '';
+      dates.textContent = (chosen.dataset.start && saved)
+        ? ('Сохранённый ряд: ' + chosen.dataset.start + ' — ' + saved
+           + (closed && closed !== saved ? '. Последняя закрытая свеча расчёта: ' + closed : '. Последняя закрытая свеча совпадает с хвостом базы.')
+           + ' Время московское.')
         : 'Даты ряда недоступны.';
     }
 
@@ -220,6 +224,7 @@
           option.textContent = item.symbol + ' · ' + item.name;
           option.dataset.start = String(item.start || '').split('-').reverse().join('.');
           option.dataset.end = String(item.end || '').split('-').reverse().join('.');
+          option.dataset.closed = String(item.last_closed_candle || '').slice(0, 10).split('-').reverse().join('.');
           select.appendChild(option);
         }
         if ([...select.options].some(option => option.value === 'SBER')) select.value = 'SBER';

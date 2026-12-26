@@ -10,15 +10,55 @@ import pandas as pd
 
 WEEK_POLICY = "calendar-monday-sunday-closed-v2"
 HOUR_POLICY = "consecutive-hours-with-short-segments-v2"
+DATA_TIMEZONE = "Europe/Moscow"
 
 
 def moscow_now() -> pd.Timestamp:
-    return pd.Timestamp.now(tz="Europe/Moscow").tz_localize(None)
+    return pd.Timestamp.now(tz=DATA_TIMEZONE).tz_localize(None)
+
+
+def moscow_clock(now=None) -> pd.Timestamp:
+    """Все границы периодов считаются в московском времени без пояса в индексе."""
+    if now is None:
+        return moscow_now()
+    stamp = pd.Timestamp(now)
+    if stamp.tzinfo is not None:
+        return stamp.tz_convert(DATA_TIMEZONE).tz_localize(None)
+    return stamp
+
+
+def period_close_at(stamp, timeframe: str, *, confirmed_at=None) -> pd.Timestamp:
+    """Момент, после которого свеча выбранного интервала считается закрытой."""
+    start = moscow_clock(stamp)
+    code = str(timeframe or "D").upper()
+    if confirmed_at is not None and not pd.isna(confirmed_at):
+        return moscow_clock(confirmed_at)
+    if code == "D":
+        return start.normalize() + pd.Timedelta(days=1)
+    if code == "W":
+        sunday = start.normalize() + pd.Timedelta(days=(6 - int(start.day_of_week)) % 7)
+        return sunday + pd.Timedelta(days=1)
+    if code == "M":
+        month_end = (start + pd.offsets.MonthEnd(0)).normalize()
+        return month_end + pd.Timedelta(days=1)
+    hours = {"1H": 1, "2H": 2, "4H": 4, "8H": 8}.get(code)
+    if hours is None:
+        raise ValueError("Такой интервал закрытия не поддерживается.")
+    return start + pd.Timedelta(hours=hours)
+
+
+def last_bar_is_open(history: pd.DataFrame, timeframe: str, now=None) -> bool:
+    """Последняя свеча ещё не закрыта, если её период не закончился по Москве."""
+    if history is None or history.empty:
+        return False
+    clock = moscow_clock(now)
+    confirmed = history["confirmed_at"].iloc[-1] if "confirmed_at" in history.columns else None
+    return period_close_at(history.index[-1], timeframe, confirmed_at=confirmed) > clock
 
 
 def intraday_cutoff(as_of: str | None, *, now: pd.Timestamp | None = None) -> pd.Timestamp:
     """Дата означает окончание дня, время — точный момент; будущее не доступно."""
-    clock = pd.Timestamp(now) if now is not None else moscow_now()
+    clock = moscow_clock(now)
     if not as_of:
         return clock
     stamp = pd.Timestamp(as_of)
@@ -49,7 +89,7 @@ def aggregate_hours(hourly: pd.DataFrame, size: int, *, cutoff: pd.Timestamp) ->
     """
     if size not in (2, 4, 8):
         raise ValueError("Поддерживаются группы по 2, 4 или 8 часов.")
-    empty = pd.DataFrame(columns=["open", "high", "low", "close", "volume", "value", "source_hours", "period_end", "confirmed_at", "shortened"])
+    empty = pd.DataFrame(columns=["open", "high", "low", "close", "volume", "value", "source_hours", "period_end", "confirmed_at", "shortened", "bad_source_bars"])
     empty.index = pd.DatetimeIndex([], name="ts")
     if hourly.empty:
         return empty
@@ -90,10 +130,21 @@ def aggregate_hours(hourly: pd.DataFrame, size: int, *, cutoff: pd.Timestamp) ->
     out.loc[out["_value_count"] != out["source_hours"], "value"] = np.nan
     out["period_end"] = out["_last"] + pd.Timedelta(hours=1)
     out["shortened"] = out["source_hours"] < size
+    invalid = (
+        (frame["high"] < frame["low"])
+        | (frame["open"] > frame["high"])
+        | (frame["open"] < frame["low"])
+        | (frame["close"] > frame["high"])
+        | (frame["close"] < frame["low"])
+        | (frame[["open", "high", "low", "close"]] <= 0).any(axis=1)
+        | (frame["volume"] < 0)
+        | frame[["open", "high", "low", "close", "volume"]].isna().any(axis=1)
+    )
     day_end = out["_last"].dt.normalize() + pd.Timedelta(days=1)
     next_closed = out["ts"].shift(-1) + pd.Timedelta(hours=1)
     detected = pd.concat([day_end, next_closed], axis=1).min(axis=1)
     out["confirmed_at"] = out["period_end"].where(~out["shortened"], detected)
+    out["bad_source_bars"] = invalid.groupby(bucket, sort=False).sum().astype(int)
     out = out.loc[out["confirmed_at"] <= cutoff].drop(columns=["_last", "_value_count"])
     return out.set_index("ts")
 

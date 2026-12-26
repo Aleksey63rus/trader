@@ -903,7 +903,15 @@ async function loadChart() {
       resetChartView();
     }
     writeNotes(payload);
-    status.textContent = withLimit([payload.timeframe === 'D' ? '' : 'Сценарии показаны на дневном графике. На этом интервале виден волновой счёт.', ...(payload.screen_notes || []), reconstructionNote(payload)].filter(Boolean).join(' '), limitNote);
+    const timeNote = [
+      payload.last_closed_candle ? 'Последняя закрытая свеча: ' + payload.last_closed_candle : '',
+      payload.last_saved_candle ? 'Последняя сохранённая свеча: ' + payload.last_saved_candle : '',
+      payload.last_source_check_at ? 'Проверка источника: ' + payload.last_source_check_at : 'Время проверки источника неизвестно.',
+      payload.last_data_change_at ? 'Изменение данных: ' + payload.last_data_change_at : 'Время фактического изменения данных неизвестно.',
+      payload.calculated_at ? 'Расчёт: ' + payload.calculated_at : 'Время первоначального расчёта неизвестно.',
+      payload.timezone ? 'Пояс: ' + payload.timezone : '',
+    ].filter(Boolean).map(text => String(text).replace(/\.+$/, '')).join('. ') + '.';
+    status.textContent = withLimit([payload.timeframe === 'D' ? '' : 'Сценарии показаны на дневном графике. На этом интервале виден волновой счёт.', timeNote, ...(payload.screen_notes || []), reconstructionNote(payload)].filter(Boolean).join(' '), limitNote);
     const scenarios = document.getElementById('scenarios');
     cachedAnalysis = payload;
     cachedKey = analysisKey();

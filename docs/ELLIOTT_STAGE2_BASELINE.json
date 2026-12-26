@@ -1,0 +1,2155 @@
+{
+  "captured_at_utc": "2026-12-22T16:06:57Z",
+  "purpose": "stage2-baseline-before-implementation",
+  "active_symbols": [
+    "SBER",
+    "GAZP",
+    "IMOEX2"
+  ],
+  "frozen_symbols": [
+    "ABRD",
+    "DELI",
+    "GEMC",
+    "IMOEXF",
+    "KAZT",
+    "LKOH",
+    "MGNT",
+    "MTLR",
+    "NLMK",
+    "NVTK",
+    "OZON",
+    "OZPH",
+    "ROSN",
+    "SAGO",
+    "SMLT",
+    "T",
+    "TGKA",
+    "VSEH",
+    "X5",
+    "YDEX"
+  ],
+  "stage_e": {
+    "exists": true,
+    "file_count": 10,
+    "files": {
+      "IMOEX_episodes.csv": {
+        "sha256": "f4dfeebf8ddcedac7e66b9ce316b2778b1018d5d674266f7cc9897561a317568",
+        "size": 410852
+      },
+      "IMOEX_episodes.json": {
+        "sha256": "4b7e2261a9c1d8e9650fdbb5ffc3c837efc0aa156a7dec7bd462657cc6df4e72",
+        "size": 24228235
+      },
+      "IMOEX_summary.json": {
+        "sha256": "0bc572f1074ab41bd2bca7d51071b3d605fbcdbee9593a6124e8d0648e989006",
+        "size": 17481
+      },
+      "measure.json": {
+        "sha256": "9b8a20edf1354c7de212f4bd23cf92170c8a69a638870d540fbae0de9c47d631",
+        "size": 42
+      },
+      "quality.json": {
+        "sha256": "5782fa42204220bf9d39aa339b63932f65f2cfc5836ffa4aebef4912b5021aa9",
+        "size": 1568
+      },
+      "run.json": {
+        "sha256": "72ca170d352f09682e0c383fe71340bfc8f020354a8fa42d3078acabd87668b5",
+        "size": 39819
+      },
+      "SBER_episodes.csv": {
+        "sha256": "b5c049beb06e4ed9f7afdee1548ab785ea0f71175cd379e12e4fb48689dd8095",
+        "size": 496719
+      },
+      "SBER_episodes.json": {
+        "sha256": "5a26f9ab0e5b502f69c70cd0791968a6c4b7a582ec70c3df88c5d9290bfb0500",
+        "size": 29345042
+      },
+      "SBER_summary.json": {
+        "sha256": "4d99dd3df366e4a5d1e2a0981a42ff1408e396736265fe2cffb8cacbab81bbef",
+        "size": 19271
+      },
+      "target_first_by_experiment.html": {
+        "sha256": "d7bc1ab46aacee3e1c8a0bc7605e11bc576e57744d9fb77ecae1244341222d8a",
+        "size": 4827731
+      }
+    },
+    "tree_sha256": "ad97916b41814e5bf1e2a6199c2ec469ef59197c4163b42d75b452c8ef667453"
+  },
+  "stage_e1": {
+    "exists": true,
+    "file_count": 49,
+    "files": {
+      "checks.json": {
+        "sha256": "6a8068cfd5ddcfb92eb1966133fcdd73353cb6e97a98d77ce1a755abcd9ecae6",
+        "size": 26339
+      },
+      "control_stage_e.json": {
+        "sha256": "5eaed6175376d70945ea51f592a6b930df9d0b9d43e6d14b128d3a5f17a24628",
+        "size": 66531
+      },
+      "inputs.json": {
+        "sha256": "9e319e5eabaed59b6b7c6f2086ceee6b95c605d6c4a95ffe43230a11d784dfb2",
+        "size": 3891
+      },
+      "market_compatibility.json": {
+        "sha256": "8acb4d44814cb31504651029ea2d65cfd361c84cf0ddf29b8aa27cd0324c838b",
+        "size": 11842
+      },
+      "market_inventory.json": {
+        "sha256": "997223f71ce976d7c3602872416896407882e2980a3314bf7a84d2b01053f4ac",
+        "size": 123580
+      },
+      "market_snapshots.json": {
+        "sha256": "e59bfe1eba2aa54e594cc2dc3d951df0b6bab4399b0645f1ca6ac18ff6d55520",
+        "size": 68828
+      },
+      "markets/ABRD_episodes.json": {
+        "sha256": "da044469317281e1651ea5697ef611e91984d42ee4b2b437730f67777354b622",
+        "size": 6962394
+      },
+      "markets/ABRD_summary.json": {
+        "sha256": "07d98a4a6eda6bf1a3c82259a5b6c152f43b54a6de6e3e9d58e6000a5e6781e7",
+        "size": 69973
+      },
+      "markets/DELI_episodes.json": {
+        "sha256": "d283ae254dc058a8e4f2f66c7a72f89b3b535e685ea0fbf899fb3ba9b4a69ce6",
+        "size": 517040
+      },
+      "markets/DELI_summary.json": {
+        "sha256": "5511adb2e88f4603a22789fbe4fc6d8aa6b058d3217a8e289c421d376b464e32",
+        "size": 20426
+      },
+      "markets/GEMC_episodes.json": {
+        "sha256": "117135515aece25538afdc72777b6b5162732d64cd832a89bc9a5a879120171d",
+        "size": 1323339
+      },
+      "markets/GEMC_summary.json": {
+        "sha256": "914546b487da75c7d69f644528d8dd128a5342fef00152f106e6a97ae4b4172c",
+        "size": 31740
+      },
+      "markets/IMOEX2_episodes.json": {
+        "sha256": "5d9e045af467f81c0a636a70949b17d1fe83256f2348913e4619585b8b52d9f7",
+        "size": 1988630
+      },
+      "markets/IMOEX2_summary.json": {
+        "sha256": "6631ae99e17c4d2c9c402b0740d49bc512b08048f304dc061d575edf637a5288",
+        "size": 37515
+      },
+      "markets/IMOEXF_episodes.json": {
+        "sha256": "15e76487fa83b409cc8da4021a013ff3c346a9dfd4d0aa04f0cdc1705c5d5d00",
+        "size": 1386829
+      },
+      "markets/IMOEXF_summary.json": {
+        "sha256": "da5ee442822c2e5eca7c2961b6e6b1a0beb0b096e8ea992e1b98ace05b6a8fc2",
+        "size": 20929
+      },
+      "markets/KAZT_episodes.json": {
+        "sha256": "2c3f8a05d375b347558180f99c19d9d8dd028e22c03fcb99681f8006b6445436",
+        "size": 6081533
+      },
+      "markets/KAZT_summary.json": {
+        "sha256": "0f3dd96e53bd4704c949f62e31a3c51dd7e8caa6f2aec27f34a22c3147e71540",
+        "size": 64392
+      },
+      "markets/MGNT_episodes.json": {
+        "sha256": "ea2e7b0577064a94fdca8fd5576644343932ad1ee126bb687fd4a42b76c71d00",
+        "size": 8327501
+      },
+      "markets/MGNT_summary.json": {
+        "sha256": "51a6cf9f0e634cf3727166439508f8c15e557cca6fce106a3fd8decdb9577ac6",
+        "size": 103457
+      },
+      "markets/MTLR_episodes.json": {
+        "sha256": "a791fbe72610fa8f9545cde68051f698d47d6eb98c3fe0afea0a97c7e856d2bb",
+        "size": 5934629
+      },
+      "markets/MTLR_summary.json": {
+        "sha256": "83f0308380498d63b6d8d1e8981bd860ce1c72c5bd05531268185a0830fff3d7",
+        "size": 92384
+      },
+      "markets/OZON_episodes.json": {
+        "sha256": "00357fb422690d3518717266419091ed2e30b8e499151ecc6f3ae65141023060",
+        "size": 1925900
+      },
+      "markets/OZON_summary.json": {
+        "sha256": "4c6e27e23b2d117a6458343e056aacfb575e0b8b3b0e8049f1f8d55401937e49",
+        "size": 33581
+      },
+      "markets/OZPH_episodes.json": {
+        "sha256": "6bb1e99c958fe99806c962c90d02a8c14b62eb2a7ea77aaefe224fdbee41f109",
+        "size": 773724
+      },
+      "markets/OZPH_summary.json": {
+        "sha256": "76bf5887bca709539fd0aac17b8d151e822e4de9556daf5bc8066f71e5d5c149",
+        "size": 16696
+      },
+      "markets/SAGO_episodes.json": {
+        "sha256": "84f368810aa8cdfc900cdcdda8fbef3a53ce6c1f2efd2348e67fec48fbb82ea4",
+        "size": 9646560
+      },
+      "markets/SAGO_summary.json": {
+        "sha256": "ffc6d2b1044744602558e6e17d1366022a221c3089918efee2e6ca6d65632586",
+        "size": 80622
+      },
+      "markets/SBER_episodes.json": {
+        "sha256": "e10f55e337f7bfeff48b773cc4772246c0029f1875c0a526e7404fd2474ecf90",
+        "size": 6502978
+      },
+      "markets/SBER_summary.json": {
+        "sha256": "81e4b5644c6327a244ceb7e5d991b1eb833f3d5bda1e6b17f8627933975b1a09",
+        "size": 99207
+      },
+      "markets/SMLT_episodes.json": {
+        "sha256": "49899fb4be0feea66287da617b8646455b563891ed5b52faabcdd0f4cdbdeeb5",
+        "size": 1566893
+      },
+      "markets/SMLT_summary.json": {
+        "sha256": "9eb3fd2f423d965b222ee125d398f170f9291b79be588c555bd228f281cf8402",
+        "size": 35490
+      },
+      "markets/T_episodes.json": {
+        "sha256": "ec42da203a1a8a0e1f464d96ca0e8a79892676f640f01c47ef264fa257d3bcc6",
+        "size": 3078017
+      },
+      "markets/T_summary.json": {
+        "sha256": "21ff189f44ea211b246c141a0b409e3065b8c5311eeb7962a6dc2afcd9e319c7",
+        "size": 40342
+      },
+      "markets/TGKA_episodes.json": {
+        "sha256": "e5f7b4cf16760b624c2ac655728303f224948e759eb27bb0dd775ee0581728a9",
+        "size": 13034180
+      },
+      "markets/TGKA_summary.json": {
+        "sha256": "296a74aa606de7594fda974b981d86d757c6e0bef4298664e9c4ee528607da73",
+        "size": 100517
+      },
+      "markets/VSEH_episodes.json": {
+        "sha256": "5f82fb7fc96759a6d5851ce7f18a6cb3e50c04f34c3a649476b87bb193afcca1",
+        "size": 1052625
+      },
+      "markets/VSEH_summary.json": {
+        "sha256": "662b816b9ae135801bae2509ecf558c9e0f4b7d5ee9fec23c1af1d9bd6a5121a",
+        "size": 18736
+      },
+      "markets/X5_episodes.json": {
+        "sha256": "78ff37e02c99f1aef1881c6b0b1e7a6a13059cea3f8b91dda84fdb68bdb3ac39",
+        "size": 510882
+      },
+      "markets/X5_summary.json": {
+        "sha256": "79dad905300ae029d8c53b8dfc572f52881fecc9af9590e7bb6930527004c785",
+        "size": 15605
+      },
+      "markets/YDEX_episodes.json": {
+        "sha256": "00becb5eb9e77196c6877a6099f6d19f0b325bb9e1de6f94007ff77df7e2d095",
+        "size": 1402260
+      },
+      "markets/YDEX_summary.json": {
+        "sha256": "e8f89321246623f043aea0a2b50c7a250d8746b5902899cefb5f34554b16212d",
+        "size": 17791
+      },
+      "PAUSE_STATUS.json": {
+        "sha256": "4a5555ab0b4a209a150fc24fa0f4747d2409b7882405d1b94807dd4ce0336e54",
+        "size": 2554
+      },
+      "rankings.csv": {
+        "sha256": "6ed99e982b218c22eb0dfa8363ec2d7496e55423b1b096bf7ee2ee405e5a4d20",
+        "size": 676470
+      },
+      "scenario_history.json": {
+        "sha256": "e8cfd078c9b14e06f7b2037f101abd6586f9fa6a67c204b8957da461fc8cab3d",
+        "size": 3247
+      },
+      "screenshots/archive_sber.png": {
+        "sha256": "a676de45dc571f172447a27b419cbe79b993e8e34ff9e71c76f2c59905304e6b",
+        "size": 127898
+      },
+      "screenshots/archive_sber_mobile.png": {
+        "sha256": "66d7d55356cb7c161ec637718745184bdd968a1becedf1970f12c450f2f575aa",
+        "size": 105647
+      },
+      "screenshots/full_x5_reference.png": {
+        "sha256": "66b73d21df286997b86de6cd9d3e0854bc9899c523b4f1ece5e0b86583128ff0",
+        "size": 113055
+      },
+      "validation.json": {
+        "sha256": "f1ae6f3a0fd859741721c50bb2b219ea95f1cbe4fd1b6fe978949128ceca9145",
+        "size": 998
+      }
+    },
+    "tree_sha256": "e09fbb9006cd54e2fb7c7174574036cc982f49e5df3afc0a76374fbdec665865"
+  },
+  "trader": {
+    "exists": true,
+    "file_count": 22,
+    "files": {
+      "api/__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "api/main.py": {
+        "sha256": "1df58d9213ea381825a776532db344b37f6c8151f4f6ca1c5ecdff07bc097f37",
+        "size": 21517
+      },
+      "bot/__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "bot/max_bot.py": {
+        "sha256": "0dfbe356fe5f9b525cd7fa8232f7f5fb1ceffdd46a29855636a532dd8803b13f",
+        "size": 7213
+      },
+      "bot/telegram_bot.py": {
+        "sha256": "f0b10553964c2f3a55212de2d2c7e783f86130978b6d8518c2dd4fe3767c1538",
+        "size": 4391
+      },
+      "core/__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "core/bcs_tariffs.py": {
+        "sha256": "8bf27d970110e491005c866f322472d65bb499cbcb78c171b62ddfa687429e95",
+        "size": 2872
+      },
+      "core/data_loader.py": {
+        "sha256": "8744e8fcbd3a924bcd747ad4a611a9e07e8066467f4ede71e51f8dc21e8909fc",
+        "size": 5934
+      },
+      "core/database.py": {
+        "sha256": "0a2dab35da70531f57ea703458edaf0b721b9434539b700b9e11114e71861124",
+        "size": 11484
+      },
+      "core/indicators.py": {
+        "sha256": "918e2060314a908acce9c66e87b354e241133960b35f9c7d2a3ff9f42830b457",
+        "size": 3776
+      },
+      "data/test_report.json": {
+        "sha256": "5cd7df10a30cccaf29c6bcef8471f396576b6f52cf2022dac6dd4219992a45f7",
+        "size": 5640
+      },
+      "frontend/index.html": {
+        "sha256": "fcda2e08f65b91420389e87d24cf2f3c606ff217c34e211db31eb690f9025c11",
+        "size": 118221
+      },
+      "requirements.txt": {
+        "sha256": "60516e431271c66198ab705a211ea863581df5f3dbe52278ffce850fdafe450a",
+        "size": 119
+      },
+      "start.bat": {
+        "sha256": "5f60093b155dbe3c905e726dfca29c598b3de5ee587a2406ca86c7f4752759c3",
+        "size": 1090
+      },
+      "start.py": {
+        "sha256": "23bda2c8799c3e7a59cd313afcdaa722cc098795105c8d81d6abf028ac31dcbc",
+        "size": 787
+      },
+      "strategies/__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "strategies/atr_bo_daily.py": {
+        "sha256": "f88a125b9e61ce375d9a3680aa6008478d065660066fac23c8431cfe9092826b",
+        "size": 17396
+      },
+      "strategies/atr_bo_short_daily.py": {
+        "sha256": "f523265d99ff9a7c955330b2bbad13a1b4fbbee39823d33e303d2fc2967a2ec8",
+        "size": 8909
+      },
+      "strategies/mtf_v1.py": {
+        "sha256": "c3e9a394cf35a37e80dcfb1dbc223d11e6b9fa2c12783a413a4dedc7021d80e9",
+        "size": 16913
+      },
+      "strategies/mtf_v2.py": {
+        "sha256": "fbc1da74674c9acb86b67d8f10d27c1901501cd49996d6ca92e3a072cccec742",
+        "size": 16020
+      },
+      "tests/__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "tests/test_all.py": {
+        "sha256": "cd041c1b5ba828b85f7aaf632d16eec90e75caf4af9cc0ce549ce8e16f1f25a9",
+        "size": 17215
+      }
+    },
+    "tree_sha256": "53c30380ada49e54ed384d15c864c38d254660c4e2e33258181609fa232aa38f"
+  },
+  "te_rule_files": {
+    "analysis/rules_te.py": "e62b004ade585b1741f8fda43b551a3e9d67f53d5732871c1374654f8f3b7704",
+    "analysis/impulse_te.py": "7f93bef02a24c9a08f2c718a317370c1d35d07c8fea746b9c850e62b283a42bd",
+    "analysis/corrections_te.py": "0ed3dc42f873ca149297d5bd704a83402a3195d8e7e2efe073659539d8a80125",
+    "analysis/diagonal_te.py": "9d2f5d6e8cd6fff275437a3c92e99ea0853173eb80ed871adacbed55380ea688",
+    "analysis/combination_te.py": "5c2fa01b05f8cd51dd544f4741d21d8accd6a758119ebca428fcdb34b4e975e4",
+    "analysis/te_checklist.py": "1f1192dae1ea90f88c081a5142645c9ecb755f47f00471cd0aa6e941b31579b8",
+    "analysis/visible_count.py": "5a1d76cde1b477753b789a35383ce6799491055e2a808e36debc3ff9e712b839",
+    "analysis/swing_detector.py": "c0d6e4e3d1cd93b699453e189fd222daad15ddc22847221a6b92968512bac508",
+    "analysis/count_engine.py": "be17f1d955808587dd2d7ab7a284decd8c09f22c0cc4533d175d0ee9a10f74af"
+  },
+  "config": {
+    "RULES_VERSION": "TE-2026-12-guide7",
+    "ARCHIVED_E_RULES_VERSION": "TE-2026-12",
+    "LOOKBACK": 7,
+    "FINE_LOOKBACK": 3,
+    "MAX_SEARCH_SWINGS": 32,
+    "MAX_SKIP_PIVOTS": 5,
+    "MAX_HYPOTHESES": 3,
+    "SYMBOLS": [
+      "SBER",
+      "GAZP"
+    ],
+    "config_sha256": "08cc28e6b3c601dce32deaf908148885e4023a5194922b50bdc80862266fa39d",
+    "expected_search": {
+      "LOOKBACK": 7,
+      "FINE_LOOKBACK": 3,
+      "MAX_SEARCH_SWINGS": 32,
+      "MAX_SKIP_PIVOTS": 5,
+      "MAX_HYPOTHESES": 3,
+      "volume_weight": 0.1,
+      "fib_weight": 0.3,
+      "alternation_weight": 0.2,
+      "channel_weight": 0.15,
+      "oscillator_weight": 0.15,
+      "htf_weight": 0.1
+    }
+  },
+  "frozen_markets": {
+    "ABRD": {
+      "exists": true,
+      "size": 75784192,
+      "sha256": "d77aee846ed73770e67504fa38f5bd7dcb0c2fcb1b6c735fd31e44962d18e47f",
+      "tables": {
+        "candles": 606935,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2012-04-11 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 116822
+        },
+        "1H": {
+          "first": "2012-04-11 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 27653
+        },
+        "1M": {
+          "first": "2012-04-11 10:05:00",
+          "last": "2026-12-22 17:44:00",
+          "bars": 441531
+        },
+        "2H": {
+          "first": "2012-04-11 10:00:00",
+          "last": "2026-12-18 21:00:00",
+          "bars": 12311
+        },
+        "4H": {
+          "first": "2012-04-11 10:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 5139
+        },
+        "D": {
+          "first": "2012-04-11 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 3479
+        }
+      }
+    },
+    "DELI": {
+      "exists": true,
+      "size": 73691136,
+      "sha256": "561299174fa41f533e42e8a036c72dfaff31a219504e8ed57e790feba9059ac4",
+      "tables": {
+        "candles": 549828,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2024-02-07 11:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 66359
+        },
+        "1H": {
+          "first": "2024-02-07 11:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 11900
+        },
+        "1M": {
+          "first": "2024-02-07 11:09:00",
+          "last": "2026-12-22 17:44:00",
+          "bars": 462280
+        },
+        "2H": {
+          "first": "2024-02-07 11:00:00",
+          "last": "2026-12-18 21:00:00",
+          "bars": 5854
+        },
+        "4H": {
+          "first": "2024-02-07 11:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 2567
+        },
+        "D": {
+          "first": "2024-02-07 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 868
+        }
+      }
+    },
+    "GEMC": {
+      "exists": true,
+      "size": 85962752,
+      "sha256": "317270f3480b48d73f582fcd2614fa1d7904ec79f01a2e500c9e25bd2f0b5231",
+      "tables": {
+        "candles": 652174,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2021-07-15 09:50:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 94849
+        },
+        "1H": {
+          "first": "2021-07-15 09:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 17622
+        },
+        "1M": {
+          "first": "2021-07-15 09:59:00",
+          "last": "2026-12-22 17:44:00",
+          "bars": 525896
+        },
+        "2H": {
+          "first": "2021-07-15 09:00:00",
+          "last": "2026-12-18 21:00:00",
+          "bars": 8565
+        },
+        "4H": {
+          "first": "2021-07-15 09:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 3771
+        },
+        "D": {
+          "first": "2021-07-15 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 1471
+        }
+      }
+    },
+    "IMOEXF": {
+      "exists": true,
+      "size": 87166976,
+      "sha256": "c7c79ca9d437d42c70128145d97522f35de6951d3569213756d2ae9ff9e5cd6c",
+      "tables": {
+        "candles": 758494,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2023-11-14 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 76153
+        },
+        "1H": {
+          "first": "2023-11-14 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 13741
+        },
+        "1M": {
+          "first": "2023-11-14 10:03:00",
+          "last": "2026-12-22 17:45:00",
+          "bars": 657851
+        },
+        "2H": {
+          "first": "2023-11-14 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 6719
+        },
+        "4H": {
+          "first": "2023-11-14 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 3129
+        },
+        "D": {
+          "first": "2023-11-14 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 901
+        }
+      }
+    },
+    "KAZT": {
+      "exists": true,
+      "size": 51888128,
+      "sha256": "86f33dd09a0ff6c9b11c3f36b9d527f38d43eb21604f28736caead7438e122a4",
+      "tables": {
+        "candles": 410960,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-14 10:20:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 90872
+        },
+        "1H": {
+          "first": "2011-12-14 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 24137
+        },
+        "1M": {
+          "first": "2011-12-15 17:22:00",
+          "last": "2026-12-22 17:45:00",
+          "bars": 277678
+        },
+        "2H": {
+          "first": "2011-12-14 10:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 10660
+        },
+        "4H": {
+          "first": "2012-02-01 15:00:00",
+          "last": "2026-12-18 17:00:00",
+          "bars": 4439
+        },
+        "D": {
+          "first": "2011-12-14 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 3174
+        }
+      }
+    },
+    "LKOH": {
+      "exists": true,
+      "size": 364072960,
+      "sha256": "bdb4de40620d9ecb84dd84488948822fc7778ca743aacb967bb13cd085754443",
+      "tables": {
+        "candles": 2913725,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 264574
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47705
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:46:00",
+          "bars": 2562642
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22890
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9924
+        },
+        "D": {
+          "first": "2003-08-20 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5990
+        }
+      }
+    },
+    "MGNT": {
+      "exists": true,
+      "size": 329388032,
+      "sha256": "8c54a387543ce59be07ceef1440a2b3293a34aa39cea266137e1b19a64a0c90f",
+      "tables": {
+        "candles": 2735958,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 264145
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47650
+        },
+        "1M": {
+          "first": "2011-12-15 10:01:00",
+          "last": "2026-12-22 17:47:00",
+          "bars": 2386158
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22833
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9925
+        },
+        "D": {
+          "first": "2006-05-16 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5247
+        }
+      }
+    },
+    "MTLR": {
+      "exists": true,
+      "size": 343220224,
+      "sha256": "fe6127e7346153df368741e0bc829c0b8c5a586c3b24da764473d8c74f4043d2",
+      "tables": {
+        "candles": 2492050,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 247140
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 44684
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:47:00",
+          "bars": 2164667
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 21585
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9316
+        },
+        "D": {
+          "first": "2008-12-26 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 4658
+        }
+      }
+    },
+    "NLMK": {
+      "exists": true,
+      "size": 382291968,
+      "sha256": "41162d6f99d3eddecf8c20163cc7c171830e153e68fb29af1f9bf543169531a6",
+      "tables": {
+        "candles": 2773397,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 264533
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47666
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:48:00",
+          "bars": 2423094
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22849
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9925
+        },
+        "D": {
+          "first": "2006-04-18 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5330
+        }
+      }
+    },
+    "NVTK": {
+      "exists": true,
+      "size": 361766912,
+      "sha256": "f05abf0a2c8d7cd810594409ba04374318f38f2918f4991699bb9cf45333913c",
+      "tables": {
+        "candles": 2732188,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 264176
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47587
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:48:00",
+          "bars": 2382474
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22793
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9916
+        },
+        "D": {
+          "first": "2006-08-18 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5242
+        }
+      }
+    },
+    "OZON": {
+      "exists": true,
+      "size": 168878080,
+      "sha256": "61c01ad924482d9c23695ce95194334bbc41fc5f96a08b4ccaf3e552c5924ef3",
+      "tables": {
+        "candles": 1399225,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2020-11-24 18:30:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 131059
+        },
+        "1H": {
+          "first": "2020-11-24 18:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 23628
+        },
+        "1M": {
+          "first": "2020-11-24 18:30:00",
+          "last": "2026-12-22 17:49:00",
+          "bars": 1226841
+        },
+        "2H": {
+          "first": "2020-11-24 18:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 11267
+        },
+        "4H": {
+          "first": "2020-11-24 18:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 4851
+        },
+        "D": {
+          "first": "2020-11-24 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 1579
+        }
+      }
+    },
+    "OZPH": {
+      "exists": true,
+      "size": 79777792,
+      "sha256": "a342a64f39d2f38335abb9d8fa19912527efa2e5127b9ef2c3f45a1e6eb274c7",
+      "tables": {
+        "candles": 590341,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2024-10-17 16:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 57679
+        },
+        "1H": {
+          "first": "2024-10-17 16:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 10327
+        },
+        "1M": {
+          "first": "2024-10-17 16:09:00",
+          "last": "2026-12-22 17:49:00",
+          "bars": 514286
+        },
+        "2H": {
+          "first": "2024-10-17 16:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 5129
+        },
+        "4H": {
+          "first": "2024-10-18 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 2229
+        },
+        "D": {
+          "first": "2024-10-17 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 691
+        }
+      }
+    },
+    "ROSN": {
+      "exists": true,
+      "size": 391630848,
+      "sha256": "b9609018388db30017a4787cd9f2f383db73ca47097e93cbd8aa2abb13764d26",
+      "tables": {
+        "candles": 2892574,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 264552
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47703
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:49:00",
+          "bars": 2542241
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22888
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9922
+        },
+        "D": {
+          "first": "2006-07-19 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5268
+        }
+      }
+    },
+    "SAGO": {
+      "exists": true,
+      "size": 23457792,
+      "sha256": "8dc7025bb6a8230482093713267f4d0dd08a3ab1c79d681052a77f31254cb635",
+      "tables": {
+        "candles": 172637,
+        "meta": 23
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 11:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 46493
+        },
+        "1H": {
+          "first": "2011-11-18 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 19237
+        },
+        "1M": {
+          "first": "2011-12-15 12:15:00",
+          "last": "2026-12-22 17:48:00",
+          "bars": 92971
+        },
+        "2H": {
+          "first": "2011-11-25 17:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 7395
+        },
+        "4H": {
+          "first": "2011-11-28 15:00:00",
+          "last": "2026-12-18 15:00:00",
+          "bars": 2503
+        },
+        "D": {
+          "first": "2003-07-21 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 4038
+        }
+      }
+    },
+    "SMLT": {
+      "exists": true,
+      "size": 162689024,
+      "sha256": "c50199e690fe30b3f2eec6db1453e2a9abfaa7fbc82d700bfc63c42bee64dada",
+      "tables": {
+        "candles": 1313215,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2020-10-29 09:50:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 127787
+        },
+        "1H": {
+          "first": "2020-10-29 09:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 23003
+        },
+        "1M": {
+          "first": "2020-10-29 09:59:00",
+          "last": "2026-12-22 17:50:00",
+          "bars": 1144757
+        },
+        "2H": {
+          "first": "2020-10-29 09:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 11169
+        },
+        "4H": {
+          "first": "2020-10-29 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 4811
+        },
+        "D": {
+          "first": "2020-10-29 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 1688
+        }
+      }
+    },
+    "T": {
+      "exists": true,
+      "size": 229683200,
+      "sha256": "c1637eb59d58b986b14baf74547375ec44b41efc1ebcc9cd7dad5dade051b4fd",
+      "tables": {
+        "candles": 1698416,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2019-10-28 09:50:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 155266
+        },
+        "1H": {
+          "first": "2019-10-28 09:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 27921
+        },
+        "1M": {
+          "first": "2019-10-28 09:59:00",
+          "last": "2026-12-22 17:51:00",
+          "bars": 1494079
+        },
+        "2H": {
+          "first": "2019-10-28 09:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 13439
+        },
+        "4H": {
+          "first": "2019-10-28 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 5802
+        },
+        "D": {
+          "first": "2019-10-28 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 1909
+        }
+      }
+    },
+    "TGKA": {
+      "exists": true,
+      "size": 201523200,
+      "sha256": "1d12080967bf9c6dec77d6fcc5c712d6ec3ded455a89121738bc8fb3f0d9ade6",
+      "tables": {
+        "candles": 1447829,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 214609
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 42033
+        },
+        "1M": {
+          "first": "2011-12-15 10:03:00",
+          "last": "2026-12-22 17:51:00",
+          "bars": 1157347
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 21:00:00",
+          "bars": 19885
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 8865
+        },
+        "D": {
+          "first": "2007-03-26 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5090
+        }
+      }
+    },
+    "VSEH": {
+      "exists": true,
+      "size": 78245888,
+      "sha256": "99fc43c814b8471c1488dae0d042c379d9aebfd6b6156bb288e453fc6893d5a6",
+      "tables": {
+        "candles": 581291,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2024-07-05 16:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 61717
+        },
+        "1H": {
+          "first": "2024-07-05 16:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 11039
+        },
+        "1M": {
+          "first": "2024-07-05 16:09:00",
+          "last": "2026-12-22 17:51:00",
+          "bars": 499925
+        },
+        "2H": {
+          "first": "2024-07-05 16:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 5461
+        },
+        "4H": {
+          "first": "2024-07-08 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 2382
+        },
+        "D": {
+          "first": "2024-07-05 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 767
+        }
+      }
+    },
+    "X5": {
+      "exists": true,
+      "size": 77148160,
+      "sha256": "e2ee89cf7c12a7c95b53531eced5846898105f7f97e401e83839d353b4e07858",
+      "tables": {
+        "candles": 638775,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2025-01-09 09:50:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 57632
+        },
+        "1H": {
+          "first": "2025-01-09 09:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 10313
+        },
+        "1M": {
+          "first": "2025-01-09 09:59:00",
+          "last": "2026-12-22 17:51:00",
+          "bars": 562811
+        },
+        "2H": {
+          "first": "2025-01-09 09:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 5129
+        },
+        "4H": {
+          "first": "2025-01-09 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 2246
+        },
+        "D": {
+          "first": "2025-01-09 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 644
+        }
+      }
+    },
+    "YDEX": {
+      "exists": true,
+      "size": 91062272,
+      "sha256": "1a4675789ead08325ff3186dfc95741fa4292c86211e1632956871479572beba",
+      "tables": {
+        "candles": 742581,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2024-07-24 09:50:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 67506
+        },
+        "1H": {
+          "first": "2024-07-24 09:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 12094
+        },
+        "1M": {
+          "first": "2024-07-24 09:59:00",
+          "last": "2026-12-22 17:51:00",
+          "bars": 653665
+        },
+        "2H": {
+          "first": "2024-07-24 09:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 5955
+        },
+        "4H": {
+          "first": "2024-07-24 09:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 2603
+        },
+        "D": {
+          "first": "2024-07-24 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 758
+        }
+      }
+    }
+  },
+  "frozen_derived": {
+    "ABRD": {
+      "exists": true,
+      "size": 6524928,
+      "sha256": "ec754f6530f4cdf666f389efcc72051eee0577ec075b5109c062061599a5ad7c",
+      "tables": {
+        "metadata": 8,
+        "periods": 33284
+      },
+      "periods": {
+        "2H": {
+          "first": "2012-04-11 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 15321
+        },
+        "4H": {
+          "first": "2012-04-11 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 9825
+        },
+        "8H": {
+          "first": "2012-04-11 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 7209
+        },
+        "M": {
+          "first": "2012-04-30 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 176
+        },
+        "W": {
+          "first": "2012-04-15 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 753
+        }
+      }
+    },
+    "DELI": {
+      "exists": true,
+      "size": 2510848,
+      "sha256": "389cac18597998b1b948261ea1a3cc4dafc5dd08af327dae5aed22f5591c4bb7",
+      "tables": {
+        "metadata": 8,
+        "periods": 11807
+      },
+      "periods": {
+        "2H": {
+          "first": "2024-02-07 11:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 6022
+        },
+        "4H": {
+          "first": "2024-02-07 11:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 3444
+        },
+        "8H": {
+          "first": "2024-02-07 11:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 2155
+        },
+        "M": {
+          "first": "2024-02-29 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 35
+        },
+        "W": {
+          "first": "2024-02-11 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 151
+        }
+      }
+    },
+    "GEMC": {
+      "exists": true,
+      "size": 3715072,
+      "sha256": "64d1c1da65a07e076dc588b9b5f95bbe61c39ec504daa89409809660d3d6f6fe",
+      "tables": {
+        "metadata": 8,
+        "periods": 17987
+      },
+      "periods": {
+        "2H": {
+          "first": "2021-07-15 09:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 9034
+        },
+        "4H": {
+          "first": "2021-07-15 09:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 5252
+        },
+        "8H": {
+          "first": "2021-07-15 09:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 3360
+        },
+        "M": {
+          "first": "2021-07-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 65
+        },
+        "W": {
+          "first": "2021-07-18 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 276
+        }
+      }
+    },
+    "IMOEXF": {
+      "exists": true,
+      "size": 2449408,
+      "sha256": "414edc97f237dab18240a0b187ebf908716a0b4980d14ea63182ac301560a23f",
+      "tables": {
+        "metadata": 8,
+        "periods": 12737
+      },
+      "periods": {
+        "2H": {
+          "first": "2023-11-14 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 6998
+        },
+        "4H": {
+          "first": "2023-11-14 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 3615
+        },
+        "8H": {
+          "first": "2023-11-14 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 1923
+        },
+        "M": {
+          "first": "2023-11-30 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 38
+        },
+        "W": {
+          "first": "2023-11-19 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 163
+        }
+      }
+    },
+    "KAZT": {
+      "exists": true,
+      "size": 5828608,
+      "sha256": "263cc700e6fcc1a99a0876ab9af6a13b1ae6ee4e568d4bf4d4aeaf7923cb524f",
+      "tables": {
+        "metadata": 8,
+        "periods": 29497
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-12-14 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 13457
+        },
+        "4H": {
+          "first": "2011-12-14 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 8688
+        },
+        "8H": {
+          "first": "2011-12-14 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 6411
+        },
+        "M": {
+          "first": "2011-12-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 181
+        },
+        "W": {
+          "first": "2011-12-18 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 760
+        }
+      }
+    },
+    "LKOH": {
+      "exists": true,
+      "size": 9633792,
+      "sha256": "5c74518709a9033a26f062925d1337aaa180404f13baad4650fe5ac5164ada8e",
+      "tables": {
+        "metadata": 8,
+        "periods": 48578
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 24791
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13878
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8419
+        },
+        "M": {
+          "first": "2003-08-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 281
+        },
+        "W": {
+          "first": "2003-08-24 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1209
+        }
+      }
+    },
+    "MGNT": {
+      "exists": true,
+      "size": 9408512,
+      "sha256": "adee44d92f9333cc53c778e43e2137f1be9bacc017ec014e1f6787b45d92afe3",
+      "tables": {
+        "metadata": 8,
+        "periods": 48407
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 24793
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13880
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8421
+        },
+        "M": {
+          "first": "2006-05-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 248
+        },
+        "W": {
+          "first": "2006-05-21 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1065
+        }
+      }
+    },
+    "MTLR": {
+      "exists": true,
+      "size": 9699328,
+      "sha256": "a78f98f0195df018287fb4a3ae24c29969f08d33aa349b43328379af97274707",
+      "tables": {
+        "metadata": 8,
+        "periods": 45856
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 23075
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13268
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8363
+        },
+        "M": {
+          "first": "2008-12-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 217
+        },
+        "W": {
+          "first": "2008-12-28 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 933
+        }
+      }
+    },
+    "NLMK": {
+      "exists": true,
+      "size": 10260480,
+      "sha256": "325bbea4a6a76cbe269912d5b51341b90fa7015df4d81cd88febd0e4fde53bfb",
+      "tables": {
+        "metadata": 8,
+        "periods": 48415
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 24793
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13880
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8421
+        },
+        "M": {
+          "first": "2006-04-30 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 249
+        },
+        "W": {
+          "first": "2006-04-23 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1072
+        }
+      }
+    },
+    "NVTK": {
+      "exists": true,
+      "size": 9969664,
+      "sha256": "39aae6270557f4e3dfe4527d60f00e7f982641b773aedaf25a0aa519ca258aa4",
+      "tables": {
+        "metadata": 8,
+        "periods": 48347
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 24770
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13866
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8411
+        },
+        "M": {
+          "first": "2006-08-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 245
+        },
+        "W": {
+          "first": "2006-08-20 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1055
+        }
+      }
+    },
+    "OZON": {
+      "exists": true,
+      "size": 4444160,
+      "sha256": "627de9758bcb4385965f0d97fc78d7caa4bd375d05cb78de28057e3962231be7",
+      "tables": {
+        "metadata": 8,
+        "periods": 22646
+      },
+      "periods": {
+        "2H": {
+          "first": "2020-11-24 18:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 12337
+        },
+        "4H": {
+          "first": "2020-11-24 18:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 6439
+        },
+        "8H": {
+          "first": "2020-11-24 18:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 3489
+        },
+        "M": {
+          "first": "2020-11-30 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 73
+        },
+        "W": {
+          "first": "2020-11-29 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 308
+        }
+      }
+    },
+    "OZPH": {
+      "exists": true,
+      "size": 2154496,
+      "sha256": "656f4ac67c1d106583bfce6ddd280f02588e55689e69b40b9bb18068f707ed0b",
+      "tables": {
+        "metadata": 8,
+        "periods": 10055
+      },
+      "periods": {
+        "2H": {
+          "first": "2024-10-17 16:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 5174
+        },
+        "4H": {
+          "first": "2024-10-17 16:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 2930
+        },
+        "8H": {
+          "first": "2024-10-17 16:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 1809
+        },
+        "M": {
+          "first": "2024-10-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 27
+        },
+        "W": {
+          "first": "2024-10-20 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 115
+        }
+      }
+    },
+    "ROSN": {
+      "exists": true,
+      "size": 10199040,
+      "sha256": "2e2f3db47f40f2e9b4881f188b3ffc13012beac8e3d22d2ec552e27bd769e1ba",
+      "tables": {
+        "metadata": 8,
+        "periods": 48393
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 24791
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 13878
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8419
+        },
+        "M": {
+          "first": "2006-07-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 246
+        },
+        "W": {
+          "first": "2006-07-23 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1059
+        }
+      }
+    },
+    "SAGO": {
+      "exists": true,
+      "size": 5898240,
+      "sha256": "f0b27c4bf1fd7b24cb0924983da71dc48b8f0e85463468adbf98cd2b89abf3b4",
+      "tables": {
+        "metadata": 8,
+        "periods": 28839
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-18 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 11827
+        },
+        "4H": {
+          "first": "2011-11-18 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 8599
+        },
+        "8H": {
+          "first": "2011-11-18 10:00:00.000000",
+          "last": "2026-12-22 15:00:00.000000",
+          "bars": 7277
+        },
+        "M": {
+          "first": "2003-07-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 217
+        },
+        "W": {
+          "first": "2003-07-27 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 919
+        }
+      }
+    },
+    "SMLT": {
+      "exists": true,
+      "size": 4505600,
+      "sha256": "9b011c9c4a2f49a90b3dc1272c4fe09b8bb0bd70343c4c0bc5e4804de31b9c8e",
+      "tables": {
+        "metadata": 8,
+        "periods": 22569
+      },
+      "periods": {
+        "2H": {
+          "first": "2020-10-29 09:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 11810
+        },
+        "4H": {
+          "first": "2020-10-29 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 6509
+        },
+        "8H": {
+          "first": "2020-10-29 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 3857
+        },
+        "M": {
+          "first": "2020-10-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 75
+        },
+        "W": {
+          "first": "2020-11-01 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 318
+        }
+      }
+    },
+    "T": {
+      "exists": true,
+      "size": 5705728,
+      "sha256": "c2c357c0d20f616858aa739604f0628a1a4f7be8681c48a0881394ed21b19060",
+      "tables": {
+        "metadata": 8,
+        "periods": 26979
+      },
+      "periods": {
+        "2H": {
+          "first": "2019-10-28 09:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 14458
+        },
+        "4H": {
+          "first": "2019-10-28 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 7721
+        },
+        "8H": {
+          "first": "2019-10-28 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 4347
+        },
+        "M": {
+          "first": "2019-10-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 87
+        },
+        "W": {
+          "first": "2019-11-03 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 366
+        }
+      }
+    },
+    "TGKA": {
+      "exists": true,
+      "size": 9482240,
+      "sha256": "1717cf224eb49cf83118b2370e2dc25e3fba47ed6a1e63dead1bab0600e2b86d",
+      "tables": {
+        "metadata": 8,
+        "periods": 44627
+      },
+      "periods": {
+        "2H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 22125
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 12918
+        },
+        "8H": {
+          "first": "2011-11-17 10:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 8323
+        },
+        "M": {
+          "first": "2007-03-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 238
+        },
+        "W": {
+          "first": "2007-04-01 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 1023
+        }
+      }
+    },
+    "VSEH": {
+      "exists": true,
+      "size": 2314240,
+      "sha256": "745ad8cd915e57077251493f9324846596ce3c2c262759462677831d107241b9",
+      "tables": {
+        "metadata": 8,
+        "periods": 10833
+      },
+      "periods": {
+        "2H": {
+          "first": "2024-07-05 16:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 5554
+        },
+        "4H": {
+          "first": "2024-07-05 16:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 3158
+        },
+        "8H": {
+          "first": "2024-07-05 16:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 1961
+        },
+        "M": {
+          "first": "2024-07-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 30
+        },
+        "W": {
+          "first": "2024-07-07 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 130
+        }
+      }
+    },
+    "X5": {
+      "exists": true,
+      "size": 1974272,
+      "sha256": "2a615e15c29ddc38c520888294f66b579c01833bbadc21f5c6308e3129340e97",
+      "tables": {
+        "metadata": 8,
+        "periods": 9957
+      },
+      "periods": {
+        "2H": {
+          "first": "2025-01-09 09:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 5160
+        },
+        "4H": {
+          "first": "2025-01-09 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 2900
+        },
+        "8H": {
+          "first": "2025-01-09 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 1770
+        },
+        "M": {
+          "first": "2025-01-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 24
+        },
+        "W": {
+          "first": "2025-01-12 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 103
+        }
+      }
+    },
+    "YDEX": {
+      "exists": true,
+      "size": 2310144,
+      "sha256": "e524c8dda25e09be08ffe11d7bf892b832ffa33acdcba8f5588b343627eee7a4",
+      "tables": {
+        "metadata": 8,
+        "periods": 11640
+      },
+      "periods": {
+        "2H": {
+          "first": "2024-07-24 09:00:00.000000",
+          "last": "2026-12-22 16:00:00.000000",
+          "bars": 6115
+        },
+        "4H": {
+          "first": "2024-07-24 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 3370
+        },
+        "8H": {
+          "first": "2024-07-24 09:00:00.000000",
+          "last": "2026-12-22 14:00:00.000000",
+          "bars": 1998
+        },
+        "M": {
+          "first": "2024-07-31 00:00:00.000000",
+          "last": "2026-12-31 00:00:00.000000",
+          "bars": 30
+        },
+        "W": {
+          "first": "2024-07-28 00:00:00.000000",
+          "last": "2026-12-27 00:00:00.000000",
+          "bars": 127
+        }
+      }
+    }
+  },
+  "active_markets_before": {
+    "SBER": {
+      "exists": true,
+      "size": 408961024,
+      "sha256": "eff1f884515f91d3691d58f501bea6ffc278edddbbaf28f760685d13d9c01c14",
+      "tables": {
+        "candles": 2943602,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:40:00",
+          "bars": 264458
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47709
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:50:00",
+          "bars": 2593599
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22894
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9924
+        },
+        "D": {
+          "first": "2007-07-20 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5018
+        }
+      }
+    },
+    "GAZP": {
+      "exists": true,
+      "size": 408707072,
+      "sha256": "02c427dc31f543f64b6d2901da65ec1ca0d8823d8911468fa0b235fc342f6474",
+      "tables": {
+        "candles": 2941522,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2011-12-08 10:00:00",
+          "last": "2026-12-22 17:30:00",
+          "bars": 264593
+        },
+        "1H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-22 16:00:00",
+          "bars": 47714
+        },
+        "1M": {
+          "first": "2011-12-15 10:00:00",
+          "last": "2026-12-22 17:44:00",
+          "bars": 2591003
+        },
+        "2H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 22:00:00",
+          "bars": 22897
+        },
+        "4H": {
+          "first": "2011-11-17 10:00:00",
+          "last": "2026-12-18 18:00:00",
+          "bars": 9925
+        },
+        "D": {
+          "first": "2006-01-23 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 5390
+        }
+      }
+    },
+    "IMOEX2": {
+      "exists": true,
+      "size": 192851968,
+      "sha256": "fccfa1372ec784dac049c6279c8e9612758e76ebcc71a1d4b247afd52c1ade22",
+      "tables": {
+        "candles": 1423865,
+        "meta": 22
+      },
+      "candles": {
+        "10M": {
+          "first": "2020-06-22 19:00:00",
+          "last": "2026-12-22 18:00:00",
+          "bars": 129967
+        },
+        "1H": {
+          "first": "2020-06-22 19:00:00",
+          "last": "2026-12-22 18:00:00",
+          "bars": 21786
+        },
+        "1M": {
+          "first": "2020-06-22 19:05:00",
+          "last": "2026-12-22 18:00:00",
+          "bars": 1255182
+        },
+        "2H": {
+          "first": "2020-06-22 19:00:00",
+          "last": "2026-12-18 21:00:00",
+          "bars": 10356
+        },
+        "4H": {
+          "first": "2020-06-22 19:00:00",
+          "last": "2026-12-18 19:00:00",
+          "bars": 4817
+        },
+        "D": {
+          "first": "2020-06-22 00:00:00",
+          "last": "2026-12-22 00:00:00",
+          "bars": 1757
+        }
+      }
+    }
+  },
+  "imoex2_bad_candles": [
+    {
+      "date": "2025-07-07",
+      "ts": "2025-07-07 00:00:00",
+      "open": 2803.4,
+      "high": 2794.88,
+      "low": 2753.69,
+      "close": 2755.38,
+      "volume": 0.0,
+      "value": 65675492062.88,
+      "source": "ISS candles interval 24"
+    },
+    {
+      "date": "2025-07-21",
+      "ts": "2025-07-21 00:00:00",
+      "open": 2801.41,
+      "high": 2839.53,
+      "low": 2804.14,
+      "close": 2820.41,
+      "volume": 0.0,
+      "value": 103211077321.91,
+      "source": "ISS candles interval 24"
+    },
+    {
+      "date": "2025-08-25",
+      "ts": "2025-08-25 00:00:00",
+      "open": 2903.22,
+      "high": 2897.35,
+      "low": 2857.97,
+      "close": 2887.18,
+      "volume": 0.0,
+      "value": 60538064803.15,
+      "source": "ISS candles interval 24"
+    },
+    {
+      "date": "2025-09-08",
+      "ts": "2025-09-08 00:00:00",
+      "open": 2903.24,
+      "high": 2926.25,
+      "low": 2904.06,
+      "close": 2923.19,
+      "volume": 0.0,
+      "value": 53293667413.38,
+      "source": "ISS candles interval 24"
+    },
+    {
+      "date": "2025-11-17",
+      "ts": "2025-11-17 00:00:00",
+      "open": 2539.89,
+      "high": 2525.43,
+      "low": 2500.11,
+      "close": 2501.51,
+      "volume": 0.0,
+      "value": 65586573131.97,
+      "source": "ISS candles interval 24"
+    },
+    {
+      "date": "2026-03-02",
+      "ts": "2026-03-02 00:00:00",
+      "open": 2805.23,
+      "high": 2851.0,
+      "low": 2815.81,
+      "close": 2842.79,
+      "volume": 0.0,
+      "value": 220883499826.8,
+      "source": "ISS candles interval 24"
+    }
+  ],
+  "research_snapshots": {
+    "SBER_ISS_D.csv": "b711d8c74e6d4c70b9b5c214f1a9d26ec8136fd4fcffab7b1042fa9e88c69c45",
+    "IMOEX_ISS_D.csv": "a2eb9b4f04c00a5848cf00805768bc858f061690506cc22289fef54a3a76ce7b"
+  }
+}

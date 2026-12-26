@@ -45,7 +45,7 @@
 </main>
 <script>
 (() => {
-  const symbols=['ABRD','DELI','GAZP','GEMC','IMOEX2','IMOEXF','KAZT','LKOH','MGNT','MTLR','NLMK','NVTK','OZON','OZPH','ROSN','SAGO','SBER','SMLT','T','TGKA','VSEH','X5','YDEX'];
+  const symbols=['SBER','GAZP','IMOEX2'];
   const byId=id=>document.getElementById(id), form=byId('form'), symbol=byId('symbol'), status=byId('status');
   const observations={bar_present:'Свеча сохранена.',review_date_mapping:'Нужно проверить привязку даты свечи и торгового дня.',outside_observed_range:'За пределами имеющихся границ истории.',no_bar_on_scheduled_day:'Причина отсутствия свечи не установлена.',no_bar_on_closed_day:'В расписании указан выходной без торгов.',no_bar_schedule_unknown:'Нет подтверждённого расписания на этот день.'};
   const sessionLabels={open:'Сессия запланирована',closed:'Торги не запланированы',unknown:'Расписание не проверено',conflict:'Противоречивые сведения'};

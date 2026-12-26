@@ -139,15 +139,15 @@ def test_extra_note_is_recomputed_after_intraday_correction(monkeypatch):
 
     monkeypatch.setattr(charts, "_review_extra", review)
     client = TestClient(app)
-    first = client.get("/chart/X5/review-extra").json()
-    assert client.get("/chart/X5/review-extra").json() == first and current["calls"] == 1
+    first = client.get("/chart/SBER/review-extra").json()
+    assert client.get("/chart/SBER/review-extra").json() == first and current["calls"] == 1
     current["hourly"] = hourly.copy()
     current["hourly"].iloc[-1, current["hourly"].columns.get_loc("close")] = 22.
-    second = client.get("/chart/X5/review-extra").json()
+    second = client.get("/chart/SBER/review-extra").json()
     assert first["nest_4h"] == "21.0 / 0" and second["nest_4h"] == "22.0 / 0"
     assert current["calls"] == 2
     current["hourly"].iloc[-1, current["hourly"].columns.get_loc("shortened")] = True
-    third = client.get("/chart/X5/review-extra").json()
+    third = client.get("/chart/SBER/review-extra").json()
     assert third["nest_4h"] == "22.0 / 1" and current["calls"] == 3
 
 
@@ -167,17 +167,17 @@ def test_figure_identity_changes_with_weekly_context_when_hourly_data_is_unchang
         "layout": {"meta": {"data_slice_id": data_slice_id(hourly), "screen_notes": []}}, "data": [],
     })
     client = TestClient(app)
-    analysis = client.get("/chart/X5/analysis", params={"tf": "1H"}).json()
-    first = client.get("/chart/X5/figure", params={"tf": "1H"}).json()
+    analysis = client.get("/chart/SBER/analysis", params={"tf": "1H"}).json()
+    first = client.get("/chart/SBER/figure", params={"tf": "1H"}).json()
     assert first["layout"]["meta"]["analysis_id"] == analysis["analysis_id"]
     current["weekly"] = weekly.copy()
     current["weekly"].iloc[0, current["weekly"].columns.get_loc("close")] = 19.
-    second = client.get("/chart/X5/figure", params={"tf": "1H"}).json()
+    second = client.get("/chart/SBER/figure", params={"tf": "1H"}).json()
     assert second["layout"]["meta"]["data_slice_id"] == analysis["data_slice_id"]
     assert second["layout"]["meta"]["analysis_id"] != analysis["analysis_id"]
     current["weekly"] = weekly
     hourly.loc[hourly.index[-1], "source"] = "Finam"
-    third = client.get("/chart/X5/figure", params={"tf": "1H"}).json()
+    third = client.get("/chart/SBER/figure", params={"tf": "1H"}).json()
     assert third["layout"]["meta"]["data_slice_id"] == analysis["data_slice_id"]
     assert third["layout"]["meta"]["analysis_id"] != analysis["analysis_id"]
 
@@ -202,15 +202,15 @@ def test_scan_updates_nested_note_after_hourly_data_changes(monkeypatch):
 
     monkeypatch.setattr(scan, "_nest_4h", nested)
     client = TestClient(app)
-    first = client.get("/api/scan/X5?nest=1").json()
-    assert client.get("/api/scan/X5?nest=1").json() == first and current["calls"] == 1
+    first = client.get("/api/scan/SBER?nest=1").json()
+    assert client.get("/api/scan/SBER?nest=1").json() == first and current["calls"] == 1
     current["hourly"] = hourly.copy()
     current["hourly"].iloc[-1, current["hourly"].columns.get_loc("close")] = 22.
-    second = client.get("/api/scan/X5?nest=1").json()
+    second = client.get("/api/scan/SBER?nest=1").json()
     assert first["nest_4h"] == "21.0 / 0" and second["nest_4h"] == "22.0 / 0"
     assert current["calls"] == 2
     current["hourly"].iloc[-1, current["hourly"].columns.get_loc("shortened")] = True
-    third = client.get("/api/scan/X5?nest=1").json()
+    third = client.get("/api/scan/SBER?nest=1").json()
     assert third["nest_4h"] == "22.0 / 1" and current["calls"] == 3
 
 
@@ -255,9 +255,9 @@ def test_frame_digest_is_reused_only_within_one_chart_request(monkeypatch):
         "layout": {"meta": {"data_slice_id": charts._slice_id(hourly), "screen_notes": []}}, "data": [],
     })
     client = TestClient(app)
-    first = client.get("/chart/X5/analysis", params={"tf": "1H"}).json()
+    first = client.get("/chart/SBER/analysis", params={"tf": "1H"}).json()
     assert len(calls) == 1
     hourly.iloc[-1, hourly.columns.get_loc("close")] = 10.5
-    second = client.get("/chart/X5/analysis", params={"tf": "1H"}).json()
+    second = client.get("/chart/SBER/analysis", params={"tf": "1H"}).json()
     assert len(calls) == 2
     assert first["data_slice_id"] != second["data_slice_id"]

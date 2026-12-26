@@ -49,7 +49,10 @@ from analysis.chart_review import (
 from analysis.count_engine import LAST_BEST_CORRECTION, analyze, clear_htf_cache, prepare_search, publish_from_search
 from analysis.data_fingerprint import data_slice_id
 from analysis.combination_te import find_combinations
+from analysis.contour import FROZEN_DETAIL, is_active, is_frozen, is_stored
+from analysis.data_times import calculation_stamp, series_times
 from analysis.history import bad_ohlc_dates, last_bar_is_open, market_db_path, normalize_symbol, snapshot_path
+from analysis.versions import cache_version_token, current_versions
 from market_sessions.known_gaps import known_gap_notes
 from web.wave_points import describe_wave_points
 from web.wave_nesting import explain_nesting, nesting_note
@@ -160,7 +163,7 @@ def _analysis_key(symbol: str, timeframe: str, history: pd.DataFrame, *, higher=
     higher_id = None if higher is None else _slice_id(higher)
     return json.dumps(
         ["chart-analysis-v2", symbol.upper(), timeframe, _slice_id(history), higher_id,
-         RULES_VERSION, _ANALYSIS_CODE_FINGERPRINT],
+         RULES_VERSION, cache_version_token(), _ANALYSIS_CODE_FINGERPRINT],
         ensure_ascii=True, separators=(",", ":"),
     )
 
@@ -183,7 +186,8 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
     # Один и тот же старший срез участвует в ключе, расчёте и возвращаемом результате.
     higher = _higher_timeframe(symbol, timeframe, history)
     key = _analysis_key(symbol, timeframe, history, higher=higher)
-    if job_status(key).get("status") != "done":
+    reused = job_status(key).get("status") == "done"
+    if not reused:
         cached = load_cached_analysis(key)
         if cached is not None:
             remember(
@@ -193,7 +197,7 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
                     "higher": higher,
                     "found": cached["found"],
                     "higher_count": cached["higher_count"],
-                    "extra": cached["extra"],
+                    "extra": {**(cached["extra"] or {}), "_from_cache": True},
                 },
             )
 
@@ -230,12 +234,15 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
                     counts = publish_from_search(prepared)
                     found = prepared["found"]
                     higher_count = prepared["htf_count"]
+                extra = deepcopy(LAST_BEST_CORRECTION)
+                extra["_calculated_at"] = str(pd.Timestamp.now(tz="Europe/Moscow").tz_localize(None))
+                extra["_from_cache"] = False
                 result = {
                     "counts": counts,
                     "higher": higher,
                     "found": found,
                     "higher_count": higher_count,
-                    "extra": deepcopy(LAST_BEST_CORRECTION),
+                    "extra": extra,
                 }
                 save_cached_analysis(key, result)
                 return result
@@ -249,8 +256,16 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
         raise HTTPException(status_code=503, detail="Расчёт ещё не готов. Повторите запрос.")
     if job.get("status") != "done":
         raise HTTPException(status_code=500, detail="Расчёт не завершился. Повторите запрос.")
+    extra = dict(job["result"]["extra"] or {})
+    stamp = {
+        "_calculated_at": extra.get("_calculated_at"),
+        "_from_cache": True if reused else extra.get("_from_cache"),
+    }
+    _ANALYSIS_TIMING[key] = stamp
+    extra.pop("_calculated_at", None)
+    extra.pop("_from_cache", None)
     LAST_BEST_CORRECTION.clear()
-    LAST_BEST_CORRECTION.update(job["result"]["extra"] or {})
+    LAST_BEST_CORRECTION.update(extra)
     return job["result"]["counts"], job["result"]["higher"]
 
 
@@ -275,10 +290,30 @@ def load_symbol_frame(symbol: str, bars: int = 220):
     return shown, f"{normalize_symbol(symbol)} · MOEX ISS sqlite"
 
 
+def _require_working_symbol(symbol: str) -> str:
+    ticker = normalize_symbol(symbol)
+    if not is_active(ticker):
+        detail = FROZEN_DETAIL if is_frozen(ticker) or is_stored(ticker) else "Этого инструмента нет в рабочем списке."
+        raise HTTPException(status_code=404, detail=detail)
+    return ticker
+
+
+_ANALYSIS_TIMING: dict[str, dict] = {}
+
+
+def _analysis_timing(symbol: str, timeframe: str, history: pd.DataFrame, higher) -> dict:
+    extra = dict(_ANALYSIS_TIMING.get(_analysis_key(symbol, timeframe, history, higher=higher)) or {})
+    times = series_times(symbol, history, timeframe=timeframe)
+    stamp = calculation_stamp(extra.get("_calculated_at"), from_cache=extra.get("_from_cache"))
+    return {**times, **stamp, "versions": current_versions()}
+
+
 def _load(symbol: str, timeframe: str, as_of: str | None) -> tuple[pd.DataFrame, str]:
     try:
         code = normalize_timeframe(timeframe)
-        ticker = normalize_symbol(symbol)
+        ticker = _require_working_symbol(symbol)
+    except HTTPException:
+        raise
     except ValueError as exc:
         raise _bad_choice(exc) from exc
     try:
@@ -520,7 +555,7 @@ def _chart_figure(
         counts,
         swings,
         source=source,
-        open_bar=False if code in {"1H", "2H", "4H", "8H", "W"} else last_bar_is_open(history, code),
+        open_bar=last_bar_is_open(history, code),
         combination=_combination_overlay(history, combination_swings) if counts else None,
         prior=chains,
         higher_count=higher_count,
@@ -591,7 +626,7 @@ def _ru_day(value: str) -> str:
 def _screen_notes(symbol: str, history: pd.DataFrame, timeframe: str) -> dict:
     unit = price_unit(symbol, inflected=True)
     bad = bad_ohlc_dates(history)
-    open_bar = False if timeframe in {"1H", "2H", "4H", "8H", "W"} else last_bar_is_open(history, timeframe)
+    open_bar = last_bar_is_open(history, timeframe)
     notes = [
         f"Источник: история Мосбиржи. Цена в {unit}. Ряд без поправок на выплаты.",
     ]
@@ -618,6 +653,11 @@ def _screen_notes(symbol: str, history: pd.DataFrame, timeframe: str) -> dict:
         notes.append("Дни без свечей не заполняются. Отсутствие свечи само по себе не подтверждает, что биржа была закрыта.")
         if "bad_source_bars" in history and int(history["bad_source_bars"].sum()):
             notes.append(f"В исходных дневных данных есть некорректные свечи: {int(history['bad_source_bars'].sum())}. Недельная разметка может быть искажена.")
+    if timeframe in {"2H", "4H", "8H", "M"} and "bad_source_bars" in history and int(history["bad_source_bars"].sum()):
+        notes.append(
+            f"В исходных свечах этого ряда есть нарушения качества: {int(history['bad_source_bars'].sum())}. "
+            "Производная свеча сохраняет этот признак; цены источника не исправляются."
+        )
     if open_bar:
         notes.append("Последняя свеча выбранного интервала ещё не закрыта и отмечена на графике.")
     if bad:
@@ -687,6 +727,7 @@ async def chart_candles(
     period: str = "1y",
     page: int = Query(default=0, ge=0, le=1000000),
 ) -> JSONResponse:
+    _require_working_symbol(symbol)
     try:
         period_code = normalize_period(period)
     except ValueError as exc:
@@ -713,6 +754,7 @@ async def chart_data(
     period: str = "1y",
     page: int = Query(default=0, ge=0, le=1000000),
 ) -> JSONResponse:
+    _require_working_symbol(symbol)
     try:
         period_code = normalize_period(period)
     except ValueError as exc:
@@ -837,6 +879,7 @@ async def chart_analysis(
             "figure": figure,
             "combination": overlay_combination,
             **screen,
+            **_analysis_timing(symbol, code, history, higher),
         }
     )
 
@@ -958,6 +1001,18 @@ async def chart_segment(
 
 @router.get("/{symbol}/view", response_class=HTMLResponse)
 async def chart_view(request: Request, symbol: str, demo: int = 0):
+    try:
+        _require_working_symbol(symbol)
+    except HTTPException as exc:
+        return HTMLResponse(
+            "<!doctype html><html lang='ru'><meta charset='utf-8'><title>Контур</title>"
+            "<body style='font:16px/1.5 sans-serif;background:#0b1220;color:#e8edf5;padding:24px'>"
+            f"<p>{exc.detail}</p><p><a href='/' style='color:#9ec5ff'>На главную</a> · "
+            "<a href='/api/archive' style='color:#9ec5ff'>Архивное чтение хранилища</a></p></body></html>",
+            status_code=exc.status_code,
+        )
+    except ValueError as exc:
+        raise _bad_choice(exc) from exc
     return TEMPLATES.TemplateResponse(
         request,
         "chart.html",

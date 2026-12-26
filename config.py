@@ -26,6 +26,13 @@ LOOKBACK = 7  # окно поиска локальных экстремумов 
 # Волновой анализ TE. Версию поднимать при смене правила или сетки, см. docs/ELLIOTT_WAVE.md
 ARCHIVED_E_RULES_VERSION = "TE-2026-12"
 RULES_VERSION = "TE-2026-12-guide7"
+# Раздельные версии этапа 2. RULES_VERSION остаётся ключом текущей методики.
+TE_SOURCE_VERSION = "TE-2026-12"
+TE_RULES_VERSION = RULES_VERSION
+SEARCH_VERSION = "search-guide7-v1"
+MARKET_DATA_VERSION = "market-data-closed-calendar-v1"
+STATISTICAL_PROTOCOL_VERSION = "level-until-event-v1"
+DATA_TIMEZONE = "Europe/Moscow"
 FIB_RATIOS = (
     0.236, 0.382, 0.500, 0.618, 0.786,
     1.000, 1.272, 1.618, 2.000, 2.618, 4.236,

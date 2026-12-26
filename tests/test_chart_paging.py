@@ -34,9 +34,9 @@ def test_api_serves_bounded_chart_pages_but_analyzes_the_full_same_history(monke
     monkeypatch.setattr(charts, "find_swings", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(charts, "find_swings_stable", lambda *_args, **_kwargs: [])
     client = TestClient(app)
-    first = client.get("/chart/X5/candles", params={"tf": "1H", "period": "5y", "page": 0}).json()
-    second = client.get("/chart/X5/candles", params={"tf": "1H", "period": "5y", "page": 1}).json()
-    analysis = client.get("/chart/X5/analysis", params={"tf": "1H", "period": "5y", "page": 1}).json()
+    first = client.get("/chart/SBER/candles", params={"tf": "1H", "period": "5y", "page": 0}).json()
+    second = client.get("/chart/SBER/candles", params={"tf": "1H", "period": "5y", "page": 1}).json()
+    analysis = client.get("/chart/SBER/analysis", params={"tf": "1H", "period": "5y", "page": 1}).json()
     assert len(first["data"][0]["x"]) <= DISPLAY_PAGE_BARS
     assert len(second["data"][0]["x"]) <= DISPLAY_PAGE_BARS
     assert first["layout"]["meta"]["window_page"]["page"] == 0
@@ -77,6 +77,6 @@ def test_candle_view_does_not_wait_for_zigzag_calculation(monkeypatch):
         raise AssertionError("Свечи должны открываться до дополнительного волнового разбора")
 
     monkeypatch.setattr(charts, "find_swings_stable", unfinished)
-    result = TestClient(app).get("/chart/X5/candles", params={"tf": "1H", "period": "5y"})
+    result = TestClient(app).get("/chart/SBER/candles", params={"tf": "1H", "period": "5y"})
     assert result.status_code == 200
     assert len(result.json()["data"][0]["x"]) == len(frame)

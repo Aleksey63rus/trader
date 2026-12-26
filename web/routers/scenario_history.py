@@ -12,6 +12,8 @@ from analysis.data_fingerprint import data_slice_id
 from analysis.history import DISPLAY_BARS, market_db_path
 from analysis.scenario_panel import build_scenario_panel
 from analysis.scenario_timeline import SYMBOLS, archive, day_panel
+from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, is_frozen
+from analysis.versions import archive_versions
 from config import RULES_VERSION
 from market_sessions.known_gaps import known_gap_notes
 from scenario_journal.fingerprint import STARTUP_FINGERPRINT, panel_fingerprint
@@ -67,14 +69,12 @@ def scenario_history(symbol: str, as_of: str | None = None, bars: int = DISPLAY_
         "display_bars": len(candles), "previous": days[pos-1]["date"] if pos else None,
         "next": days[pos+1]["date"] if pos+1 < len(days) else None,
         "first": days[0]["date"], "last": days[-1]["date"],
+        "versions": archive_versions(stored_rules=rows[0]["rules_version"]),
+        "scenario_view_policy": panel["policy"],
     }
 
 
-LIVE_SYMBOLS = (
-    "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
-    "MGNT", "MTLR", "NLMK", "NVTK", "OZON", "OZPH", "ROSN", "SAGO",
-    "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX",
-)
+LIVE_SYMBOLS = ACTIVE_SYMBOLS
 
 
 @router.get("/history", include_in_schema=False)
@@ -86,7 +86,7 @@ def history_page():
 async def live_scenario_history(symbol: str, as_of: str | None = None, bars: int = DISPLAY_BARS):
     code = symbol.upper()
     if code not in LIVE_SYMBOLS:
-        raise HTTPException(404, "Полная история сценариев доступна для рабочего списка из 23 инструментов.")
+        raise HTTPException(404, FROZEN_DETAIL if is_frozen(code) else "Полная история сценариев доступна для рабочего списка SBER, GAZP и IMOEX2.")
     try:
         frame = load_chart_frame(code, "D")
     except FileNotFoundError as exc:

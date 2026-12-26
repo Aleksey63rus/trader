@@ -197,7 +197,9 @@ function display(prefer) {
   el('next').disabled = el('latest').disabled = !data.next;
   pressed('symbols',panel.symbol);
   pressed('bars',String(size));
-  el('full').href = '/chart/'+panel.symbol+'/view';
+  // Архивный IMOEX не является активным IMOEX2 и не имеет рабочего графика.
+  el('full').hidden = panel.symbol !== 'SBER';
+  if (panel.symbol === 'SBER') el('full').href = '/chart/SBER/view';
   el('source').textContent = `Архив Мосбиржи до ${dateRu(data.last)} · В расчёте ${num(data.analysis_bars,0)} дневных свечей · Цены без поправок на выплаты.`;
   el('cards').replaceChildren(...panel.scenarios.map(card));
   if (!panel.scenarios.length) return setStatus('На эту дату подходящих сценариев нет.');

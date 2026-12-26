@@ -98,21 +98,10 @@ def bad_ohlc_dates(frame: pd.DataFrame) -> list[str]:
 
 
 def last_bar_is_open(history: pd.DataFrame, timeframe: str, now=None) -> bool:
-    """Последняя свеча ещё не закрыта, если её период не закончился."""
-    if history is None or history.empty:
-        return False
-    stamp = pd.Timestamp(history.index[-1])
-    clock = pd.Timestamp(now) if now is not None else pd.Timestamp.now()
-    code = str(timeframe or "D").upper()
-    if code == "D":
-        return stamp.normalize() >= clock.normalize()
-    if code == "W":
-        week_end = stamp.normalize() + pd.Timedelta(days=(4 - stamp.dayofweek) % 7)
-        return clock.normalize() <= week_end and stamp.normalize() >= (clock.normalize() - pd.Timedelta(days=6))
-    hours = {"1H": 1, "2H": 2, "4H": 4, "8H": 8}.get(code)
-    if hours is None:
-        return False
-    return stamp + pd.Timedelta(hours=hours) > clock
+    """Последняя свеча ещё не закрыта. Политика общая для всех рабочих интервалов."""
+    from analysis.market_periods import last_bar_is_open as closed_policy
+
+    return closed_policy(history, timeframe, now=now)
 
 
 def snapshot_path(symbol: str, *, live: bool = False) -> tuple[Path, str]:

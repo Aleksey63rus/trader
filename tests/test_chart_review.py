@@ -132,7 +132,7 @@ def test_discriminator_requires_overlap():
 def test_scan_page_lists_review():
     response = client.get("/scan")
     assert response.status_code == 200
-    assert "Обзор 23 инструментов" in response.text
+    assert "Обзор SBER, GAZP и IMOEX2" in response.text
     assert "/chart/SBER/view" in response.text
     assert "readScan(tr.dataset.symbol, 1)" in response.text
     assert "nest=" in response.text

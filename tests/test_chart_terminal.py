@@ -34,7 +34,7 @@ def _count(pattern: str, prices: list[float], *, wave: str = "4", status: str = 
 def test_minute_chart_is_rejected():
     with pytest.raises(ValueError, match="Минут"):
         normalize_timeframe("10M")
-    response = client.get("/chart/X5/data", params={"tf": "10M"})
+    response = client.get("/chart/SBER/data", params={"tf": "10M"})
     assert response.status_code == 400
     assert "Минут" in response.json()["detail"]
 

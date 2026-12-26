@@ -107,14 +107,14 @@ def test_history_and_chart_reuse_same_panel_without_recalculating_past(monkeypat
     monkeypatch.setattr(charts, "find_swings_stable", lambda *_args, **_kw: [])
     client = TestClient(app)
     date = str(frame.index[19].date())
-    first = client.get("/api/live-scenarios/X5", params={"as_of": date}).json()
+    first = client.get("/api/live-scenarios/SBER", params={"as_of": date}).json()
     assert first["reconstruction"]["status"] == "saved" and current["calls"] == 1
     current["frame"] = pd.concat([frame, frame.iloc[[-1]].set_axis([frame.index[-1] + pd.Timedelta(days=1)])])
-    second = client.get("/api/live-scenarios/X5", params={"as_of": date}).json()
+    second = client.get("/api/live-scenarios/SBER", params={"as_of": date}).json()
     assert second["reconstruction"]["status"] == "reused" and current["calls"] == 1
     assert second["scenario_panel"] == first["scenario_panel"]
-    chart = client.get("/chart/X5/analysis", params={"as_of": date}).json()
+    chart = client.get("/chart/SBER/analysis", params={"as_of": date}).json()
     assert chart["reconstruction"]["status"] == "reused"
     assert chart["scenario_panel"] == first["scenario_panel"]
-    assert first["scenario_panel"]["snapshot"].startswith("X5:D:")
+    assert first["scenario_panel"]["snapshot"].startswith("SBER:D:")
     assert first["scenario_panel"]["horizon"] is None

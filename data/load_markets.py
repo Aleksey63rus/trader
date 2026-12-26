@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.tls import TlsError, explain_tls, verified_session
+from analysis.contour import ACTIVE_SYMBOLS, STORED_SYMBOLS
 from analysis.market_periods import aggregate_hours, moscow_now
 
 OUT_DIR = ROOT / "data" / "markets"
@@ -29,12 +30,9 @@ RETRIEVED = "2026-12-19"
 TILL = "2026-12-18"
 PAGE = 500
 
-# Тикеры видны в боковой колонке скрина. IMOEX2 — индекс всех сессий, IMOEXF — фьючерс.
-TICKERS = (
-    "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
-    "MGNT", "MTLR", "NLMK", "NVTK", "OZON", "OZPH", "ROSN", "SAGO",
-    "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX",
-)
+# Рабочий контур. Хранилище шире: замороженные базы не удаляются.
+TICKERS = ACTIVE_SYMBOLS
+STORAGE_TICKERS = STORED_SYMBOLS
 
 NOTES = {
     "IMOEX2": "Индекс всех сессий, не склейка с IMOEX. Расчёт в выходные сессии биржа начала 28.06.2025.",
@@ -390,12 +388,27 @@ def refresh_ticker(ticker: str, *, till: str | None = None, start_from: str | No
         daily = _read_timeframe(conn, "D")
         added_daily = int(len(daily) - len(daily_before))
         added_hourly = int(len(hourly) - len(hourly_before))
+        checked_at = str(moscow_now())
+        changed = (
+            added_daily > 0
+            or added_hourly > 0
+            or not hourly.equals(hourly_before)
+            or not daily.equals(daily_before)
+        )
+        previous_change = conn.execute(
+            "SELECT value FROM meta WHERE key='last_data_change_at'"
+        ).fetchone()
         meta = {
             "retrieved": last_day,
             "history_till_requested": last_day,
+            "last_source_check_at": checked_at,
             "refresh_note": ("Исходные 1H и D обновлены без склейки тикеров. Производные периоды "
                              "сохраняются отдельно; прежние 2H/4H в исходной базе не заменяются."),
         }
+        if changed:
+            meta["last_data_change_at"] = checked_at
+        elif previous_change:
+            meta["last_data_change_at"] = previous_change[0]
         for key, value in meta.items():
             conn.execute(
                 "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",

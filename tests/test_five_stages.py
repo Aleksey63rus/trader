@@ -28,7 +28,8 @@ def test_instrument_list_uses_daily_tail_and_cache():
     assert second.status_code == 200
     assert elapsed < 1.0
     loaded = [row for row in second.json()["instruments"] if row.get("loaded")]
-    assert len(loaded) == 23
+    assert len(loaded) == 3
+    assert {row["symbol"] for row in loaded} == {"SBER", "GAZP", "IMOEX2"}
 
 
 def test_repeat_scan_does_not_start_a_new_search(monkeypatch):
@@ -41,8 +42,8 @@ def test_repeat_scan_does_not_start_a_new_search(monkeypatch):
         return original(*args, **kwargs)
 
     monkeypatch.setattr(scan, "analyze_history", counted)
-    first = client.get("/api/scan/X5")
-    second = client.get("/api/scan/X5")
+    first = client.get("/api/scan/SBER")
+    second = client.get("/api/scan/SBER")
     assert first.status_code == 200
     assert second.status_code == 200
     assert first.json()["end"]
@@ -53,7 +54,7 @@ def test_repeat_scan_does_not_start_a_new_search(monkeypatch):
 
 def test_repeat_review_extra_reuses_cached_notes(monkeypatch):
     charts._EXTRA_CACHE.clear()
-    first = client.get("/chart/X5/review-extra", params={"tf": "D"})
+    first = client.get("/chart/SBER/review-extra", params={"tf": "D"})
     assert first.status_code == 200
 
     def boom(*_args, **_kwargs):
@@ -61,7 +62,7 @@ def test_repeat_review_extra_reuses_cached_notes(monkeypatch):
 
     monkeypatch.setattr(charts, "analyze_found", boom)
     monkeypatch.setattr(charts, "_review_extra", boom)
-    second = client.get("/chart/X5/review-extra", params={"tf": "D"})
+    second = client.get("/chart/SBER/review-extra", params={"tf": "D"})
     assert second.status_code == 200
     assert second.json()["stability"] == first.json()["stability"]
 
@@ -100,10 +101,10 @@ def test_live_history_archive_covers_working_list_and_keeps_stage_e_separate():
     assert denied.status_code == 404
     archive = client.get("/api/scenarios/GAZP")
     assert archive.status_code == 404
-    live = client.get("/api/live-scenarios/X5", params={"as_of": "2026-12-18"})
+    live = client.get("/api/live-scenarios/SBER", params={"as_of": "2026-12-18"})
     assert live.status_code == 200
     panel = live.json()["scenario_panel"]
-    assert panel["symbol"] == "X5"
+    assert panel["symbol"] == "SBER"
     assert panel["asOf"] == "2026-12-18"
     assert live.json()["source"] == "full_history"
     assert len(live.json()["candles"][0]) == 6
@@ -146,8 +147,10 @@ def test_finance_page_lists_working_instruments_in_russian(tmp_path, monkeypatch
     assert "9 999 999" not in page.text
     assert "Сбербанк" in page.text
     assert ">ok<" not in page.text
-    for symbol in ("SBER", "GAZP", "IMOEX2", "IMOEXF"):
+    for symbol in ("SBER", "GAZP", "IMOEX2"):
         assert symbol in page.text
+    assert "IMOEXF" not in page.text
+    assert "X5" not in page.text
 
 
 def test_home_and_scan_keep_readable_navigation():

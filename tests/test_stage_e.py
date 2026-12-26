@@ -189,14 +189,17 @@ def test_display_window_does_not_cut_analysis_history() -> None:
 
 
 def test_chart_and_api_share_analysis_slice() -> None:
-    history, _name, _source = load_history("SBER", live=True)
+    from analysis.chart_history import display_window, load_chart_frame
+
+    history = load_chart_frame("SBER", "D")
     counts, weekly = analyze_history("SBER", history)
     client = TestClient(app)
     payload = client.get("/chart/SBER/analysis?bars=220").json()
-    from analysis.chart_history import display_window
     assert payload["analysis_bars"] == len(history)
     assert payload["display_bars"] == len(display_window(history, "1y"))
     assert payload["weekly_bars"] == len(weekly)
+    assert payload["last_closed_candle"]
+    assert payload["last_saved_candle"]
     assert [item["pattern"] for item in payload["hypotheses"]] == [item.pattern for item in counts]
     assert [item["current_wave"] for item in payload["hypotheses"]] == [item.current_wave for item in counts]
     assert payload["hypotheses"][0]["points"] == counts[0].points

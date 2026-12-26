@@ -45,7 +45,8 @@ def _code_checked(expected: str) -> None:
 def get_entries(symbol: str, limit: int = Query(default=50, ge=1, le=100)):
     code = symbol.upper()
     if code not in LIVE_SYMBOLS:
-        raise HTTPException(404, "Инструмент отсутствует в рабочем списке.")
+        from analysis.contour import FROZEN_DETAIL, is_frozen
+        raise HTTPException(404, FROZEN_DETAIL if is_frozen(code) else "Инструмент отсутствует в рабочем списке.")
     try:
         return {"symbol": code, "entries": list_entries(journal_path(), code, limit)}
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
@@ -56,7 +57,8 @@ def get_entries(symbol: str, limit: int = Query(default=50, ge=1, le=100)):
 async def save_entry(request: SaveEntry):
     code = request.symbol.upper()
     if code not in LIVE_SYMBOLS:
-        raise HTTPException(404, "Инструмент отсутствует в рабочем списке.")
+        from analysis.contour import FROZEN_DETAIL, is_frozen
+        raise HTTPException(404, FROZEN_DETAIL if is_frozen(code) else "Инструмент отсутствует в рабочем списке.")
     note = request.note.strip()
     if request.kind == "note" and not note:
         raise HTTPException(400, "Введите текст заметки.")

@@ -15,6 +15,8 @@ from analysis.chart_history import load_chart_frame
 from analysis.chart_review import degree_ru
 from analysis.data_fingerprint import data_slice_id
 from analysis.labels_ru import direction_ru, instrument_name, pattern_ru, status_ru
+from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, is_frozen
+from analysis.versions import cache_version_token
 from config import RULES_VERSION
 from web.routers.charts import (
     _ANALYSIS_CODE_FINGERPRINT,
@@ -27,11 +29,7 @@ from web.routers.charts import (
 
 router = APIRouter(tags=["scan"])
 TEMPLATES = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / "templates")
-TICKERS = (
-    "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
-    "MGNT", "MTLR", "NLMK", "NVTK", "OZON", "OZPH", "ROSN", "SAGO",
-    "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX",
-)
+TICKERS = ACTIVE_SYMBOLS
 _SCAN_CACHE: dict[str, dict] = {}
 _SCAN_DIR = Path(__file__).resolve().parents[2] / "data" / "cache" / "scan_v1"
 
@@ -82,7 +80,7 @@ def build_scan_payload(code: str, nest: int = 0) -> dict:
     hourly_key = (_analysis_view_id(code, "4H", hourly) if hourly is not None and not hourly.empty else "no-4h")
     key = (
         f"{code}:{int(nest)}:{data_slice_id(daily)}:{daily.index[-1]}:{RULES_VERSION}:"
-        f"{hourly_key}:{_ANALYSIS_CODE_FINGERPRINT}"
+        f"{cache_version_token()}:{hourly_key}:{_ANALYSIS_CODE_FINGERPRINT}"
     )
     cached = _load_scan(key)
     if cached is not None:
@@ -128,7 +126,7 @@ async def scan_view(request: Request):
 async def scan_symbol(symbol: str, nest: int = 0) -> JSONResponse:
     code = symbol.upper()
     if code not in TICKERS:
-        raise HTTPException(status_code=404, detail="Этого инструмента нет в рабочем списке.")
+        raise HTTPException(status_code=404, detail=FROZEN_DETAIL if is_frozen(code) else "Этого инструмента нет в рабочем списке.")
     try:
         payload = await asyncio.to_thread(build_scan_payload, code, nest)
     except FileNotFoundError as exc:

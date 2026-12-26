@@ -51,24 +51,22 @@ from web.routers.scan import router as scan_router
 from web.routers.scenario_history import router as scenario_history_router
 from web.routers.calendar import router as calendar_router
 from web.routers.replay_journal import router as replay_journal_router
+from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
-_HOME_TICKERS = (
-    "ABRD", "DELI", "GAZP", "GEMC", "IMOEX2", "IMOEXF", "KAZT", "LKOH",
-    "MGNT", "MTLR", "NLMK", "NVTK", "OZON", "OZPH", "ROSN", "SAGO",
-    "SBER", "SMLT", "T", "TGKA", "VSEH", "X5", "YDEX",
-)
+_HOME_TICKERS = ACTIVE_SYMBOLS
 
 
 def _instrument_cache_key() -> tuple:
     from analysis.history import MARKET_DIR
+    from analysis.derived_periods import source_token
+    from analysis.market_periods import moscow_now
 
-    items = []
+    items = [str(moscow_now().date())]
     for symbol in _HOME_TICKERS:
         path = MARKET_DIR / f"{symbol}.sqlite"
         if path.exists():
-            stat = path.stat()
-            items.append((symbol, stat.st_mtime_ns, stat.st_size))
+            items.append((symbol, source_token(path)))
         else:
             items.append((symbol, 0, 0))
     return tuple(items)
@@ -379,6 +377,11 @@ def _instrument_rows() -> list[dict]:
             rows.append({"symbol": symbol, "name": instrument_name(symbol), "loaded": False})
             continue
         stats = daily_list_stats(symbol)
+        from analysis.chart_history import load_chart_frame
+        from analysis.data_times import series_times
+
+        closed = load_chart_frame(symbol, "D")
+        times = series_times(symbol, closed, timeframe="D")
         rows.append({
             "symbol": symbol,
             "name": instrument_name(symbol),
@@ -389,6 +392,11 @@ def _instrument_rows() -> list[dict]:
             "last": stats["last"],
             "change": stats["change"],
             "chart": f"/chart/{symbol}/view",
+            "last_saved_candle": times["last_saved_candle"],
+            "last_closed_candle": times["last_closed_candle"],
+            "last_source_check_at": times["last_source_check_at"],
+            "last_data_change_at": times["last_data_change_at"],
+            "timezone": times["timezone"],
         })
     _INSTRUMENT_CACHE["key"] = key
     _INSTRUMENT_CACHE["rows"] = rows
@@ -398,7 +406,65 @@ def _instrument_rows() -> list[dict]:
 @app.get("/api/instruments")
 async def instruments():
     rows = await asyncio.to_thread(_instrument_rows)
-    return {"instruments": rows, "archive": "/scenarios"}
+    return {"instruments": rows, "archive": "/scenarios", "storage_archive": "/api/archive"}
+
+
+@app.get("/api/archive")
+async def storage_archive_index():
+    from analysis.history import MARKET_DIR
+    from analysis.labels_ru import instrument_name
+
+    rows = []
+    for symbol in FROZEN_SYMBOLS:
+        path = MARKET_DIR / f"{symbol}.sqlite"
+        rows.append({
+            "symbol": symbol,
+            "name": instrument_name(symbol),
+            "stored": path.exists(),
+            "archive": f"/api/archive/{symbol}",
+            "working_chart": False,
+        })
+    return {
+        "active": list(ACTIVE_SYMBOLS),
+        "frozen": rows,
+        "note": "Архивное чтение не запускает обновление, прогрев и волновой анализ.",
+    }
+
+
+@app.get("/api/archive/{symbol}")
+async def storage_archive_read(symbol: str):
+    from analysis.history import load_sqlite_daily, market_db_path
+
+    code = str(symbol or "").strip().upper()
+    if not is_stored(code):
+        raise HTTPException(404, "Этого инструмента нет в хранилище.")
+    path = market_db_path(code)
+    if not path.exists():
+        raise HTTPException(404, "База инструмента в хранилище отсутствует.")
+    frame = load_sqlite_daily(code)
+    tail = [
+        {
+            "ts": str(pd.Timestamp(stamp)),
+            "open": float(row.open),
+            "high": float(row.high),
+            "low": float(row.low),
+            "close": float(row.close),
+            "volume": float(row.volume),
+        }
+        for stamp, row in frame.tail(5).iterrows()
+    ]
+    return {
+        "symbol": code,
+        "mode": "archive_read",
+        "analysis": False,
+        "bars": int(len(frame)),
+        "first": str(frame.index[0]),
+        "last_saved_candle": str(frame.index[-1]),
+        "last_saved_close": float(frame["close"].iloc[-1]),
+        "tail": tail,
+        "working_contour": is_frozen(code) is False,
+        "note": "Это чтение сохранённых свечей. Волновой анализ, обновление и прогрев не запускаются.",
+    }
 
 
 class RefreshReq(BaseModel):
@@ -420,7 +486,7 @@ async def refresh_markets(req: RefreshReq):
     ticker = str(req.ticker or "").strip().upper()
     symbols = [ticker] if ticker else list(TICKERS)
     if ticker and ticker not in TICKERS:
-        raise HTTPException(400, "Этого инструмента нет в рабочем списке.")
+        raise HTTPException(400, FROZEN_DETAIL if is_frozen(ticker) else "Этого инструмента нет в рабочем списке.")
     journal = []
     try:
         for symbol in symbols:

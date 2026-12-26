@@ -79,10 +79,24 @@ def _unlock(handle) -> None:
 
 
 def refresh_all(*, till: str, slot: str, start_from: str | None = None, symbols: tuple[str, ...] | None = None) -> dict:
-    names = symbols or load_markets.TICKERS
+    requested = symbols or load_markets.TICKERS
+    names = []
+    skipped = []
+    for ticker in requested:
+        if ticker in load_markets.TICKERS:
+            names.append(ticker)
+        else:
+            skipped.append(ticker)
     started = moscow_now()
     rows = []
     failed = []
+    for ticker in skipped:
+        item = {"ticker": ticker, "till": till, "slot": slot, "status": "frozen",
+                "error": "Инструмент снят с рабочего контура и не обновляется."}
+        rows.append(item)
+        with LOG.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(item, ensure_ascii=False) + "\n")
+        print(json.dumps(item, ensure_ascii=False), flush=True)
     for ticker in names:
         item = {"ticker": ticker, "till": till, "slot": slot, "status": "ok"}
         try:

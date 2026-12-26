@@ -105,6 +105,11 @@ def monthly_from_daily(daily: pd.DataFrame, *, cutoff: pd.Timestamp | None = Non
     monthly = frame.resample("ME").agg(
         {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}
     ).dropna()
+    invalid = ((frame["high"] < frame["low"]) | (frame["open"] > frame["high"])
+               | (frame["open"] < frame["low"]) | (frame["close"] > frame["high"])
+               | (frame["close"] < frame["low"]) | (frame[["open", "high", "low", "close"]] <= 0).any(axis=1)
+               | (frame["volume"] < 0) | frame[["open", "high", "low", "close", "volume"]].isna().any(axis=1))
+    monthly["bad_source_bars"] = invalid.resample("ME").sum().reindex(monthly.index, fill_value=0).astype(int)
     return monthly.loc[monthly.index.normalize() + pd.Timedelta(days=1) <= cutoff]
 
 

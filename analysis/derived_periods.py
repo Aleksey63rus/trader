@@ -19,7 +19,7 @@ from analysis.history import normalize_symbol
 from analysis.market_periods import HOUR_POLICY, WEEK_POLICY, aggregate_hours, calendar_weeks
 
 DERIVED_DIR = Path(__file__).resolve().parents[1] / "data" / "derived_periods"
-POLICY = f"stored-periods-v2|{HOUR_POLICY}|{WEEK_POLICY}|calendar-month-v1|8h|pandas-{pd.__version__}"
+POLICY = f"stored-periods-v3|{HOUR_POLICY}|{WEEK_POLICY}|calendar-month-v1|8h|quality-source-v1|pandas-{pd.__version__}"
 DERIVED = ("2H", "4H", "8H", "W", "M")
 PREFIX_SCHEMA = "closed-prefix-v1"
 
@@ -214,6 +214,10 @@ def _rebuild_once(symbol: str, source_path: Path, *, directory: Path | None = No
 
 def rebuild(symbol: str, source_path: Path, *, directory: Path | None = None, force: bool = False) -> dict:
     """Повторяет один раз, если источник или WAL изменились при чтении."""
+    from analysis.contour import is_frozen
+
+    if is_frozen(symbol):
+        return {"symbol": normalize_symbol(symbol), "status": "frozen"}
     for attempt in range(2):
         try:
             return _rebuild_once(symbol, source_path, directory=directory, force=force)
@@ -232,7 +236,9 @@ def try_load(symbol: str, source_path: Path, code: str, cutoff: pd.Timestamp, *,
         before = source_token(source_path)
         meta = _metadata(target)
         if meta.get("source_token") != before or meta.get("policy") != POLICY:
-            if not build:
+            from analysis.contour import is_frozen
+
+            if not build or is_frozen(symbol):
                 return None
             rebuild(symbol, source_path, directory=directory)
             before = source_token(source_path)
@@ -242,12 +248,12 @@ def try_load(symbol: str, source_path: Path, code: str, cutoff: pd.Timestamp, *,
         conn = sqlite3.connect(f"file:{target.as_posix()}?mode=ro", uri=True, timeout=3)
         try:
             if code in {"2H", "4H", "8H"}:
-                cols = "ts, open, high, low, close, volume, value, source_hours, source, period_end, shortened, confirmed_at"
+                cols = "ts, open, high, low, close, volume, value, source_hours, source, period_end, shortened, confirmed_at, bad_source_bars"
                 query = f"SELECT {cols} FROM periods WHERE timeframe=? AND confirmed_at<=? AND period_end<=? ORDER BY ts"
                 limit = _timestamp(cutoff)
                 params = (code, limit, limit)
             else:
-                cols = "ts, open, high, low, close, volume" + (", bad_source_bars" if code == "W" else "")
+                cols = "ts, open, high, low, close, volume, bad_source_bars"
                 query = f"SELECT {cols} FROM periods WHERE timeframe=? AND ts<=? ORDER BY ts"
                 limit = _timestamp(pd.Timestamp(cutoff).normalize() - pd.Timedelta(days=1))
                 params = (code, limit)
@@ -269,8 +275,8 @@ def try_load(symbol: str, source_path: Path, code: str, cutoff: pd.Timestamp, *,
             frame["shortened"] = frame["shortened"].astype(bool)
             frame["source_hours"] = frame["source_hours"].astype(int)
             frame["value"] = pd.to_numeric(frame["value"], errors="coerce").astype(float)
-        if code == "W" and not frame.empty:
-            frame["bad_source_bars"] = frame["bad_source_bars"].astype(int)
+        if "bad_source_bars" in frame and not frame.empty:
+            frame["bad_source_bars"] = frame["bad_source_bars"].fillna(0).astype(int)
         if code == "M" and len(frame) > 1:
             try:
                 frame.index.freq = pd.infer_freq(frame.index)
