@@ -164,6 +164,60 @@ def test_fib_labels_sit_after_the_last_candle():
     assert all(pd.Timestamp(item.x) > last for item in labels)
 
 
+@pytest.mark.parametrize("pattern,prices", [
+    ("zigzag", [245.13, 288.86, 265.55, 300.98]),
+    ("impulse", [245.13, 270.0, 260.0, 290.0, 275.0, 300.98]),
+])
+def test_completed_fib_measures_entire_orthodox_movement(pattern, prices):
+    from analysis.chart_overlay import fibonacci_levels, fibonacci_measurement
+
+    count = _count(pattern, prices, status="complete")
+    measurement = fibonacci_measurement(count)
+    assert (measurement["start"], measurement["end"]) == (245.13, 300.98)
+    levels = {item["ratio"]: item["price"] for item in fibonacci_levels(count)}
+    assert levels[0.382] == pytest.approx(279.6453)
+    assert levels[0.5] == pytest.approx(273.055)
+    assert levels[0.618] == pytest.approx(266.4647)
+
+
+def test_developing_fib_identifies_wave_and_equal_endpoints_are_not_drawn():
+    from analysis.chart_overlay import fibonacci_levels, fibonacci_measurement
+
+    count = _count("impulse", [100, 120, 110, 140])
+    measurement = fibonacci_measurement(count)
+    assert (measurement["start"], measurement["end"]) == (110, 140)
+    assert "Волна 3" in measurement["description"]
+    assert fibonacci_levels(_count("zigzag", [100, 110, 105, 100], status="complete")) == []
+
+
+def test_completed_downward_movement_retraces_upward():
+    from analysis.chart_overlay import fibonacci_levels
+
+    count = _count("impulse", [300, 280, 290, 270, 280, 250], status="complete")
+    count.direction = "DOWN"
+    levels = {item["ratio"]: item["price"] for item in fibonacci_levels(count)}
+    assert levels[0] == 250
+    assert levels[0.618] == pytest.approx(280.9)
+    assert levels[1] == 300
+
+
+def test_chart_fib_metadata_and_labels_identify_the_completed_movement():
+    from analysis.chart_figure import build_figure
+
+    index = pd.date_range("2026-01-01", periods=12, freq="D")
+    frame = pd.DataFrame({"open": 275., "high": 310., "low": 240., "close": 275., "volume": 10.}, index=index)
+    count = _count("zigzag", [245.13, 288.86, 265.55, 300.98], status="complete")
+    count.role = "primary"
+    for i, point in enumerate(count.points):
+        point["idx"] = i
+        point["timestamp"] = str(index[i])
+    figure = build_figure("SBER", frame, frame, [count], [], source="MOEX ISS sqlite")
+    measurement = figure.layout.meta["fib_measurement"]
+    assert (measurement["start"], measurement["end"]) == (245.13, 300.98)
+    labels = [str(item.text) for item in figure.layout.annotations if item.name == "Фибоначчи"]
+    assert any("61,8% · 266,46" == text for text in labels)
+
+
 def test_nearby_projection_stays_inside_price_scale():
     from analysis.chart_figure import build_figure
 

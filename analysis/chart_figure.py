@@ -9,6 +9,7 @@ from analysis.chart_overlay import (
     degree_label,
     degree_text_color,
     fibonacci_levels,
+    fibonacci_measurement,
     point_labels,
     projected_leg,
     wave_marker_symbol,
@@ -27,7 +28,6 @@ DOWN = "#ef5350"
 FIB = "#f5c451"
 ZIGZAG = "#f0b429"
 PROJECTED = "#7dd3fc"
-FIB_LABELS = {0.382, 0.5, 0.618}
 
 
 def price_unit(symbol: str, *, inflected: bool = False) -> str:
@@ -389,8 +389,8 @@ def build_figure(
                 col=1,
             )
             overlay_prices.append(float(level["price"]))
-            if round(float(level["ratio"]), 3) in FIB_LABELS:
-                fib_labels.append((price, f"{level['ratio']:.3f}".replace(".", ",")))
+            ratio = f"{100 * float(level['ratio']):g}".replace(".", ",")
+            fib_labels.append((price, f"{ratio}% · {_ru_price(price)}"))
         fib_last_x = last_x
 
     projected = False
@@ -783,5 +783,6 @@ def build_figure(
         "symbol": symbol.upper(),
         "zero_volume": zero_volume,
         "count_outside_window": count_outside,
+        "fib_measurement": fibonacci_measurement(primary) if primary is not None and primary_in_window else None,
     })
     return figure

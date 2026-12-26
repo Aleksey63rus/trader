@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 "Segoe UI", sans-serif; }
   a { color:#9ec5ff; text-decoration:none; }
-  button, select, input[type=date] { font:inherit; color:var(--text); background:#182338; border:1px solid var(--line); border-radius:6px; }
+  button, select, input[type=date], input[type=number] { font:inherit; color:var(--text); background:#182338; border:1px solid var(--line); border-radius:6px; }
   input[type=date] { padding:4px 6px; color-scheme:dark; }
   button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #3d8ec4; outline-offset:2px; }
   .shell { display:grid; grid-template-columns:248px minmax(0,1fr) 360px; height:100vh; }
@@ -50,6 +50,13 @@
   .side h2 { margin:0 0 8px; font-size:16px; }
   .card { background:#0d1626; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
   .card b { display:block; margin-bottom:4px; }
+  .fib-form { display:grid; gap:8px; }
+  .fib-form label { display:grid; gap:3px; }
+  .fib-form [hidden] { display:none !important; }
+  .fib-form input, .fib-form select { width:100%; min-width:0; padding:6px; }
+  .fib-form .fib-buttons { display:flex; gap:6px; flex-wrap:wrap; }
+  .fib-form button { padding:6px 9px; cursor:pointer; }
+  .fib-form p { margin:0; color:var(--dim); overflow-wrap:anywhere; }
   #wave-notes-box summary { cursor:pointer; font-weight:700; }
   #wave-notes-box[open] summary { margin-bottom:8px; }
   .warn { color:#f5d38a; }
@@ -131,6 +138,28 @@
   </main>
   <section class="side">
     <h2>Варианты</h2>
+    <p class="card" id="fib-auto-note">Автоматическая сетка появится после расчёта основного счёта.</p>
+    <details class="card fib-form" id="fib-controls">
+      <summary>Построение Фибоначчи</summary>
+      <label>Свое построение
+        <select id="fib-mode">
+          <option value="correction_grid">Сетка коррекции — две точки</option>
+          <option value="impulse_grid">Сетка продолжения — две точки</option>
+          <option value="correction_extension">Расширение коррекции — три точки</option>
+          <option value="impulse_extension">Расширение импульса — три точки</option>
+        </select>
+      </label>
+      <p id="fib-help">Начало и конец завершённого движения; уровни откладываются от конца обратно к началу.</p>
+      <label>Цена первой точки <input type="number" id="fib-start" min="0" step="any" inputmode="decimal"></label>
+      <label>Цена второй точки <input type="number" id="fib-end" min="0" step="any" inputmode="decimal"></label>
+      <label id="fib-origin-label" hidden>Цена третьей точки <input type="number" id="fib-origin" min="0" step="any" inputmode="decimal"></label>
+      <div class="fib-buttons"><button type="button" id="fib-build">Добавить построение</button><button type="button" id="fib-clear">Убрать свои построения</button></div>
+      <p id="fib-feedback" aria-live="polite"></p>
+      <p id="fib-manual-note" aria-live="polite">Свои точки задаются вручную и не подтверждают волновой счёт.</p>
+      <label>Ширина кластера в единицах цены <input type="number" id="fib-cluster-width" min="0" step="any" inputmode="decimal"></label>
+      <button type="button" id="fib-cluster">Найти кластеры своих построений</button>
+      <p id="fib-cluster-note" aria-live="polite">Для кластера нужны уровни хотя бы двух разных построений.</p>
+    </details>
     <wave-scenarios-ru id="scenarios" theme="dark" hidden></wave-scenarios-ru>
     <div class="card" id="wave-summary" aria-live="polite" hidden></div>
     <div class="card" id="recent-summary" aria-live="polite" hidden></div>
@@ -175,6 +204,9 @@ let cachedKey = '';
 let extraRequestKey = '';
 let countView = 'primary';
 let selectedScenario = 0;
+let manualFibs = [];
+let manualFibClusters = [];
+let fibRequestSeq = 0;
 function analysisKey() {
   return tf + '|' + period + '|' + page + '|' + (params.get('as_of') || '');
 }
@@ -564,10 +596,119 @@ async function checkedJson(url) {
 function traceIndexes(name) {
   return (figure.data || []).map((trace, index) => trace.name === name ? index : -1).filter(index => index >= 0);
 }
+function updateFibHelp() {
+  const mode = document.getElementById('fib-mode').value;
+  const extension = mode.endsWith('_extension');
+  document.getElementById('fib-origin-label').hidden = !extension;
+  const descriptions = {
+    correction_grid:'Начало и конец завершённого движения; уровни откладываются от конца обратно к началу.',
+    impulse_grid:'Конец волны 1 или A, затем конец волны 2 или B; уровни больше 100% показывают продолжение.',
+    correction_extension:'Для волны 4: конец волны 1, конец волны 2 и конец волны 3. Сравниваются длины коррекций.',
+    impulse_extension:'Для волны 3 или C: начало и конец волны 1 или A, затем конец волны 2 или B. Для волны 5 третья точка — конец волны 4.'
+  };
+  document.getElementById('fib-help').textContent = descriptions[mode] || '';
+}
+function updateFibAutoNote() {
+  const box = document.getElementById('fib-auto-note');
+  const item = figure && figure.layout && figure.layout.meta && figure.layout.meta.fib_measurement;
+  if (!item) {
+    box.textContent = 'Автоматическая сетка основного счёта недоступна в этом окне. Можно задать точки вручную.';
+    return;
+  }
+  box.textContent = 'Автоматическая сетка отката: ' + item.description + '. От ' + money(item.start) +
+    (item.start_time ? ' (' + item.start_time + ')' : '') + ' до ' + money(item.end) +
+    (item.end_time ? ' (' + item.end_time + ')' : '') + '. ' +
+    (item.status === 'complete' ? 'Счёт завершён, но его строение может быть не подтверждено.' : 'Счёт формируется.') +
+    ' Видна только с основным счётом, когда своё построение не активно. Уровни не гарантируют разворот.';
+}
+function clearManualFib(message) {
+  fibRequestSeq += 1;
+  manualFibs = [];
+  manualFibClusters = [];
+  document.getElementById('fib-feedback').textContent = '';
+  document.getElementById('fib-manual-note').textContent = message || 'Свои точки задаются вручную и не подтверждают волновой счёт.';
+  document.getElementById('fib-cluster-note').textContent = 'Для кластера нужны уровни хотя бы двух разных построений.';
+  applyToggles();
+}
+async function buildManualFib() {
+  const seq = ++fibRequestSeq;
+  const mode = document.getElementById('fib-mode').value;
+  const start = Number(document.getElementById('fib-start').value);
+  const end = Number(document.getElementById('fib-end').value);
+  const origin = Number(document.getElementById('fib-origin').value);
+  const extension = mode.endsWith('_extension');
+  if (![start, end, ...(extension ? [origin] : [])].every(value => Number.isFinite(value) && value > 0) || start === end) {
+    document.getElementById('fib-feedback').textContent = 'Введите разные положительные цены первой и второй точек и, для расширения, третью точку.';
+    return;
+  }
+  const identity = extension ? ['extension',start,end,origin].join(':') : ['grid',Math.min(start,end),Math.max(start,end)].join(':');
+  if (manualFibs.some(item => item.identity === identity)) {
+    document.getElementById('fib-feedback').textContent = 'Такое построение уже добавлено; повтор не считается новым измерением.';
+    return;
+  }
+  if (manualFibs.length >= 8) {
+    document.getElementById('fib-feedback').textContent = 'Можно добавить до восьми построений. Уберите текущие, чтобы начать заново.';
+    return;
+  }
+  try {
+    const response = await fetch('/api/te-guide/fibonacci', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({mode, start, end, origin:extension ? origin : null})
+    });
+    const result = await response.json();
+    if (seq !== fibRequestSeq) return;
+    if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Не удалось построить уровни.');
+    const levels = mode === 'correction_grid'
+      ? [{ratio:0, price:end}, ...result.levels, {ratio:1, price:start}]
+      : result.levels;
+    const name = 'П' + (manualFibs.length + 1);
+    manualFibs.push({mode, levels, identity, name, start, end, origin:extension ? origin : null, title:result.mode});
+    document.getElementById('fib-feedback').textContent = 'Добавлено построение ' + name + '.';
+    manualFibClusters = [];
+    document.getElementById('fib-cluster-note').textContent = 'После добавления построения кластеры нужно рассчитать заново.';
+    document.getElementById('show-fib').checked = true;
+    document.getElementById('fib-manual-note').textContent = manualFibs.map(item => item.name + ' · ' + item.title + ': ' +
+      money(item.start) + ' → ' + money(item.end) + (item.origin === null ? '' : ' → ' + money(item.origin)) + '. ' +
+      item.levels.map(level => (100 * level.ratio).toLocaleString('ru-RU', {maximumFractionDigits:1}) + '%: ' + money(level.price)).join('; ')
+    ).join(' | ') + '. Свои точки не подтверждают счёт; уровни вне масштаба перечислены здесь.';
+    applyToggles();
+  } catch (error) {
+    if (seq === fibRequestSeq) document.getElementById('fib-feedback').textContent = error && error.message ? error.message : 'Не удалось построить уровни.';
+  }
+}
+async function buildManualFibClusters() {
+  const seq = ++fibRequestSeq;
+  const width = Number(document.getElementById('fib-cluster-width').value);
+  const note = document.getElementById('fib-cluster-note');
+  manualFibClusters = [];
+  if (manualFibs.length < 2 || !Number.isFinite(width) || width <= 0) {
+    note.textContent = 'Добавьте минимум два разных построения и задайте положительную ширину кластера.';
+    applyToggles();
+    return;
+  }
+  const levels = manualFibs.flatMap(item => item.levels.filter(level => level.ratio !== 0)
+    .map(level => ({measurement:item.name, price:level.price})));
+  try {
+    const response = await fetch('/api/te-guide/clusters', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({levels, width})});
+    const result = await response.json();
+    if (seq !== fibRequestSeq) return;
+    if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Не удалось построить кластеры.');
+    manualFibClusters = result.clusters;
+    note.textContent = manualFibClusters.length ? 'Зоны: ' + manualFibClusters.map(cluster =>
+      money(cluster.low) + '–' + money(cluster.high) + ' (' + cluster.measurements.join(', ') + ')').join('; ') +
+      '. Ширина задана вручную; совпадение не подтверждает разворот.' : 'В заданной ширине совпадений разных построений не найдено.';
+    applyToggles();
+  } catch (error) {
+    if (seq === fibRequestSeq) note.textContent = error && error.message ? error.message : 'Не удалось построить кластеры.';
+  }
+}
 function applyToggles() {
   if (!figure) return;
+  updateFibAutoNote();
+  const autoFibVisible = document.getElementById('show-fib').checked && !manualFibs.length && countView === 'primary' && selectedScenario === 0;
   const groups = [
-    ['Фибоначчи', document.getElementById('show-fib').checked && countView !== 'recent'],
+    ['Фибоначчи', autoFibVisible],
     ['Зигзаг', document.getElementById('show-zigzag').checked],
     ['Проекция', document.getElementById('show-projection').checked],
     ['Канал', document.getElementById('show-channel').checked],
@@ -631,7 +772,7 @@ function applyToggles() {
       return Object.assign({}, item, {visible: document.getElementById('show-projection').checked && primaryCountVisible});
     }
     if (name === 'Фибоначчи') {
-      return Object.assign({}, item, {visible: document.getElementById('show-fib').checked && countView !== 'recent'});
+      return Object.assign({}, item, {visible: autoFibVisible});
     }
     if (name === 'Старший таймфрейм') {
       return Object.assign({}, item, {visible: countView !== 'combination'});
@@ -652,9 +793,24 @@ function applyToggles() {
     if (primaryCancel && (showLevels || !primaryCountVisible)) return false;
     return true;
   });
+  const manualShapes = [];
+  const manualAnnotations = [];
+  if (manualFibs.length && document.getElementById('show-fib').checked) {
+    for (const cluster of manualFibClusters) {
+      manualShapes.push({type:'rect', xref:'paper', x0:0, x1:1, yref:'y', y0:cluster.low, y1:cluster.high,
+        fillcolor:'rgba(245,196,81,0.12)', line:{width:0}, layer:'below'});
+    }
+    for (const item of manualFibs) for (const level of item.levels) {
+      manualShapes.push({type:'line', xref:'paper', x0:0, x1:1, yref:'y', y0:level.price, y1:level.price,
+        line:{color:'#f5c451', width:1, dash:'dot'}});
+      manualAnnotations.push({xref:'paper', x:1, xanchor:'right', yref:'y', y:level.price, yanchor:'bottom',
+        text:item.name + ' · ' + (100 * level.ratio).toLocaleString('ru-RU', {maximumFractionDigits:1}) + '% · ' + money(level.price),
+        showarrow:false, font:{color:'#f5c451', size:11}, name:'Свое построение Фибоначчи'});
+    }
+  }
   Plotly.relayout('g', {
-    annotations: annotations.concat(overlay.annotations),
-    shapes: baseShapes.concat(overlay.shapes),
+    annotations: annotations.concat(overlay.annotations, manualAnnotations),
+    shapes: baseShapes.concat(overlay.shapes, manualShapes),
   }).then(() => applyChartView());
 }
 function writeNotes(payload) {
@@ -982,6 +1138,18 @@ document.getElementById('page-slider').addEventListener('change', event => {
 });
 document.getElementById('wave-notes-box').addEventListener('toggle', requestExtraNotes);
 for (const id of ['show-fib', 'show-zigzag', 'show-projection', 'show-channel']) document.getElementById(id).addEventListener('change', applyToggles);
+document.getElementById('fib-build').addEventListener('click', buildManualFib);
+document.getElementById('fib-clear').addEventListener('click', () => clearManualFib());
+document.getElementById('fib-cluster').addEventListener('click', buildManualFibClusters);
+document.getElementById('fib-cluster-width').addEventListener('input', () => {
+  fibRequestSeq += 1; manualFibClusters = [];
+  document.getElementById('fib-cluster-note').textContent = 'Ширина изменилась. Рассчитайте кластеры заново.';
+  applyToggles();
+});
+document.getElementById('fib-mode').addEventListener('change', () => { fibRequestSeq += 1; updateFibHelp(); });
+for (const id of ['fib-start', 'fib-end', 'fib-origin']) document.getElementById(id).addEventListener('input', () => {
+  fibRequestSeq += 1;
+});
 document.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click', () => {
   countView = button.dataset.count;
   document.querySelectorAll('[data-count]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));

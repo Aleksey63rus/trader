@@ -596,6 +596,7 @@ def _chart_figure(
             "timeframe": code,
             "zero_volume": bool((figure.layout.meta or {}).get("zero_volume")),
             "count_outside_window": outside,
+            "fib_measurement": (figure.layout.meta or {}).get("fib_measurement"),
             "recent_in_window": recent_in_window,
             "display_bars": int(len(shown)),
             "window_page": page_info,

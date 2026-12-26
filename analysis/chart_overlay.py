@@ -145,13 +145,34 @@ def projected_leg(count: WaveCount) -> list[dict]:
     return []
 
 
-def fibonacci_levels(count: WaveCount) -> list[dict]:
+def fibonacci_measurement(count: WaveCount) -> dict | None:
+    """Прозрачный выбор опорных точек для экранной сетки отката."""
     points = count.points
     if len(points) < 2 or count.status == "unlabeled":
+        return None
+    if count.status == "complete" and count.pattern in MOTIVE | ABC | {"double_zigzag"}:
+        left, right = 0, len(points) - 1
+        description = "Всё завершённое движение основного счёта"
+    elif count.pattern in MOTIVE and len(points) >= 4:
+        left, right = 2, 3
+        description = "Волна 3 основного счёта"
+    else:
+        left, right = 0, 1
+        description = "Первое звено основного счёта"
+    start, end = _price(points, left), _price(points, right)
+    if start == end:
+        return None
+    return {"description": description, "start": start, "end": end,
+            "start_time": str(points[left].get("timestamp", "")),
+            "end_time": str(points[right].get("timestamp", "")),
+            "status": count.status, "pattern": count.pattern}
+
+
+def fibonacci_levels(count: WaveCount) -> list[dict]:
+    measurement = fibonacci_measurement(count)
+    if measurement is None:
         return []
-    start, end = _price(points, 0), _price(points, 1)
-    if count.pattern in MOTIVE and len(points) >= 4:
-        start, end = _price(points, 2), _price(points, 3)
+    start, end = measurement["start"], measurement["end"]
     levels = []
     for ratio in FIB_RATIOS:
         levels.append({"ratio": ratio, "price": retracement_price(start, end, ratio)})

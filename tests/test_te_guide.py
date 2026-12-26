@@ -149,6 +149,19 @@ def test_fibonacci_requires_valid_points():
         calculate_levels("correction_grid", 100, math.inf)
 
 
+def test_fibonacci_grid_and_extensions_use_their_distinct_anchors():
+    correction = calculate_levels("correction_grid", 245.13, 300.98)
+    levels = {row["ratio"]: row["price"] for row in correction["levels"]}
+    assert levels[0.236] == pytest.approx(287.7994)
+    assert levels[0.618] == pytest.approx(266.4647)
+    continuation = calculate_levels("impulse_grid", 120, 110)
+    assert continuation["levels"][0]["price"] == pytest.approx(122.72)
+    correction_ext = calculate_levels("correction_extension", 120, 110, 140)
+    assert next(row["price"] for row in correction_ext["levels"] if row["ratio"] == 1) == pytest.approx(130)
+    impulse_ext = calculate_levels("impulse_extension", 100, 120, 110)
+    assert next(row["price"] for row in impulse_ext["levels"] if row["ratio"] == 1.618) == pytest.approx(142.36)
+
+
 def test_cluster_counts_constructions_not_levels():
     same = [{"measurement": "A", "price": 100}, {"measurement": "A", "price": 100.1}]
     assert check_clusters(same, 1) == []
