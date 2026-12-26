@@ -40,6 +40,8 @@ def higher_timeframe_code(timeframe: str) -> str | None:
 
 
 def _complete(item: WaveCount) -> bool:
+    if item.status not in {"complete", "developing"}:
+        return False
     if item.pattern in BLOCKED or item.pattern not in CANONICAL_POINTS:
         return False
     if len(item.points) < CANONICAL_POINTS[item.pattern]:
@@ -61,13 +63,19 @@ def _rank(item: WaveCount) -> tuple:
     return (canonical, score, -len(item.points), int(item.points[0]["idx"]))
 
 
-def _best_connecting(pool: list[WaveCount], end: int, seen: set[tuple]) -> WaveCount | None:
+def _best_connecting(pool: list[WaveCount], end: int, seen: set[tuple], junction: dict | None = None) -> WaveCount | None:
     options = []
     for item in pool:
         if not _complete(item) or _key(item) in seen:
             continue
         if int(item.points[-1]["idx"]) != end or int(item.points[0]["idx"]) >= end:
             continue
+        if junction is not None:
+            point = item.points[-1]
+            if point.get("kind") is not None and junction.get("kind") is not None and point["kind"] != junction["kind"]:
+                continue
+            if point.get("price") is not None and junction.get("price") is not None and abs(float(point["price"]) - float(junction["price"])) > 1e-9:
+                continue
         options.append(item)
     if not options:
         return None
@@ -127,26 +135,28 @@ def prior_chain(
     chain: list[WaveCount] = []
     pool = list(found or [])
     end = int(count.points[0]["idx"])
+    junction = count.points[0]
     seen: set[tuple] = set()
     extra = 0
     cache = search_cache if search_cache is not None else {}
     while len(chain) < 16:
         if chain and _starts_before(chain[-1], display_left):
             break
-        pick = _best_connecting(pool, end, seen)
+        pick = _best_connecting(pool, end, seen, junction)
         if pick is None and history is not None and extra < extra_limit and end not in cache:
             cache[end] = _search_before(history, end, symbol=symbol, timeframe=timeframe, degree=degree)
             extra += 1
             pool.extend(cache[end])
-            pick = _best_connecting(pool, end, seen)
+            pick = _best_connecting(pool, end, seen, junction)
         elif pick is None and end in cache:
             pool.extend(cache[end])
-            pick = _best_connecting(pool, end, seen)
+            pick = _best_connecting(pool, end, seen, junction)
         if pick is None:
             break
         chain.append(pick)
         seen.add(_key(pick))
         end = int(pick.points[0]["idx"])
+        junction = pick.points[0]
     return chain
 
 
@@ -197,6 +207,7 @@ def prior_note(chain: list[WaveCount], *, display_left=None) -> str:
         earliest = _ru_day(chain[-1].points[0].get("timestamp"))
         text += f"; раньше ещё {len(chain) - len(shown)}, начиная с {earliest}"
     text += "."
+    text += " Связь построена по общей точке; внутреннее строение предыдущих моделей может оставаться непроверенным."
     if display_left is not None and not _starts_before(chain[-1], display_left):
         text += " Дальше влево цепочка не показана; это не доказывает отсутствия модели."
     return text

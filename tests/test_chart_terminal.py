@@ -311,8 +311,9 @@ def test_degree_follows_chart_timeframe():
     assert degree_label("3", "minute") == "iii"
 
 
-def test_prior_chain_connects_completed_waves_and_skips_combinations():
+def test_prior_chain_connects_completed_waves_and_skips_combinations(monkeypatch):
     from analysis.wave_chain import prior_chain
+    monkeypatch.setattr("analysis.te_checklist.evaluate_checklist", lambda _count: {"verdict": "open"})
 
     def wave(pattern, indexes, *, status="complete", score=0.5):
         return WaveCount(
@@ -334,6 +335,8 @@ def test_prior_chain_connects_completed_waves_and_skips_combinations():
     current = wave("impulse", [12, 13, 14], status="developing")
     previous = wave("zigzag", [9, 10, 11, 12], score=0.4)
     older = wave("impulse", [4, 5, 6, 7, 8, 9], score=0.7)
+    previous.points[-1]["price"] = current.points[0]["price"]
+    older.points[-1]["price"] = previous.points[0]["price"]
     combo = wave("combination_candidate", [8, 9, 10, 11, 12], score=0.9)
     chain = prior_chain(current, [combo, previous, older])
     assert [item.pattern for item in chain] == ["zigzag", "impulse"]
