@@ -856,6 +856,33 @@ function writeNotes(payload) {
     const intro = document.createElement('p');
     intro.textContent = 'Это ограниченный набор, включая варианты на экране; открытый чек-лист не доказывает строение. Роли и окончательный порядок ещё не назначены.';
     group.appendChild(intro);
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.textContent = 'Скачать предварительные варианты';
+    save.disabled = !payload.analysis_id || !payload.data_slice_id;
+    save.title = save.disabled ? 'Идентификатор расчёта недоступен; обновите расчёт.' : 'Сохранить снимок выбранного расчёта в файл JSON';
+    save.addEventListener('click', () => {
+      const record = {
+        format: 'investor-checked-alternatives-v1',
+        description: 'Предварительные варианты до старшего контекста; не прогноз и не рыночный эталон.',
+        symbol: payload.symbol, timeframe: payload.timeframe, analysis_id: payload.analysis_id,
+        data_slice_id: payload.data_slice_id, data_snapshot_id: payload.data_snapshot_id,
+        analysis_end: payload.analysis_end, analysis_bars: payload.analysis_bars,
+        calculated_at: payload.calculated_at || null, versions: payload.versions || null,
+        exported_at_utc: new Date().toISOString(),
+        alternatives: evidence.checked_alternatives.map(item => item.record),
+      };
+      const file = new Blob([JSON.stringify(record, null, 2)], {type: 'application/json;charset=utf-8'});
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'investor-' + payload.symbol + '-' + payload.timeframe + '-checked.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    group.appendChild(save);
     for (const item of evidence.checked_alternatives) {
       const detail = document.createElement('details');
       const title = document.createElement('summary');

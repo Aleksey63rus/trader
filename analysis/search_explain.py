@@ -158,7 +158,11 @@ def _checked_alternatives(report: dict) -> list[dict] | None:
             lines.append("Пункты чек-листа не сохранены.")
         for check in checks:
             lines.append(f"{check.get('label', 'Пункт правила')}: {_RESULT.get(check.get('result'), 'не проверено')}.")
-        alternatives.append({"title": title, "lines": lines})
+        fields = ("pattern", "direction", "status", "degree", "current_wave", "current_wave_status",
+                  "structure_confirmed", "checklist_verdict", "checklist_items", "rule_results",
+                  "points", "source_rules", "rules_version")
+        record = {field: item.get(field) for field in fields}
+        alternatives.append({"title": title, "lines": lines, "record": record})
     return alternatives
 
 

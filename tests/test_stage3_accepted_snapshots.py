@@ -29,6 +29,7 @@ def test_checked_pool_is_saved_before_three_item_selection(monkeypatch):
     assert "Форма развивается" in view["checked_alternatives"][0]["lines"][0]
     assert all("не подтверждено" in item["lines"][0] for item in view["checked_alternatives"])
     assert all("вероятност" not in " ".join(item["lines"]) for item in view["checked_alternatives"])
+    assert all("score" not in item["record"] and "points" in item["record"] for item in view["checked_alternatives"])
     # Снимок независим от последующих изменений показанного варианта.
     selected[0].points[0]["price"] = 999.
     assert all(item["points"][0]["price"] != 999. for item in saved)
