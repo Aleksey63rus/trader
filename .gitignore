@@ -29,6 +29,7 @@ data/investor.db
 data/investor.db-*
 data/cache/
 data/research/recent_wave_review_20261221/
+data/research/stage2_chart_cache_20261226/
 research/stage_e_guide3/*_episodes.json
 research/stage_e_guide3/*_episodes.csv
 research/stage_e1_guide3/markets/*_episodes.json
