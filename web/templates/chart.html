@@ -168,6 +168,12 @@
       <p id="search-evidence-summary"></p>
       <details><summary>Проверенные правила и отказы</summary><div id="search-evidence-lines"></div></details>
     </div>
+    <details class="card">
+      <summary>Открыть сохранённые предварительные варианты</summary>
+      <p>Файл читается только в браузере и не меняет график. Его содержимое и происхождение не проверены; это не прогноз и не эталон.</p>
+      <label>Файл JSON <input type="file" id="checked-snapshot-file" accept=".json,application/json"></label>
+      <div id="checked-snapshot-result" aria-live="polite"></div>
+    </details>
     <div class="card warn">Справа у брокера стоят покупка и продажа. Здесь показаны варианты волнового счёта. Заявки не отправляются. Зелёная разметка означает, что проверенные пункты не нарушены; она не подтверждает внутреннее строение модели целиком.</div>
     <div class="card warn">Кластер Фибоначчи объединяет уровни разных построений. Его наличие не подтверждает разворот и не является оценкой вероятности. После исправления кластеров порядок вариантов мог измениться; качество нового порядка ещё не проверено. <a href="/te-guide#differences">Подробнее</a></div>
     <details class="card" id="wave-notes-box">
@@ -180,8 +186,36 @@
 <script src="/static/plot-ru.js"></script>
 <script src="/static/history-request.js"></script>
 <script src="/static/chart-data-guard.js?v=2"></script>
+<script src="/static/checked-snapshot.js?v=1"></script>
 <script src="/static/chart-wave-focus.js?v=1"></script>
 <script>
+const snapshotFile = document.getElementById('checked-snapshot-file');
+const snapshotResult = document.getElementById('checked-snapshot-result');
+let snapshotReadGeneration = 0;
+snapshotFile.addEventListener('change', async () => {
+  const generation = ++snapshotReadGeneration;
+  snapshotResult.replaceChildren();
+  const file = snapshotFile.files[0];
+  if (!file) return;
+  const line = (parent, text) => { const p = document.createElement('p'); p.textContent = text; parent.appendChild(p); };
+  try {
+    if (file.size > 2 * 1024 * 1024) throw Error('Файл слишком большой.');
+    const data = CheckedSnapshot.read(await file.text());
+    if (generation !== snapshotReadGeneration) return;
+    line(snapshotResult, `Снимок: ${data.symbol}, ${data.timeframe}, данные до ${data.analysis_end}. Вариантов: ${data.alternatives.length}.`);
+    line(snapshotResult, `Идентификатор расчёта: ${data.analysis_id}; среза: ${data.data_slice_id}. Они взяты из файла и не проверены.`);
+    data.alternatives.forEach((a, i) => {
+      const box = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = `Вариант ${i + 1}: ${a.pattern}, ${a.direction === 'UP' ? 'рост' : 'снижение'}, ${a.status === 'complete' ? 'завершённая форма' : 'формируется'}`;
+      box.appendChild(title);
+      line(box, a.structure_confirmed ? 'В файле заявлено подтверждение структуры; независимо оно не проверено.' : 'Структура целиком не подтверждена.');
+      a.points.forEach(p => line(box, `${p.timestamp}: ${p.kind === 'HIGH' ? 'максимум' : 'минимум'} ${p.price}`));
+      a.rules.forEach(r => line(box, `${r.rule}: ${r.result}`));
+      snapshotResult.appendChild(box);
+    });
+  } catch (error) { if (generation === snapshotReadGeneration) line(snapshotResult, error.message || 'Не удалось открыть файл.'); }
+});
 const symbol = {{ symbol|tojson }};
 const demo = {{ demo|tojson }};
 const allowedTf = {{ timeframes.keys()|list|tojson }};

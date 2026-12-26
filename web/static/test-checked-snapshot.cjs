@@ -1,0 +1,10 @@
+const assert = require('node:assert/strict');
+const {read} = require('./checked-snapshot.js');
+const fixture = {format:'investor-checked-alternatives-v1', symbol:'SBER', timeframe:'1H', analysis_id:'a'.repeat(64), data_slice_id:'b'.repeat(64), analysis_end:'2026-12-25 23:00:00', alternatives:[{pattern:'impulse', direction:'UP', status:'developing', structure_confirmed:false, points:[{timestamp:'2026-12-19 11:00:00',price:271.61,kind:'HIGH'}],rule_results:[{rule:'w3_not_shortest',result:'UNKNOWN'}],description:'вероятность 99%'}]};
+const encode = x => JSON.stringify(x);
+const parsed = read(encode(fixture));
+assert.equal(parsed.alternatives[0].points[0].timestamp, '2026-12-19 11:00:00');
+assert.equal(parsed.alternatives[0].rules[0].result, 'UNKNOWN');
+assert.equal(JSON.stringify(parsed).includes('99%'), false);
+for (const input of ['{', 'x'.repeat(2 * 1024 * 1024 + 1), encode({...fixture, format:'other'}), encode({...fixture, symbol:'<script>'}), encode({...fixture, alternatives:[{...fixture.alternatives[0],rule_results:[{rule:'вероятность 99%',result:'PASS'}]}]})]) assert.throws(() => read(input));
+console.log('Снимок проверяется и читается без произвольных текстов.');
