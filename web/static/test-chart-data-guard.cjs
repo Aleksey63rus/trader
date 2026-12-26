@@ -14,6 +14,9 @@ const page = (number, slice = 'hourly-a') => ({layout: {meta: {
 assert.equal(sameChartPage(page(0), page(0)), true);
 assert.equal(sameChartPage(page(0), page(1)), false);
 assert.equal(sameChartPage(page(0), page(0, 'changed')), false);
+const openMonthChanged = page(0);
+openMonthChanged.layout.meta.display_snapshot_id = 'changed-open-month';
+assert.equal(sameChartPage(page(0), openMonthChanged), false);
 assert.equal(sameChartPage(page(0), figure('hourly-a', 'id')), false);
 const analysis = (fig, id = 'calculation-a') => ({analysis_id: id, figure: fig});
 assert.equal(chartPageProblem(page(0), analysis(page(0))), null);

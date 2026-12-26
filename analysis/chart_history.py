@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import math
 
 import pandas as pd
 
@@ -21,6 +22,7 @@ TIMEFRAMES = {
     "M": "Месяц",
 }
 PERIODS = {
+    "all": None,
     "5y": pd.DateOffset(years=5),
     "1y": pd.DateOffset(years=1),
     "6m": pd.DateOffset(months=6),
@@ -30,6 +32,7 @@ PERIODS = {
     "1d": pd.DateOffset(days=1),
 }
 PERIOD_LABELS = {
+    "all": "Вся история",
     "5y": "5 лет",
     "1y": "1 год",
     "6m": "6 мес.",
@@ -111,6 +114,53 @@ def monthly_from_daily(daily: pd.DataFrame, *, cutoff: pd.Timestamp | None = Non
                | (frame["volume"] < 0) | frame[["open", "high", "low", "close", "volume"]].isna().any(axis=1))
     monthly["bad_source_bars"] = invalid.resample("ME").sum().reindex(monthly.index, fill_value=0).astype(int)
     return monthly.loc[monthly.index.normalize() + pd.Timedelta(days=1) <= cutoff]
+
+
+def display_turnover(history: pd.DataFrame, timeframe: str, daily: pd.DataFrame | None = None) -> pd.Series:
+    """Денежный оборот для отображения, с пропусками при неполных данных."""
+    code = normalize_timeframe(timeframe)
+    if code not in {"W", "M"}:
+        values = history["value"] if "value" in history else pd.Series(index=history.index, dtype=float)
+        values = pd.to_numeric(values, errors="coerce")
+        return values.where(values.ge(0) & values.map(math.isfinite)).reindex(history.index)
+    if daily is None or daily.empty or "value" not in daily or history.empty:
+        return pd.Series(index=history.index, dtype=float)
+    source = daily.loc[daily.index <= history.index[-1]].copy()
+    values = pd.to_numeric(source["value"], errors="coerce")
+    values = values.where(values.ge(0) & values.map(math.isfinite))
+    freq = "W-SUN" if code == "W" else "ME"
+    grouped = values.resample(freq)
+    result = grouped.sum(min_count=1).where(grouped.count() == grouped.size())
+    return result.reindex(history.index)
+
+
+def incomplete_month_for_display(daily: pd.DataFrame, history: pd.DataFrame, *, now: pd.Timestamp) -> dict | None:
+    """Текущий месяц из сохранённых дневных свечей, только для графика."""
+    if daily is None or daily.empty or history is None or history.empty:
+        return None
+    now = pd.Timestamp(now)
+    month = now.to_period("M")
+    source = daily.loc[(daily.index.to_period("M") == month) & (daily.index <= now.normalize())].sort_index()
+    month_end = month.end_time.normalize()
+    if source.empty or month_end <= pd.Timestamp(history.index[-1]):
+        return None
+    columns = ["open", "high", "low", "close", "volume"]
+    if any(column not in source for column in columns) or source.index.has_duplicates:
+        return None
+    numbers = source[columns].apply(pd.to_numeric, errors="coerce")
+    if (numbers.isna().any().any() or not numbers.map(math.isfinite).all().all()
+            or (numbers[["open", "high", "low", "close"]] <= 0).any().any()
+            or (numbers["volume"] < 0).any() or (numbers["low"] > numbers["high"]).any()
+            or (numbers["open"] < numbers["low"]).any() or (numbers["open"] > numbers["high"]).any()
+            or (numbers["close"] < numbers["low"]).any() or (numbers["close"] > numbers["high"]).any()):
+        return None
+    values = pd.to_numeric(source["value"], errors="coerce") if "value" in source else pd.Series(dtype=float)
+    turnover = float(values.sum()) if (len(values) == len(source) and values.notna().all()
+                                       and values.ge(0).all() and values.map(math.isfinite).all()) else None
+    return {"timestamp": month_end, "open": float(numbers["open"].iloc[0]),
+            "high": float(numbers["high"].max()), "low": float(numbers["low"].min()),
+            "close": float(numbers["close"].iloc[-1]), "volume": float(numbers["volume"].sum()),
+            "value": turnover, "last_day": str(source.index[-1].date())}
 
 
 def _confirmed_closed_tail(symbol: str, last_day: pd.Timestamp, cutoff: pd.Timestamp) -> pd.Timestamp:
@@ -217,6 +267,8 @@ def display_window(frame: pd.DataFrame, period: str) -> pd.DataFrame:
     """Окно экрана. Полный ряд для расчёта этим окном не заменяется."""
     code = normalize_period(period)
     if frame.empty:
+        return frame
+    if code == "all":
         return frame
     start = frame.index[-1] - PERIODS[code]
     shown = frame.loc[frame.index >= start]

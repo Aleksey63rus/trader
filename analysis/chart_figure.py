@@ -240,11 +240,17 @@ def build_figure(
     higher_prior: list[WaveCount] | None = None,
     extend_prior: bool = True,
     max_display_bars: int | None = None,
+    partial_month: dict | None = None,
+    turnover: pd.Series | None = None,
 ) -> go.Figure:
     if extend_prior:
         display = with_prior_context(display, analysis, counts, prior)
     if max_display_bars is not None and len(display) > max_display_bars:
         display = display.tail(max_display_bars)
+    if partial_month is not None:
+        partial_index = pd.DatetimeIndex([partial_month["timestamp"]], name=display.index.name)
+        partial_frame = pd.DataFrame([{key: partial_month[key] for key in ("open", "high", "low", "close", "volume")}], index=partial_index)
+        display = pd.concat([display, partial_frame])
     data = display.reset_index(names="datetime")
     colors = [UP if float(row.close) >= float(row.open) else DOWN for row in data.itertuples()]
     axis_left = pd.Timestamp(display.index[0])
@@ -263,6 +269,8 @@ def build_figure(
     details = []
     for row in data.itertuples():
         parts = []
+        if partial_month is not None and pd.Timestamp(row.datetime) == pd.Timestamp(partial_month["timestamp"]):
+            parts.append(f"Незавершённый месяц; сохранённые данные по {partial_month['last_day']}. Не участвует в расчёте волн.")
         if getattr(row, "shortened", False):
             parts.append(f"Короткая часть сессии: {int(row.source_hours)} ч., до {pd.Timestamp(row.period_end):%d.%m.%Y %H:%M}")
         source_text = getattr(row, "source", None)
@@ -302,6 +310,7 @@ def build_figure(
         )
         figure.add_annotation(
             text="Объём в этом ряду нулевой",
+            name="Объём нулевой",
             xref="x2 domain",
             yref="y2 domain",
             x=0.5,
@@ -321,6 +330,16 @@ def build_figure(
             row=2,
             col=1,
         )
+    amount = turnover.reindex(display.index) if turnover is not None else pd.Series(index=display.index, dtype=float)
+    if partial_month is not None:
+        amount.loc[pd.Timestamp(partial_month["timestamp"])] = partial_month.get("value")
+    amount = pd.to_numeric(amount, errors="coerce")
+    figure.add_trace(
+        go.Bar(x=data["datetime"], y=[None if pd.isna(value) else float(value) for value in amount],
+               name="Оборот", visible=False, marker={"color": colors},
+               hovertemplate="Оборот %{y:,.0f} ₽<extra></extra>"),
+        row=2, col=1,
+    )
     if open_bar and len(data):
         last = data.iloc[-1]
         figure.add_trace(
@@ -784,5 +803,9 @@ def build_figure(
         "zero_volume": zero_volume,
         "count_outside_window": count_outside,
         "fib_measurement": fibonacci_measurement(primary) if primary is not None and primary_in_window else None,
+        "display_bars": len(display),
+        "partial_month": None if partial_month is None else {"last_day": partial_month["last_day"], "timestamp": str(partial_month["timestamp"])},
+        "turnover_available": int(amount.notna().sum()),
+        "turnover_missing": int(amount.isna().sum()),
     })
     return figure

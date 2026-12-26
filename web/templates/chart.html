@@ -98,6 +98,8 @@
         <label><input type="checkbox" id="show-projection" checked> Проекция</label>
         <label><input type="checkbox" id="show-channel" checked> Канал</label>
       </div>
+      <label>Шкала цены <select id="price-scale"><option value="linear">Линейная</option><option value="log">Логарифмическая</option></select></label>
+      <label>Показатель <select id="volume-mode"><option value="volume">{% if symbol in ['IMOEX', 'IMOEX2', 'IMOEXF'] %}Объём, ед. источника{% else %}Объём, шт.{% endif %}</option><option value="turnover">Оборот, ₽</option></select></label>
       <div class="count-switch" role="group" aria-label="Какой счёт показать">
         <button type="button" data-count="primary" aria-pressed="true">Основной счёт</button>
         <button type="button" data-count="alternate" aria-pressed="false">Другие варианты</button>
@@ -130,6 +132,7 @@
     </div>
     <p class="note" id="segment-note"></p>
     <p class="note" id="status">Загружаем график…</p>
+    <p class="note" id="volume-note" aria-live="polite"></p>
     <div class="periods" id="periods">
       {% for code, label in periods.items() %}
       <button type="button" data-period="{{ code }}" aria-pressed="false">{{ label }}</button>
@@ -185,7 +188,7 @@
 <script src="/assets/plotly.min.js"></script>
 <script src="/static/plot-ru.js"></script>
 <script src="/static/history-request.js"></script>
-<script src="/static/chart-data-guard.js?v=2"></script>
+<script src="/static/chart-data-guard.js?v=3"></script>
 <script src="/static/checked-snapshot.js?v=1"></script>
 <script src="/static/chart-wave-focus.js?v=1"></script>
 <script>
@@ -217,6 +220,7 @@ snapshotFile.addEventListener('change', async () => {
   } catch (error) { if (generation === snapshotReadGeneration) line(snapshotResult, error.message || 'Не удалось открыть файл.'); }
 });
 const symbol = {{ symbol|tojson }};
+const volumeAxisTitle = ['IMOEX', 'IMOEX2', 'IMOEXF'].includes(symbol.toUpperCase()) ? 'Объём, ед. источника' : 'Объём, шт.';
 const demo = {{ demo|tojson }};
 const allowedTf = {{ timeframes.keys()|list|tojson }};
 const allowedPeriod = {{ periods.keys()|list|tojson }};
@@ -238,6 +242,8 @@ let cachedKey = '';
 let extraRequestKey = '';
 let countView = 'primary';
 let selectedScenario = 0;
+let priceScale = 'linear';
+let volumeMode = 'volume';
 let manualFibs = [];
 let manualFibClusters = [];
 let fibRequestSeq = 0;
@@ -468,15 +474,15 @@ function visiblePriceRange(start, count) {
   for (let index = start; index < last; index += 1) {
     const candleLow = seriesValue(trace.low, index);
     const candleHigh = seriesValue(trace.high, index);
-    if (Number.isFinite(candleLow)) low = Math.min(low, candleLow);
-    if (Number.isFinite(candleHigh)) high = Math.max(high, candleHigh);
+    if (Number.isFinite(candleLow) && (priceScale !== 'log' || candleLow > 0)) low = Math.min(low, candleLow);
+    if (Number.isFinite(candleHigh) && (priceScale !== 'log' || candleHigh > 0)) high = Math.max(high, candleHigh);
   }
   const leftMs = new Date(times[start]).getTime();
   const rightMs = new Date(times[Math.max(start, last - 1)]).getTime();
   const includeFuture = last === times.length;
   const plotted = document.getElementById('g');
   ((plotted && plotted.data) || []).forEach(item => {
-    if (!item || item.visible === false || item.name === 'Свечи' || item.name === 'Объём') return;
+    if (!item || item.visible === false || item.name === 'Свечи' || item.name === 'Объём' || item.name === 'Оборот') return;
     if (item.yaxis && item.yaxis !== 'y') return;
     const xs = seriesList(item.x);
     const ys = seriesList(item.y);
@@ -486,23 +492,29 @@ function visiblePriceRange(start, count) {
       if (!Number.isFinite(stamp) || stamp < leftMs) continue;
       if (!includeFuture && stamp > rightMs) continue;
       const value = Number(ys[index]);
-      if (!Number.isFinite(value)) continue;
+      if (!Number.isFinite(value) || (priceScale === 'log' && value <= 0)) continue;
       low = Math.min(low, value);
       high = Math.max(high, value);
     }
   });
   if (!Number.isFinite(low) || !Number.isFinite(high)) return null;
+  if (priceScale === 'log') {
+    const logLow = Math.log10(low), logHigh = Math.log10(high);
+    const span = Math.max(logHigh - logLow, 0.01);
+    return [logLow - span * 0.08, logHigh + span * 0.12];
+  }
   const span = Math.max(high - low, Math.abs(high) * 0.02, 1e-6);
   return [low - span * 0.08, high + span * 0.12];
 }
 function visibleVolumeRange(start, count) {
   const plotted = document.getElementById('g');
-  const volume = ((plotted && plotted.data) || []).find(trace => trace.name === 'Объём');
+  const volume = ((plotted && plotted.data) || []).find(trace => trace.name === (volumeMode === 'turnover' ? 'Оборот' : 'Объём'));
   if (!volume) return null;
   const values = seriesList(volume.y);
   let high = 0;
   const last = Math.min(values.length, start + count);
   for (let index = start; index < last; index += 1) {
+    if (values[index] == null) continue;
     const value = Number(values[index]);
     if (Number.isFinite(value)) high = Math.max(high, value);
   }
@@ -533,7 +545,10 @@ function applyChartView() {
   }
   const price = visiblePriceRange(viewStart, viewCount);
   const volume = visibleVolumeRange(viewStart, viewCount);
-  const update = {'xaxis.range': [left, right], 'xaxis2.range': [left, right]};
+  const update = {'xaxis.range': [left, right], 'xaxis2.range': [left, right], 'yaxis.type': priceScale,
+    'yaxis.tickformat': priceScale === 'log' ? '~g' : '',
+    'yaxis2.title.text': volumeMode === 'turnover' ? 'Оборот, ₽' : volumeAxisTitle,
+    'yaxis2.showticklabels': volumeMode === 'turnover' || !(figure.layout.meta && figure.layout.meta.zero_volume)};
   if (price) update['yaxis.range'] = price;
   if (volume) update['yaxis2.range'] = volume;
   Plotly.relayout('g', update);
@@ -549,7 +564,7 @@ function resetChartView() {
   const total = candleTimes().length;
   const preferred = periodBars(total);
   const readable = readableCount(total);
-  viewCount = preferred <= readable ? preferred : readable;
+  viewCount = (period === 'all' && tf === 'M') ? preferred : (preferred <= readable ? preferred : readable);
   viewStart = Math.max(0, total - viewCount);
   applyChartView();
 }
@@ -746,6 +761,8 @@ function applyToggles() {
     ['Зигзаг', document.getElementById('show-zigzag').checked],
     ['Проекция', document.getElementById('show-projection').checked],
     ['Канал', document.getElementById('show-channel').checked],
+    ['Объём', volumeMode === 'volume'],
+    ['Оборот', volumeMode === 'turnover'],
   ];
   for (const [name, visible] of groups) {
     const indexes = traceIndexes(name);
@@ -802,6 +819,7 @@ function applyToggles() {
   const showLevels = countView === 'primary' && tf === 'D' && selectedScenarioData();
   const annotations = ((figure && figure.layout && figure.layout.annotations) || []).map(item => {
     const name = String(item.name || '');
+    if (name === 'Объём нулевой') return Object.assign({}, item, {visible: volumeMode === 'volume'});
     if (name === 'Проекция') {
       return Object.assign({}, item, {visible: document.getElementById('show-projection').checked && primaryCountVisible});
     }
@@ -842,8 +860,16 @@ function applyToggles() {
         showarrow:false, font:{color:'#f5c451', size:11}, name:'Свое построение Фибоначчи'});
     }
   }
+  const adjustedAnnotations = annotations.concat(overlay.annotations, manualAnnotations).map(item => {
+    if (priceScale !== 'log' || !item || (item.yref && item.yref !== 'y') || typeof item.y !== 'number') return item;
+    return item.y > 0 ? Object.assign({}, item, {y: Math.log10(item.y)}) : Object.assign({}, item, {visible:false});
+  });
+  const meta = (figure.layout && figure.layout.meta) || {};
+  document.getElementById('volume-note').textContent = volumeMode === 'turnover'
+    ? (meta.turnover_available ? 'Денежный оборот из сохранённых данных, ₽. Отсутствующих значений: ' + (meta.turnover_missing || 0) + '.' : 'Денежный оборот для этого ряда недоступен; количество не подставляется.')
+    : 'Объём в единицах исходного ряда; для акций — количество бумаг.';
   Plotly.relayout('g', {
-    annotations: annotations.concat(overlay.annotations, manualAnnotations),
+    annotations: adjustedAnnotations,
     shapes: baseShapes.concat(overlay.shapes, manualShapes),
   }).then(() => applyChartView());
 }
@@ -1181,7 +1207,7 @@ async function loadChart() {
     writeNotes(payload);
     const timeNote = [
       payload.last_closed_candle ? 'Последняя закрытая свеча: ' + payload.last_closed_candle : '',
-      payload.last_saved_candle ? 'Последняя сохранённая свеча: ' + payload.last_saved_candle : '',
+      payload.last_saved_candle ? (payload.timeframe === 'M' ? 'Последняя сохранённая месячная свеча (метка конца месяца): ' : 'Последняя сохранённая свеча: ') + payload.last_saved_candle : '',
       payload.last_source_check_at ? 'Проверка источника: ' + payload.last_source_check_at : 'Время проверки источника неизвестно.',
       payload.last_data_change_at ? 'Изменение данных: ' + payload.last_data_change_at : 'Время фактического изменения данных неизвестно.',
       payload.calculated_at ? 'Расчёт: ' + payload.calculated_at : 'Время первоначального расчёта неизвестно.',
@@ -1221,6 +1247,8 @@ document.getElementById('page-slider').addEventListener('change', event => {
 });
 document.getElementById('wave-notes-box').addEventListener('toggle', requestExtraNotes);
 for (const id of ['show-fib', 'show-zigzag', 'show-projection', 'show-channel']) document.getElementById(id).addEventListener('change', applyToggles);
+document.getElementById('price-scale').addEventListener('change', event => { priceScale = event.target.value; applyToggles(); });
+document.getElementById('volume-mode').addEventListener('change', event => { volumeMode = event.target.value; applyToggles(); });
 document.getElementById('fib-build').addEventListener('click', buildManualFib);
 document.getElementById('fib-clear').addEventListener('click', () => clearManualFib());
 document.getElementById('fib-cluster').addEventListener('click', buildManualFibClusters);

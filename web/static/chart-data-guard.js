@@ -12,6 +12,7 @@
     const b = second && second.layout && second.layout.meta;
     const ap = a && a.window_page, bp = b && b.window_page;
     return Boolean(a && b && a.data_slice_id && a.data_slice_id === b.data_slice_id && ap && bp &&
+      a.display_snapshot_id === b.display_snapshot_id &&
       ap.page === bp.page && ap.pages === bp.pages && ap.bars === bp.bars &&
       ap.start === bp.start && ap.end === bp.end);
   }

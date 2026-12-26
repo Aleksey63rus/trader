@@ -45,6 +45,7 @@ def test_display_window_does_not_replace_full_history():
     shown = display_window(frame, "1y")
     assert len(shown) < len(frame)
     assert shown.index[0] >= frame.index[-1] - pd.DateOffset(years=1)
+    assert len(display_window(frame, "all")) == len(frame)
 
 
 def test_monthly_drops_unfinished_month():
@@ -56,6 +57,60 @@ def test_monthly_drops_unfinished_month():
     monthly = monthly_from_daily(daily)
     assert len(monthly) == 1
     assert monthly.index[0].month == 1
+
+
+def test_unfinished_month_uses_saved_daily_data_but_does_not_change_analysis():
+    from analysis.chart_history import incomplete_month_for_display, display_turnover
+    from analysis.chart_figure import build_figure
+
+    index = pd.to_datetime(["2026-11-20", "2026-12-01", "2026-12-25", "2026-12-26", "2027-01-01"])
+    daily = pd.DataFrame({"open":[100, 110, 108, 106, 150], "high":[105, 115, 111, 109, 160],
+                          "low":[95, 105, 100, 102, 140], "close":[103, 108, 106, 107, 155],
+                          "volume":[10, 20, 30, 40, 50], "value":[1000, 2000, 3000, 4000, 5000]}, index=index)
+    history = monthly_from_daily(daily, cutoff=pd.Timestamp("2026-12-26 12:00"))
+    before = history.copy(deep=True)
+    partial = incomplete_month_for_display(daily, history, now=pd.Timestamp("2026-12-26 12:00"))
+    assert partial == {"timestamp":pd.Timestamp("2026-12-31"), "open":110., "high":115., "low":100.,
+                       "close":107., "volume":90., "value":9000., "last_day":"2026-12-26"}
+    fig = build_figure("SBER", history, history, [], [], source="test", partial_month=partial,
+                       turnover=display_turnover(history, "M", daily), open_bar=True)
+    pd.testing.assert_frame_equal(history, before)
+    assert len(fig.data[0].x) == len(history) + 1
+    assert fig.data[0].close[-1] == 107
+    assert next(trace for trace in fig.data if trace.name == "Оборот").y[-1] == 9000
+    assert fig.layout.meta["partial_month"]["last_day"] == "2026-12-26"
+    assert "Не участвует" in fig.data[0].text[-1]
+    assert incomplete_month_for_display(daily, history, now=pd.Timestamp("2027-02-01")) is None
+
+
+def test_missing_turnover_is_not_replaced_with_volume():
+    from analysis.chart_history import incomplete_month_for_display, display_turnover
+
+    index = pd.to_datetime(["2026-11-01", "2026-11-02", "2026-12-01"])
+    daily = pd.DataFrame({"open":[10,10,10], "high":[11,11,11], "low":[9,9,9], "close":[10,10,10],
+                          "volume":[5,5,5], "value":[100,None,None]}, index=index)
+    history = monthly_from_daily(daily, cutoff=pd.Timestamp("2026-12-15"))
+    assert pd.isna(display_turnover(history, "M", daily).iloc[-1])
+    assert incomplete_month_for_display(daily, history, now=pd.Timestamp("2026-12-15"))["value"] is None
+
+
+def test_historical_month_view_excludes_partial_and_keeps_analysis_slice(monkeypatch):
+    from web.routers import charts
+
+    index = pd.to_datetime(["2026-11-15", "2026-12-15"])
+    daily = pd.DataFrame({"open":[10., 11.], "high":[12., 13.], "low":[9., 10.], "close":[11., 12.],
+                          "volume":[5., 7.], "value":[100., 150.]}, index=index)
+    history = monthly_from_daily(daily, cutoff=pd.Timestamp("2026-12-26"))
+    monkeypatch.setattr(charts, "_read_stored", lambda *_: daily)
+    monkeypatch.setattr(charts, "moscow_now", lambda: pd.Timestamp("2026-12-26 12:00"))
+    monkeypatch.setattr(charts, "_cached_chains", lambda *args, **kwargs: [])
+    monkeypatch.setattr(charts, "_screen_notes", lambda *args: {"screen_notes":[]})
+    current = charts._chart_figure("SBER", history, "M", "5y", [], "MOEX ISS sqlite", candles_only=True)
+    historical = charts._chart_figure("SBER", history, "M", "5y", [], "MOEX ISS sqlite", candles_only=True, as_of="2026-11-30")
+    assert current["layout"]["meta"]["partial_month"]["last_day"] == "2026-12-15"
+    assert historical["layout"]["meta"]["partial_month"] is None
+    assert current["layout"]["meta"]["data_slice_id"] == historical["layout"]["meta"]["data_slice_id"]
+    assert current["layout"]["meta"]["display_snapshot_id"] != historical["layout"]["meta"]["display_snapshot_id"]
 
 
 def test_correction_labels_are_letters_and_impulse_projects_four_and_five():

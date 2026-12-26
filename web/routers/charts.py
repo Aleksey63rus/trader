@@ -31,6 +31,9 @@ from analysis.chart_history import (
     monthly_from_daily,
     normalize_period,
     normalize_timeframe,
+    _read_stored,
+    display_turnover,
+    incomplete_month_for_display,
 )
 from analysis.wave_chain import higher_note, higher_timeframe_code, prior_chain, prior_chains, prior_note
 from analysis.chart_overlay import alternation_note, projected_leg, volume_note
@@ -60,7 +63,7 @@ from analysis.analysis_cache_v2 import load_cached_analysis, save_cached_analysi
 from analysis.event_research import code_fingerprint
 from analysis.jobs import remember, run_once, status as job_status
 from analysis.labels_ru import direction_ru, pattern_ru
-from analysis.market_periods import calendar_weeks, closed_daily
+from analysis.market_periods import calendar_weeks, closed_daily, moscow_now
 from analysis.models import WaveCount
 from analysis.recent_wave import analyze_recent_wave
 from analysis.search_explain import explain_search
@@ -558,8 +561,21 @@ def _chart_figure(
     page: int = 0,
     candles_only: bool = False,
     recent_candidate: WaveCount | None = None,
+    as_of: str | None = None,
 ) -> dict:
     shown, page_info = display_page(history, period, page)
+    daily = None
+    if code in {"W", "M"} and source == "MOEX ISS sqlite":
+        try:
+            daily = _read_stored(symbol, "D")
+        except (FileNotFoundError, OSError):
+            pass
+    turnover = display_turnover(history, code, daily)
+    partial_month = (incomplete_month_for_display(daily, history, now=moscow_now())
+                     if code == "M" and daily is not None and as_of is None and page_info["page"] == 0 else None)
+    display_hash = hashlib.sha256(b"chart-turnover-and-open-month-v1\n")
+    display_hash.update(pd.util.hash_pandas_object(turnover, index=True).to_numpy().tobytes())
+    display_hash.update(json.dumps(partial_month, sort_keys=True, default=str).encode("utf-8"))
     swings = [] if candles_only else find_swings_stable(history.reset_index(names="datetime"))
     chains = _cached_chains(symbol, history, code, period, counts, found or [], shown=shown)
     figure = build_figure(
@@ -569,16 +585,23 @@ def _chart_figure(
         counts,
         swings,
         source=source,
-        open_bar=last_bar_is_open(history, code),
+        open_bar=bool(partial_month) or last_bar_is_open(history, code),
         combination=_combination_overlay(history, combination_swings) if counts else None,
         prior=chains,
         higher_count=higher_count,
         higher_prior=higher_prior,
         extend_prior=page_info["pages"] == 1,
         max_display_bars=DISPLAY_PAGE_BARS,
+        partial_month=partial_month,
+        turnover=turnover,
     )
     recent_in_window = add_recent_count(figure, recent_candidate, history)
     notes = _screen_notes(symbol, history, code)
+    if partial_month:
+        notes["screen_notes"].append(
+            f"Незавершённый месяц показан только на графике по сохранённым дневным данным по {partial_month['last_day']}; "
+            "последний день может быть незакрытым. В расчёт волн и сценариев эта свеча не входит."
+        )
     if page_info["pages"] > 1:
         notes["screen_notes"].append(
             "Выбранный период разделён на части для показа. Кнопки под графиком открывают более ранние или поздние свечи. "
@@ -592,13 +615,17 @@ def _chart_figure(
     figure.update_layout(
         meta={
             "data_slice_id": _slice_id(history),
+            "display_snapshot_id": display_hash.hexdigest(),
             "symbol": symbol.upper(),
             "timeframe": code,
             "zero_volume": bool((figure.layout.meta or {}).get("zero_volume")),
             "count_outside_window": outside,
             "fib_measurement": (figure.layout.meta or {}).get("fib_measurement"),
             "recent_in_window": recent_in_window,
-            "display_bars": int(len(shown)),
+            "display_bars": int((figure.layout.meta or {}).get("display_bars", len(shown))),
+            "partial_month": (figure.layout.meta or {}).get("partial_month"),
+            "turnover_available": (figure.layout.meta or {}).get("turnover_available", 0),
+            "turnover_missing": (figure.layout.meta or {}).get("turnover_missing", 0),
             "window_page": page_info,
             **notes,
         }
@@ -755,7 +782,7 @@ async def chart_candles(
         history, code = await asyncio.to_thread(_load, symbol, tf, as_of)
         source = "MOEX ISS sqlite"
     figure = await asyncio.to_thread(lambda: _chart_figure(symbol, history, code, period_code, [], source,
-                                                           page=page, candles_only=demo != 1))
+                                                           page=page, candles_only=demo != 1, as_of=as_of))
     return JSONResponse(content=figure)
 
 
@@ -792,7 +819,7 @@ async def chart_data(
         )
     figure = await asyncio.to_thread(
         lambda: _chart_figure(symbol, history, code, period_code, counts, source, found, higher_count, higher_prior,
-                              page=page, recent_candidate=recent["candidate"] if recent else None),
+                              page=page, recent_candidate=recent["candidate"] if recent else None, as_of=as_of),
     )
     return JSONResponse(content=figure)
 
@@ -836,7 +863,7 @@ async def chart_analysis(
     swings = await asyncio.to_thread(lambda: find_swings(history.reset_index(names="datetime")))
     figure = await asyncio.to_thread(
         lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
-                              higher_prior, swings, page=page, recent_candidate=recent["candidate"] if recent else None),
+                              higher_prior, swings, page=page, recent_candidate=recent["candidate"] if recent else None, as_of=as_of),
     )
     if view_id != _analysis_view_id(symbol, code, history, higher):
         view_id = None
@@ -923,7 +950,7 @@ async def chart_figure_window(
     )
     figure = await asyncio.to_thread(
         lambda: _chart_figure(symbol, history, code, period_code, counts, "MOEX ISS sqlite", found, higher_count,
-                              higher_prior, page=page, recent_candidate=recent["candidate"] if recent else None),
+                              higher_prior, page=page, recent_candidate=recent["candidate"] if recent else None, as_of=as_of),
     )
     if view_id != _analysis_view_id(symbol, code, history, higher):
         view_id = None
