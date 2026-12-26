@@ -139,6 +139,29 @@ def _rank_lines(report: dict) -> list[str]:
     return lines
 
 
+def _checked_alternatives(report: dict) -> list[dict] | None:
+    items = report.get("accepted_before_context")
+    if items is None:
+        return None
+    alternatives = []
+    for index, item in enumerate(items, 1):
+        verdict = {"pass": "пройден", "open": "открыт", "fail": "нарушен"}.get(item.get("checklist_verdict"), "не установлен")
+        title = f"№{index}: {pattern_ru(item.get('pattern'))}, {direction_ru(item.get('direction'))}"
+        confirmed = item.get("structure_confirmed") is True and item.get("checklist_verdict") == "pass"
+        state = {"complete": "форма завершена", "developing": "форма развивается"}.get(item.get("status"), "состояние не установлено")
+        lines = [f"{state.capitalize()}; чек-лист: {verdict}; полное строение {'подтверждено' if confirmed else 'не подтверждено'}. Статус до старшего контекста."]
+        for number, point in enumerate(item.get("points") or [], 1):
+            kind = {"HIGH": "максимум", "LOW": "минимум"}.get(point.get("kind"), "не установлен")
+            lines.append(f"Точка {number}: {point.get('timestamp', 'дата неизвестна')}, значение {point.get('price', 'неизвестно')}, {kind}.")
+        checks = item.get("checklist_items") or []
+        if not checks:
+            lines.append("Пункты чек-листа не сохранены.")
+        for check in checks:
+            lines.append(f"{check.get('label', 'Пункт правила')}: {_RESULT.get(check.get('result'), 'не проверено')}.")
+        alternatives.append({"title": title, "lines": lines})
+    return alternatives
+
+
 def explain_search(report: dict | None, counts: list) -> dict:
     if not report or "eligible_count" not in report:
         return {"available": False, "summary": "Подробности поиска для этого расчёта не сохранены.",
@@ -217,4 +240,5 @@ def explain_search(report: dict | None, counts: list) -> dict:
         )
         rejected.append(title + ": " + detail + ".")
     return {"available": True, "summary": summary, "lines": lines, "rejected": rejected,
-            "primary_lines": _primary_lines(report), "rank_lines": _rank_lines(report)}
+            "primary_lines": _primary_lines(report), "rank_lines": _rank_lines(report),
+            "checked_alternatives": _checked_alternatives(report)}

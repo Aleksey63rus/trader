@@ -848,6 +848,28 @@ function writeNotes(payload) {
     }
     evidenceLines.appendChild(detail);
   }
+  if (evidence && Array.isArray(evidence.checked_alternatives)) {
+    const group = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = 'Проверенные варианты до старшего контекста (' + evidence.checked_alternatives.length + ')';
+    group.appendChild(heading);
+    const intro = document.createElement('p');
+    intro.textContent = 'Это ограниченный набор, включая варианты на экране; открытый чек-лист не доказывает строение. Роли и окончательный порядок ещё не назначены.';
+    group.appendChild(intro);
+    for (const item of evidence.checked_alternatives) {
+      const detail = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = item.title;
+      detail.appendChild(title);
+      for (const line of item.lines) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = line;
+        detail.appendChild(paragraph);
+      }
+      group.appendChild(detail);
+    }
+    evidenceLines.appendChild(group);
+  }
   const overlay = payload.overlay || {};
   const review = payload.review || {};
   const lines = [

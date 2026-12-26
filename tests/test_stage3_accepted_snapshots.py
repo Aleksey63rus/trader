@@ -22,6 +22,13 @@ def test_checked_pool_is_saved_before_three_item_selection(monkeypatch):
     assert all(item["checklist_verdict"] == "open" and item["role"] == "unranked" for item in saved)
     assert all(not item["structure_confirmed"] for item in saved)
     assert all(item["points"][0]["idx"] != 3 for item in saved)
+    from analysis.search_explain import explain_search
+    view = explain_search(report, selected)
+    assert len(view["checked_alternatives"]) == 6
+    assert any("максимум" in line for line in view["checked_alternatives"][0]["lines"])
+    assert "Форма развивается" in view["checked_alternatives"][0]["lines"][0]
+    assert all("не подтверждено" in item["lines"][0] for item in view["checked_alternatives"])
+    assert all("вероятност" not in " ".join(item["lines"]) for item in view["checked_alternatives"])
     # Снимок независим от последующих изменений показанного варианта.
     selected[0].points[0]["price"] = 999.
     assert all(item["points"][0]["price"] != 999. for item in saved)
