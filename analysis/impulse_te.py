@@ -14,6 +14,7 @@ from analysis.fib_te import (
     retracement_price,
 )
 from analysis.models import WaveCount, guideline_score
+from analysis.search_trace import record_primary
 from analysis.rules_te import channel_unavailable, pct_length, retracement_ratio, wave3_not_shortest
 from analysis.swing_detector import SwingPoint
 from analysis.visible_count import FINISHED_VISIBLE, visible_wave_count
@@ -582,6 +583,7 @@ def search_impulses(
     checked = 0
     rejected = 0
     skip_limit_hit = False
+    primary_stats: dict = {}
 
     def consider(points: list[SwingPoint]) -> None:
         nonlocal checked, rejected
@@ -596,6 +598,8 @@ def search_impulses(
             fine_swings=fine_swings,
             atr=atr,
         )
+        if report is not None:
+            record_primary(primary_stats, "impulse", count, points=points, none_reason="направление или чередование точек не определено")
         if count is None or count.status == "invalid":
             rejected += 1
             return
@@ -647,6 +651,7 @@ def search_impulses(
                 "outcome": outcome,
                 "max_search_swings": MAX_SEARCH_SWINGS,
                 "max_skip_pivots": MAX_SKIP_PIVOTS,
+                "primary_impulse": primary_stats,
             }
         )
     return ranked

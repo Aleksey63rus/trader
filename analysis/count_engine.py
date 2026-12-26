@@ -10,12 +10,13 @@ import time
 
 from analysis.corrections_te import search_corrections
 from analysis.diagonal_te import search_diagonals
-from analysis.harmony_te import harmony_note, hierarchy_note, prefer_harmony
+from analysis.harmony_te import harmony_note, hierarchy_note, prefer_harmony, impulse_harmony
 from analysis.impulse_te import rank_counts, search_impulses, select_hypotheses
 from analysis.indicators import calc_atr
 from analysis.models import WaveCount
 from analysis.swing_detector import find_swings
-from config import ATR_MULTIPLIER, ATR_PERIOD, FINE_LOOKBACK, LOOKBACK, MAX_HYPOTHESES, RULES_VERSION
+from analysis.search_trace import rank_id, rank_snapshot
+from config import ATR_MULTIPLIER, ATR_PERIOD, FINE_LOOKBACK, LOOKBACK, MAX_HYPOTHESES, RULES_VERSION, PATTERN_PRIORITY
 
 
 def analyze(
@@ -158,9 +159,19 @@ def publish_from_search(prepared: dict, *, rank_mode: str = "score") -> list[Wav
     ]
     for count in chosen:
         _apply_context(count, frame, fine, htf_count)
-    chosen = select_hypotheses(prefer_harmony(prefer_proven(prefer_latest_swing(
-        rank_counts(chosen, last_price=last_price, mode=rank_mode), latest_swing,
-    ))))
+    report["rank_final_factors"] = _rank_factors(chosen, last_price, latest_swing)
+    final_steps = [rank_snapshot("после контекста", chosen)]
+    chosen = rank_counts(chosen, last_price=last_price, mode=rank_mode)
+    final_steps.append(rank_snapshot("сортировка по ключам", chosen))
+    chosen = prefer_latest_swing(chosen, latest_swing)
+    final_steps.append(rank_snapshot("последний экстремум", chosen))
+    chosen = prefer_proven(chosen)
+    final_steps.append(rank_snapshot("чек-лист", chosen))
+    chosen = prefer_harmony(chosen)
+    final_steps.append(rank_snapshot("гармония", chosen))
+    chosen = select_hypotheses(chosen)
+    final_steps.append(rank_snapshot("итог", chosen))
+    report["rank_final_steps"] = final_steps
     report["elapsed_ms"] = round((time.perf_counter() - prepared["started"]) * 1000, 3)
     report["rank_mode"] = rank_mode
     LAST_BEST_CORRECTION.clear()
@@ -266,12 +277,23 @@ def publish_hypotheses(
         count for count in ranked
         if count.pattern not in blocked and not count.overlap_exception and count.status in {"complete", "developing"}
     ]
+    if report is not None:
+        report["precheck_excluded"] = {
+            "unsupported_pattern": sum(c.pattern in blocked for c in ranked),
+            "overlap_exception": sum(c.pattern not in blocked and c.overlap_exception for c in ranked),
+            "other_status": sum(c.pattern not in blocked and not c.overlap_exception and c.status not in {"complete", "developing"} for c in ranked),
+        }
     seen: set[int] = set()
+    preliminary_positions = {id(c): index + 1 for index, c in enumerate(ranked)} if report is not None else {}
+    preliminary: dict = {}
 
     def consider(count: WaveCount, *, recent: bool = False) -> bool:
         nonlocal inspected, recent_inspected
+        before = _rank_factors([count], last_price, latest_swing) if report is not None else {}
         _refresh_structure(count, fine, frame, atr)
         apply_checklist(count)
+        if report is not None:
+            preliminary[rank_id(count)] = {"position": preliminary_positions[id(count)], "factors": next(iter(before.values()))}
         if recent:
             recent_inspected += 1
         else:
@@ -311,10 +333,50 @@ def publish_hypotheses(
         report["unchecked_count"] = sum(id(count) not in seen for count in live)
         report["recent_eligible_count"] = len(recent_eligible)
         report["recent_unchecked_count"] = sum(id(count) not in seen for count in recent_eligible)
-    ordered = prefer_harmony(prefer_proven(prefer_latest_swing(
-        rank_counts(accepted, last_price=last_price, mode=rank_mode), latest_swing,
-    )))
-    return select_hypotheses(ordered, limit)
+        report["rank_preliminary"] = preliminary
+    if report is not None:
+        report["rank_candidates"] = {
+            rank_id(c): {"pattern": c.pattern, "direction": c.direction,
+                         "last": str(c.points[-1].get("timestamp", "")) if c.points else "",
+                         "points": [p.get("idx") for p in c.points]}
+            for c in accepted
+        }
+        report["rank_shortlist_factors"] = _rank_factors(accepted, last_price, latest_swing)
+    steps = [rank_snapshot("допущенные", accepted)] if report is not None else []
+    ordered = rank_counts(accepted, last_price=last_price, mode=rank_mode)
+    if report is not None:
+        steps.append(rank_snapshot("сортировка по ключам", ordered))
+    ordered = prefer_latest_swing(ordered, latest_swing)
+    if report is not None:
+        steps.append(rank_snapshot("последний экстремум", ordered))
+    ordered = prefer_proven(ordered)
+    if report is not None:
+        steps.append(rank_snapshot("чек-лист", ordered))
+    ordered = prefer_harmony(ordered)
+    if report is not None:
+        steps.append(rank_snapshot("гармония", ordered))
+    selected = select_hypotheses(ordered, limit)
+    if report is not None:
+        steps.append(rank_snapshot("отобраны", selected))
+        report["rank_shortlist_steps"] = steps
+    return selected
+
+
+def _rank_factors(counts: list[WaveCount], last_price: float | None, swing: dict | None) -> dict:
+    factors = {}
+    for count in counts:
+        harmony = impulse_harmony(count)
+        factors[rank_id(count)] = {
+            "score": count.score,
+            "coverage": count.score_coverage,
+            "passed": sum(rule.get("result") == "PASS" for rule in count.rule_results),
+            "priority": PATTERN_PRIORITY.get(count.pattern, 99),
+            "distance": None if count.invalidation_price is None or last_price is None else abs(last_price - count.invalidation_price),
+            "latest": None if swing is None else _ends_at_swing(count, swing),
+            "proven": count.checklist_verdict == "pass",
+            "harmony": None if harmony is None else harmony["score"],
+        }
+    return factors
 
 
 def _confirm_selected(chosen: list[WaveCount], fine: list, frame: pd.DataFrame, atr: float | None) -> None:

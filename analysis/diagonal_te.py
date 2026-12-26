@@ -19,6 +19,7 @@ from analysis.impulse_te import (
     rank_counts,
 )
 from analysis.models import WaveCount, guideline_score
+from analysis.search_trace import record_primary
 from analysis.rules_te import pct_length, wave3_not_shortest
 from analysis.swing_detector import SwingPoint
 from config import MAX_SEARCH_SWINGS, MAX_SKIP_PIVOTS, RULES_VERSION
@@ -317,6 +318,7 @@ def search_diagonals(
     checked = 0
     rejected = 0
     skip_hit = False
+    primary_stats: dict = {}
 
     def consider(points: list[SwingPoint]) -> None:
         nonlocal checked, rejected
@@ -326,6 +328,9 @@ def search_diagonals(
                 points, window, df, kind=kind, fine_swings=fine_swings, atr=atr,
                 symbol=symbol, timeframe=timeframe, degree=degree,
             )
+            if report is not None:
+                record_primary(primary_stats, "leading_diagonal" if kind == "leading" else "ending_diagonal", count, points=points,
+                               none_reason="направление или чередование точек не определено")
             if count is None or count.status == "invalid":
                 rejected += 1
                 continue
@@ -362,5 +367,6 @@ def search_diagonals(
             "diagonal_candidates_checked": checked,
             "diagonal_candidates_rejected": rejected,
             "diagonal_skip_limit_hit": skip_hit,
+            "primary_diagonal": primary_stats,
         })
     return ranked

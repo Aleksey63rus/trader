@@ -7,6 +7,7 @@ import pandas as pd
 
 from analysis.fib_te import FibConfig, FibLevel, build_clusters, construction_id, extension_price, fib_tolerance
 from analysis.models import WaveCount, guideline_score
+from analysis.search_trace import record_primary
 from analysis.rules_te import retracement_ratio
 from analysis.swing_detector import SwingPoint
 from config import (
@@ -39,6 +40,12 @@ _HARD_IMPULSE = {
 
 def _rule(name: str, result: str) -> dict[str, str]:
     return {"rule": name, "result": result}
+
+
+def _no_candidate(reason: list | None, text: str):
+    if reason is not None:
+        reason.append(text)
+    return None
 
 
 def _kinds(direction: str, n: int) -> list[str]:
@@ -168,10 +175,11 @@ def evaluate_zigzag(
     symbol: str = "",
     timeframe: str = "D",
     degree: str = "intermediate",
+    trace_reason: list | None = None,
 ) -> WaveCount | None:
     direction = _fit(points)
     if direction is None:
-        return None
+        return _no_candidate(trace_reason, "число или чередование точек не подходит зигзагу")
     rules: list[dict[str, str]] = []
     failed = False
     if len(points) >= 3:
@@ -196,6 +204,8 @@ def evaluate_zigzag(
     price = points[0].price if points else None
     if points and _closed_break(df, direction, price, current, points[-1].idx):
         status = "invalid"
+        if trace_reason is not None:
+            trace_reason.append("закрытая свеча после точки нарушила уровень отмены")
     return _count(
         points,
         pattern="zigzag",
@@ -226,24 +236,25 @@ def evaluate_flat(
     symbol: str = "",
     timeframe: str = "D",
     degree: str = "intermediate",
+    trace_reason: list | None = None,
 ) -> WaveCount | None:
     direction = _fit(points)
     if direction is None or len(points) < 3:
-        return None
+        return _no_candidate(trace_reason, "недостаточно точек либо их чередование не подходит")
     b_kind = points[2].kind
     b_breaks = _passed(points[2].price, points[0].price, b_kind)
     if not b_breaks:
-        return None
+        return _no_candidate(trace_reason, "B не прошла начало A для расширенной или бегущей плоскости")
     rules = [_rule("b_breaks_a_start", "PASS")]
     retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
     if retrace is None:
-        return None
+        return _no_candidate(trace_reason, "откат B относительно A не удалось измерить")
     if len(points) < 4:
         rules.append(_rule("c_versus_a_end", "UNKNOWN"))
         if retrace > EXPANDED_FLAT_RETRACE:
             pattern = "expanded_flat"
         else:
-            return None
+            return _no_candidate(trace_reason, "для незавершённой расширенной плоскости откат B не больше 105% A")
         failed = False
     else:
         c_passes = _passed(points[3].price, points[1].price, points[3].kind)
@@ -254,7 +265,7 @@ def evaluate_flat(
             pattern = "running_flat"
             rules.append(_rule("c_holds_before_a_end", "PASS"))
         else:
-            return None
+            return _no_candidate(trace_reason, "соотношение B и C не соответствует расширенной или бегущей плоскости")
         failed = False
     rules.extend(_children(points, fine_swings, df, direction, check_children, flat=True))
     failed = failed or any(item["result"] == "FAIL" for item in rules)
@@ -313,16 +324,17 @@ def evaluate_regular_flat(
     symbol: str = "",
     timeframe: str = "D",
     degree: str = "intermediate",
+    trace_reason: list | None = None,
 ) -> WaveCount | None:
     """Обычный флет. Автор считает модель редкой, поэтому приоритет ниже других коррекций."""
     direction = _fit(points)
     if direction is None or len(points) < 3:
-        return None
+        return _no_candidate(trace_reason, "недостаточно точек либо их чередование не подходит")
     if _passed(points[2].price, points[0].price, points[2].kind):
-        return None
+        return _no_candidate(trace_reason, "B прошла начало A для обычной плоскости")
     retrace = retracement_ratio(points[0].price, points[1].price, points[2].price)
     if retrace is None or retrace < 0.90:
-        return None
+        return _no_candidate(trace_reason, "откат B не измерен или меньше 90% A")
     rules = [
         _rule("b_not_beyond_a_start", "PASS"),
         _rule("b_retraces_ninety", "PASS"),
@@ -335,7 +347,7 @@ def evaluate_regular_flat(
         if near is None:
             rules.append(_rule("c_near_a_end", "UNKNOWN"))
         elif not near:
-            return None
+            return _no_candidate(trace_reason, "C не находится около конца A в допуске программы")
         else:
             rules.append(_rule("c_near_a_end", "PASS"))
     rules.extend(_children(points, fine_swings, df, direction, check_children, flat=True))
@@ -343,6 +355,8 @@ def evaluate_regular_flat(
     status = "invalid" if failed else ("complete" if len(points) >= 4 else "developing")
     if points and _closed_break(df, direction, points[0].price, "B" if len(points) < 4 else "C", points[-1].idx):
         status = "invalid"
+        if trace_reason is not None:
+            trace_reason.append("закрытая свеча после точки нарушила уровень отмены")
     return _count(
         points,
         pattern="regular_flat",
@@ -566,10 +580,11 @@ def evaluate_triangle(
     symbol: str = "",
     timeframe: str = "D",
     degree: str = "intermediate",
+    trace_reason: list | None = None,
 ) -> WaveCount | None:
     direction = _fit(points)
     if direction is None:
-        return None
+        return _no_candidate(trace_reason, "число или чередование точек не подходит треугольнику")
     rules: list[dict[str, str]] = []
     if len(points) < 6:
         rules.append(_rule("triangle_bounds", "UNKNOWN"))
@@ -614,7 +629,7 @@ def evaluate_triangle(
             rules.append(_rule("horizontal_boundary", "UNKNOWN"))
             failed = False
         else:
-            return None
+            return _no_candidate(trace_reason, "границы не соответствуют распознаваемым видам треугольника")
         internal = _triangle_internal(points, fine_swings, check_children)
         rules.append(_rule("triangle_internal", internal))
         failed = failed or internal == "FAIL"
@@ -654,10 +669,11 @@ def evaluate_double_zigzag(
     symbol: str = "",
     timeframe: str = "D",
     degree: str = "intermediate",
+    trace_reason: list | None = None,
 ) -> WaveCount | None:
     direction = _fit(points)
     if direction is None:
-        return None
+        return _no_candidate(trace_reason, "число или чередование точек не подходит двойному зигзагу")
     rules = []
     failed = False
     if len(points) >= 3:
@@ -691,6 +707,8 @@ def evaluate_double_zigzag(
     current = "Y" if len(points) >= 4 else "WXY"[min(len(points), 3) - 1]
     if points and _closed_break(df, direction, points[0].price, current, points[-1].idx):
         status = "invalid"
+        if trace_reason is not None:
+            trace_reason.append("закрытая свеча после точки нарушила уровень отмены")
     return _count(
         points,
         pattern="double_zigzag",
@@ -762,18 +780,25 @@ def search_corrections(
     checked = 0
     rejected = 0
     skip_hit = False
+    primary_stats: dict = {}
 
     def consider(points: list[SwingPoint]) -> None:
         nonlocal checked, rejected
-        for builder in (
-            lambda pts: evaluate_zigzag(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
-            lambda pts: evaluate_flat(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
-            lambda pts: evaluate_regular_flat(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
-            lambda pts: evaluate_double_zigzag(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
-            lambda pts: evaluate_triangle(pts, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children, symbol=symbol, timeframe=timeframe, degree=degree),
+        for model, builder in (
+            ("zigzag", evaluate_zigzag),
+            ("flat", evaluate_flat),
+            ("regular_flat", evaluate_regular_flat),
+            ("double_zigzag", evaluate_double_zigzag),
+            ("triangle", evaluate_triangle),
         ):
             checked += 1
-            count = builder(points)
+            reason: list[str] = []
+            count = builder(points, window, df, fine_swings=fine_swings, atr=atr, check_children=check_children,
+                            symbol=symbol, timeframe=timeframe, degree=degree, trace_reason=reason)
+            if report is not None:
+                record_primary(primary_stats, model, count, points=points,
+                               none_reason=reason[0] if reason else "причина не записана",
+                               invalid_reason=reason[0] if count is not None and reason else None)
             if count is None or count.status == "invalid":
                 rejected += 1
                 continue
@@ -815,6 +840,7 @@ def search_corrections(
                 "correction_candidates_checked": checked,
                 "correction_candidates_rejected": rejected,
                 "correction_skip_limit_hit": skip_hit,
+                "primary_corrections": primary_stats,
             }
         )
     return ranked

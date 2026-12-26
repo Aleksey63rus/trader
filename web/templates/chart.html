@@ -679,6 +679,19 @@ function writeNotes(payload) {
     paragraph.textContent = line;
     evidenceLines.appendChild(paragraph);
   }
+  for (const [title, key] of [['Причины первичного отсева', 'primary_lines'], ['Порядок ранжирования', 'rank_lines']]) {
+    if (!evidence || !Array.isArray(evidence[key])) continue;
+    const detail = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = title;
+    detail.appendChild(heading);
+    for (const line of evidence[key]) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      detail.appendChild(paragraph);
+    }
+    evidenceLines.appendChild(detail);
+  }
   const overlay = payload.overlay || {};
   const review = payload.review || {};
   const lines = [

@@ -77,9 +77,61 @@ def test_report_survives_disk_cache_without_crossing_slices(tmp_path, monkeypatc
     counts, higher, _found, _parent = charts.analyze_chart("SBER", frame, "D")
     explanation = charts._search_explanation("SBER", "D", frame, higher, counts)
     assert explanation["available"]
+    assert any("Первичный поиск:" in line for line in explanation["primary_lines"])
+    assert any("Порядок допущенных вариантов:" in line for line in explanation["rank_lines"])
     jobs._JOBS.clear()
     counts2, higher2, _found2, _parent2 = charts.analyze_chart("SBER", frame, "D")
     assert charts._search_explanation("SBER", "D", frame, higher2, counts2) == explanation
     changed = frame.copy()
     changed.iloc[-1, changed.columns.get_loc("close")] += 0.1
     assert not charts._search_explanation("SBER", "D", changed, higher2, counts2)["available"]
+
+
+def test_primary_trace_records_real_gate_and_distinguishes_missing_reason():
+    from analysis.corrections_te import evaluate_flat
+    from analysis.search_trace import record_primary
+    from analysis.swing_detector import SwingPoint
+
+    points = [SwingPoint(idx=0, timestamp="2026-12-05", price=100., kind="LOW", confirmed_idx=0)]
+    reason = []
+    result = evaluate_flat(points, trace_reason=reason)
+    assert result is None and "недостаточно точек" in reason[0]
+    stats = {}
+    record_primary(stats, "flat", result, points=points, none_reason=reason[0])
+    bad = _count(1)
+    bad.status = "invalid"
+    bad.rule_results = [{"rule": "w2_holds_w1_start", "result": "FAIL"},
+                        {"rule": "w3_exceeds_w1", "result": "FAIL"}]
+    record_primary(stats, "impulse", bad, points=points)
+    bad.rule_results = []
+    record_primary(stats, "impulse", bad, points=points)
+    assert stats["flat"]["no_model"][reason[0]] == 1
+    assert stats["impulse"]["invalid"] == 2
+    assert sum(stats["impulse"]["fail_rules"].values()) == 2
+    assert stats["impulse"]["invalid_without_rule"] == 1
+    assert stats["impulse"]["invalid_reasons"]["конкретная причина не сохранена"] == 1
+    bad.invalidation_reason = "закрытая свеча нарушила цену отмены"
+    record_primary(stats, "impulse", bad, points=points)
+    assert stats["impulse"]["invalid_reasons"]["закрытая свеча после точки нарушила уровень отмены"] == 1
+
+
+def test_rank_trace_records_recency_then_checklist_reversal(monkeypatch):
+    import analysis.count_engine as engine
+    import analysis.te_checklist as checklist
+    from analysis.search_trace import rank_id
+    monkeypatch.setattr(engine, "_refresh_structure", lambda *_args: None)
+    monkeypatch.setattr(checklist, "apply_checklist", lambda item: item)
+    old, recent = _count(0), _count(1)
+    old.score, recent.score = 0.9, 0.1
+    old.checklist_verdict, recent.checklist_verdict = "pass", "open"
+    swing = {key: recent.points[-1][key] for key in ("idx", "confirmed_idx", "kind", "price")}
+    report = {}
+    selected = publish_hypotheses([old, recent], [], None, None, last_price=10., report=report, latest_swing=swing)
+    steps = {step["stage"]: step["order"] for step in report["rank_shortlist_steps"]}
+    assert steps["последний экстремум"] == [rank_id(recent), rank_id(old)]
+    assert steps["чек-лист"] == [rank_id(old), rank_id(recent)]
+    assert selected == [old, recent]
+    from analysis.search_explain import _rank_lines
+    report["rank_final_steps"] = [{"stage": "итог", "order": [rank_id(old), rank_id(recent)]}]
+    report["rank_mode"] = "score"
+    assert any("предпочтение варианту с пройденным чек-листом" in text for text in _rank_lines(report))
