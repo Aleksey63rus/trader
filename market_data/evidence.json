@@ -1,0 +1,154 @@
+{
+  "version": "m1-evidence-2026-12-27.1",
+  "sources": {
+    "sber26": "https://www.sberbank.ru/ru/sberpress/vazhnoe/article?blockID=8a5ea25e-318c-4d17-a60d-e806c4b0bc07&lang=ru&newsID=639828ed-e226-4c69-88d1-3ea9b7fa81e7&regionID=77&type=NEWS",
+    "sber25": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=72498539-7c76-4023-b78a-be7ecd7a6609&regionID=76&type=NEWS",
+    "sber24": "https://www.sberbank.ru/ru/sberpress/all/article?blockID=1303&lang=ru&newsID=ed4dfd63-3664-4394-b2f2-a39c4b3dac7a&regionID=77&type=NEWS",
+    "sber23": "https://www.sberbank.com/ru/news-and-media/press-releases/article?blockID=7&lang=ru&newsID=2ad3cd6c-b853-413c-ad6e-cd3317a7ab39&regionID=77&type=NEWS",
+    "gazp22": "https://www.e-disclosure.ru/portal/event.aspx?EventId=T2-CRv3-A4F06Snc-Cnengp2A-B-B",
+    "gazprom": "https://www.gazprom.ru/investors/dividends/dividends-history/",
+    "lot": "https://www.moex.com/n92172",
+    "suspension": "https://cbr.ru/press/pr/?file=28022022_130000SUP_MEAS28022022_124202.htm",
+    "resume": "https://www.moex.com/n45532?nt=112",
+    "t1": "https://www.moex.com/n62684?nt=111",
+    "weekend": "https://www.moex.com/a8920",
+    "SBER": "https://www.moex.com/ru/stocks/sber",
+    "GAZP": "https://www.moex.com/ru/stocks/gazp",
+    "IMOEX2": "https://www.moex.com/ru/index/IMOEX2",
+    "corporate": "https://www.moex.com/tsentr-korporativnoj-informatsii"
+  },
+  "instruments": {
+    "SBER": {
+      "issuer": "ПАО Сбербанк",
+      "sector": "Финансы",
+      "weekend": true
+    },
+    "GAZP": {
+      "issuer": "ПАО «Газпром»",
+      "sector": "Нефть и газ",
+      "weekend": true
+    },
+    "IMOEX2": {
+      "issuer": null,
+      "sector": null,
+      "weekend": null
+    }
+  },
+  "events": [
+    {
+      "symbol": "SBER",
+      "id": "SBER-suspension22",
+      "kind": "suspension",
+      "published": "2022-02-28T23:59:59",
+      "effective": "2022-02-28",
+      "source": "suspension"
+    },
+    {
+      "symbol": "SBER",
+      "id": "SBER-resume22",
+      "kind": "resume",
+      "published": "2022-03-23T20:21:00",
+      "effective": "2022-03-24",
+      "source": "resume"
+    },
+    {
+      "symbol": "GAZP",
+      "id": "GAZP-suspension22",
+      "kind": "suspension",
+      "published": "2022-02-28T23:59:59",
+      "effective": "2022-02-28",
+      "source": "suspension"
+    },
+    {
+      "symbol": "GAZP",
+      "id": "GAZP-resume22",
+      "kind": "resume",
+      "published": "2022-03-23T20:21:00",
+      "effective": "2022-03-24",
+      "source": "resume"
+    },
+    {
+      "id": "SBER-lot-2025-07-21",
+      "symbol": "SBER",
+      "kind": "lot",
+      "effective": "2025-07-21",
+      "value": 10,
+      "published": "2025-07-21T20:25:00",
+      "source": "lot"
+    },
+    {
+      "id": "SBER-lot-2025-08-01",
+      "symbol": "SBER",
+      "kind": "lot",
+      "effective": "2025-08-01",
+      "value": 1,
+      "published": "2025-07-21T20:25:00",
+      "source": "lot"
+    },
+    {
+      "symbol": "SBER",
+      "id": "sber26",
+      "kind": "dividend",
+      "published": "2026-06-30T23:59:59",
+      "effective": "2026-07-18",
+      "record": "2026-07-20",
+      "value": "37.64",
+      "credit": null,
+      "source": "sber26",
+      "lag": 1,
+      "derived_ex": true
+    },
+    {
+      "symbol": "SBER",
+      "id": "sber25",
+      "kind": "dividend",
+      "published": "2025-06-30T23:59:59",
+      "effective": "2025-07-18",
+      "record": "2025-07-18",
+      "value": "34.84",
+      "credit": null,
+      "source": "sber25",
+      "lag": 1,
+      "derived_ex": true
+    },
+    {
+      "symbol": "SBER",
+      "id": "sber24",
+      "kind": "dividend",
+      "published": "2024-06-21T23:59:59",
+      "effective": "2024-07-11",
+      "record": "2024-07-11",
+      "value": "33.30",
+      "credit": null,
+      "source": "sber24",
+      "lag": 1,
+      "derived_ex": true
+    },
+    {
+      "symbol": "SBER",
+      "id": "sber23",
+      "kind": "dividend",
+      "published": "2023-04-21T23:59:59",
+      "effective": "2023-05-10",
+      "record": "2023-05-11",
+      "value": "25.00",
+      "credit": null,
+      "source": "sber23",
+      "lag": 2,
+      "derived_ex": true
+    },
+    {
+      "symbol": "GAZP",
+      "id": "gazp22",
+      "kind": "dividend",
+      "published": "2022-09-30T23:59:59",
+      "effective": "2022-10-10",
+      "record": "2022-10-11",
+      "value": "51.03",
+      "credit": null,
+      "source": "gazp22",
+      "lag": 2,
+      "derived_ex": true
+    }
+  ]
+}

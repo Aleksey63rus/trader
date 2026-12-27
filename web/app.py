@@ -52,6 +52,7 @@ from web.routers.scenario_history import router as scenario_history_router
 from web.routers.calendar import router as calendar_router
 from web.routers.replay_journal import router as replay_journal_router
 from web.routers.wavebook import router as wavebook_router
+from web.routers.m1 import router as market_data_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -143,6 +144,8 @@ app.include_router(calendar_router)
 app.include_router(replay_journal_router)
 app.include_router(wavebook_router)
 app.state.wavebook = True
+app.include_router(market_data_router)
+app.state.market_data = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.market_data %}
+      <div class="section">
+        <a href="/m1">Данные для стратегий · М1</a>
+        <p class="muted">Качество котировок, календарь, лоты, корпоративные события и проверка данных на дату.</p>
+      </div>
+      {% endif %}
       <div class="section">
         <a href="/chart/SBER/view" id="section-chart">График</a>
         <p class="muted">Свечи выбранного интервала, волновой счёт, Фибоначчи, канал и дневные сценарии. Окно показа не обрезает историю расчёта.</p>
