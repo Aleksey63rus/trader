@@ -27,7 +27,7 @@
 </head>
 <body>
 <main>
-  <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a>{% if request and request.app.state.trends %} · <a href="/m1">Данные М1</a> · <a href="/journal">Журнал М2</a>{% endif %}</p>
+  <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a>{% if request and request.app.state.trends %} · <a href="/m1">Данные М1</a> · <a href="/journal">Журнал М2</a>{% endif %}{% if request and request.app.state.portfolio_lab %} · <a href="/portfolio">Учебный портфель М4</a>{% endif %}</p>
   {% if request and request.app.state.trends %}
   {% include "trends.html" %}
   <script src="/static/trends.js"></script>

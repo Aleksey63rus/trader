@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Investor · Риск и учебный портфель</title>
+  {% if offline %}<style>{{ css|safe }}</style>{% else %}<link rel="stylesheet" href="/static/portfolio.css">{% endif %}
+</head>
+<body data-offline="{{ 'yes' if offline else 'no' }}">
+  <header><div class="wrap row">
+    <strong>INVESTOR <span> / &nbsp; М4</span></strong>
+    {% if offline %}<span>Автономная ведомость</span>{% else %}
+    <nav><a href="/">Главная</a><a href="/scan">Стратегии М3</a><a href="/journal">Журнал М2</a></nav>{% endif %}
+  </div></header>
+  <main class="wrap">
+    <div class="intro row">
+      <div><h1>Риск и учебный портфель</h1>
+      <p>Вымышленные бумаги и цены · Суммы в рублях · Время МСК · Без связи с брокером</p></div>
+      <span class="pill">Учебный режим</span>
+    </div>
+    <div class="tabs" aria-label="Разделы">
+      <button data-tab="book" aria-pressed="true">Портфель</button>
+      <button data-tab="calc" aria-pressed="false">Расчёт лотов</button>
+      <button data-tab="review" aria-pressed="false">Приёмка</button>
+    </div>
+    <p id="message" role="status" hidden></p>
+    <section id="book" class="tab">
+      <div class="row choices">
+        <div><label for="case">Учебная ситуация</label><select id="case"></select></div>
+        <div id="description"></div>
+        <button id="download">Скачать расчёт</button>
+      </div>
+      <div class="panel">
+        <div class="row rail">
+          <button id="prev" aria-label="Предыдущая сессия">←</button>
+          <div class="stretch"><div class="row"><strong id="date"></strong><span id="step"></span></div>
+          <input type="range" id="timeline" min="1" aria-label="Сессия"></div>
+          <button id="next" aria-label="Следующая сессия">→</button>
+        </div>
+        <div id="balance"></div>
+        <div id="warning"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><h2>Движение по счёту</h2>
+          <label class="check"><input id="history" type="checkbox"> С начала по выбранную дату</label>
+        </div>
+        <div id="ledger"></div>
+      </div>
+      <div class="panel"><h2>Открытые позиции</h2><div id="positions"></div>
+        <h3>Ожидают решения или расчёта</h3><div id="pending"></div>
+      </div>
+      <details class="panel"><summary>Условия расчёта и исходные данные</summary>
+        <p id="conditions"></p>
+        <p>Вход доступен с полуночи после дневной свечи на 24 часа, пока действуют условия трёх моделей. Удержание не увеличивает позицию. Выход имеет приоритет. Защита действует внутри сессии. Условие по закрытию переносит исполнение на следующее доступное открытие после готовности решения.</p>
+        <p>Ручные примеры изолируют отдельные ограничения. В них предусмотрены специальные суммы и тарифы. Базовый учебный счёт на 100 000 ₽ показан в ситуации «Лимиты портфеля».</p>
+        {% if not offline %}
+        <form id="settings"><div class="fields" id="policy"></div>
+          <div class="row actions"><button class="main">Пересчитать с начала</button>
+          <button type="button" id="defaults">Учебные 100 000 ₽</button>
+          <button type="button" id="original">Исходный пример</button></div>
+        </form>
+        <p>Скачайте исходные данные, чтобы изменить учебные свечи, решения или календарь в JSON. Импорт выполняет расчёт в памяти.</p>
+        <div class="row actions"><button id="source">Скачать исходные данные</button>
+        <label>Открыть свой пример<input id="import" type="file" accept=".json,application/json"></label></div>
+        {% endif %}
+        <details><summary>Свечи и решения выбранной сессии</summary><pre id="session"></pre></details>
+      </details>
+      {% if not offline %}
+      <details class="panel" id="points"><summary>Сохранение и перезапуск</summary>
+        <p>Сохраняется учебный пример и состояние на выбранном закрытии. По коду можно восстановить счёт на этом компьютере и досчитать оставшиеся сессии. Последний код запоминается в этом браузере.</p>
+        <div class="row actions">
+          <button id="savePoint">Сохранить точку</button>
+          <label class="stretch">Код точки<input id="token" autocomplete="off" maxlength="64"></label>
+          <button id="restore" class="main">Продолжить с точки</button>
+        </div><p id="pointStatus" role="status"></p>
+      </details>
+      {% endif %}
+    </section>
+    <section id="calc" class="tab" hidden>
+      <p>Контрольный пример из плана М4. На один лот приходится 10 акций, разница цен 4 ₽, расходы за вход и выход 5 ₽. Здесь используется отдельный учебный тариф.</p>
+      <div class="split">
+        <div class="panel"><h2>Условия покупки</h2>
+          <form id="calculator">
+            {% if not offline %}<label class="check"><input id="linked" type="checkbox"> Учесть выбранный портфель и его лимиты</label>
+            <p id="linkedInfo" hidden></p>{% endif %}
+            <div class="fields" id="baseInputs"></div>
+            <details><summary>Лимиты, исполнение и расходы</summary><div class="fields" id="moreInputs"></div></details>
+            {% if not offline %}<div class="row actions"><button class="main">Рассчитать</button>
+            <button type="button" id="resetCalc">Исходный пример</button></div>{% endif %}
+          </form>
+        </div>
+        <div id="result" class="panel" aria-live="polite"></div>
+      </div>
+      <div class="panel"><h2>Как считать риск</h2>
+        <p>Риск лота равен расходу на покупку за вычетом поступления при защитном выходе. Половина спреда и проскальзывание сдвигают цену на каждой стороне. Комиссия округляется вверх до копейки за лот.</p>
+        <p>Используется наименьший допустимый размер. Гэп или остановка торгов могут увеличить убыток. Дивиденды становятся доступными при подтверждении, выручка от продажи — при расчёте. По открытым позициям показана переоценка без будущей комиссии за выход.</p>
+      </div>
+    </section>
+    <section id="review" class="tab" hidden>
+      <div class="panel">
+        <div class="row"><h2>Ведомость приёмки</h2><button id="exportReview">Скачать решения</button></div>
+        <p>Проверки открывают исходные примеры. Отметки и замечания хранятся в браузере. Их можно сохранить отдельным файлом JSON.</p>
+        <div id="audit"></div><div id="checklist"></div>
+      </div>
+    </section>
+    <footer>Investor · М4 · Учебная проверка механики. Результаты не оценивают доходность стратегий.</footer>
+  </main>
+  <script id="bundle" type="application/json">{{ data|tojson }}</script>
+  {% if offline %}<script>{{ js|safe }}</script>{% else %}<script src="/static/portfolio.js"></script>{% endif %}
+</body>
+</html>

@@ -39,6 +39,8 @@ data/m1/
 data/journals/m2/
 data/research/m2_*/
 data/research/m3_*/
+data/research/m4_*/
+data/journals/m4/
 *.sqlite-journal
 research/stage_e_guide3/*_episodes.json
 research/stage_e_guide3/*_episodes.csv

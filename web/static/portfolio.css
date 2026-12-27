@@ -1,0 +1,115 @@
+:root{--ink:#132f42;--dim:#4c6274;--sea:#006d66;--edge:#d3e0e6;--light:#e6f5f1;--amber:#854600;--warm:#fff3dc}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f3f6f8;font:16px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1180px,94%);margin:auto}
+header{background:#122e40;color:white}
+header strong{letter-spacing:2px}
+header span{color:#c5e2e1}
+header .wrap{padding:15px 0}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.stretch{flex:1;min-width:120px}
+.intro{margin:30px 0 20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-spacing:-.8px}
+h2{font-size:21px;letter-spacing:-.3px}
+h3{margin:20px 0 6px;font-size:17px}
+p,.sub,#description,#step,footer,label{color:var(--dim)}
+p{margin:8px 0}
+.pill{background:#d7efeb;color:#015e58;border-radius:30px;padding:6px 13px;font-weight:600;font-size:14px}
+button,input,select,textarea{font:inherit;border:1px solid #afc3cf;border-radius:8px;color:var(--ink);background:#fff;max-width:100%;min-width:0;padding:9px 12px}
+button,select,summary{cursor:pointer}
+button,summary{font-weight:600}
+button:hover:not(:disabled){background:var(--light);border-color:var(--sea);color:var(--sea)}
+button:disabled{opacity:.46;cursor:default}
+input[type=range],input[type=checkbox]{accent-color:var(--sea)}
+:focus-visible{outline:3px solid #2081af;outline-offset:2px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #c5d3dc;margin-bottom:20px}
+.tabs button{padding:12px 4px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim)}
+.tabs button[aria-pressed=true]{color:var(--sea);border-color:var(--sea)}
+.main{background:var(--sea);border-color:var(--sea);color:white}
+.panel{background:white;border:1px solid var(--edge);border-radius:15px;padding:20px 24px;margin:16px 0;min-width:0}
+.choices{align-items:end}
+#description{flex:1;min-width:200px;margin-bottom:6px}
+label{display:block;font-size:14px;font-weight:500}
+label input:not([type=checkbox]),label select,#case{display:block;width:100%;font-size:16px;margin-top:4px}
+#case{min-width:240px;font-weight:600}
+.check{display:flex;align-items:center;gap:7px}
+.check input{width:17px;height:17px}
+.rail{flex-wrap:nowrap;gap:18px;border-bottom:1px solid var(--edge);padding-bottom:14px}
+.rail button{font-size:22px;padding:4px 12px}
+#timeline{width:100%;padding:0;margin:6px 0 0;cursor:pointer;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat{min-width:0;overflow-wrap:anywhere}
+.stat span,.sub,small{font-size:14px;color:var(--dim)}
+.stat b{display:block;font-size:clamp(18px,2vw,25px);line-height:1.32;letter-spacing:-.45px}
+.stat:first-child b,.good,.amount{color:var(--sea)}
+.bad{color:#aa3823}
+.stack{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#e2e9ed}
+.stack i{display:block;background:var(--sea)}
+.stack i+i{background:#d4932c}
+.stack i+i+i{background:#4469a2}
+.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.note,#message,.warn{border-radius:8px;padding:11px 14px;margin:12px 0;background:var(--light);color:#055952;overflow-wrap:anywhere}
+.warn,#message.error{background:var(--warm);color:var(--amber)}
+.scroll{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+th,td{padding:10px 12px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{font-weight:600;font-size:13px;color:var(--dim);background:#f2f6f8;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td:first-child{white-space:nowrap}
+td small{display:block}
+td details{margin-top:4px}
+td summary{font-size:14px}
+summary{color:var(--sea)}
+details[open]>summary{margin-bottom:14px}
+details details{margin-top:16px}
+#conditions,pre{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;background:#f3f6f8;padding:12px;max-height:440px;overflow:auto}
+.fields,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.split{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#policy{grid-template-columns:repeat(4,minmax(0,1fr))}
+form,.fields{margin:14px 0}
+.actions{justify-content:flex-start;align-items:end;margin:14px 0}
+.amount{font-weight:700;font-size:31px;letter-spacing:-.8px}
+#result .grid{grid-template-columns:1fr 1fr}
+.line{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--edge)}
+.line b{text-align:right}
+.line.min{font-weight:600;color:var(--sea);background:var(--light);padding-inline:8px}
+.review{margin:18px 0;border-top:1px solid var(--edge);padding-top:16px;display:grid;gap:16px;grid-template-columns:1.6fr 1fr}
+.review textarea{display:block;width:100%;margin-top:8px;resize:vertical}
+footer{padding:10px 0 32px;font-size:14px}
+@media(max-width:830px){
+ .grid,#policy{grid-template-columns:1fr 1fr}
+ .split,.review{display:block}
+ .panel{padding:16px}
+ .choices{align-items:start}
+ .choices>div{width:100%;flex-basis:100%!important}
+ #description{margin:0}
+ .review label{margin-top:12px}
+ nav{gap:12px;font-size:14px}
+ .rail{gap:9px}
+ .rail .row{gap:2px}
+ .intro{margin:24px 0 12px}
+ .tabs{gap:10px;font-size:14px}
+ .tabs button{padding-inline:0}
+ #ledger table,#ledger tbody,#ledger tr,#ledger td{display:block;white-space:normal}
+ #ledger thead{display:none}
+ #ledger tr{padding:10px 0;border-bottom:1px solid var(--edge)}
+ #ledger td{padding:3px 0;border:0;text-align:left}
+ #ledger td.num::before{content:attr(data-label) "  ";color:var(--dim)}
+ #ledger td.num{display:inline-block;margin-right:12px}
+}
+@media(max-width:480px){
+ .fields,#policy{grid-template-columns:1fr}
+ #case{min-width:0}
+ .rail button{padding:5px 9px}
+ .grid{gap:12px 6px}
+ .panel{padding:14px}
+ #step{font-size:13px}
+ .stat span{font-size:13px}
+ .check{align-items:start}
+ .check input{flex:none}
+}
