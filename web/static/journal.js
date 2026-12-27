@@ -501,4 +501,5 @@ document.addEventListener('click',guard(async e=>{
 if(!archive)$(example?'example':'work').setAttribute('aria-current','true');
 $('context').innerHTML=example?notice('<b>Учебный журнал.</b> Карточки основаны на копиях М1. Сигналы, решения и сделки вымышлены. '+
  (archive?'Файл доступен для чтения.':'Все изменения остаются в примерах.')):'';
-guard(refresh)();
+const linked=new URLSearchParams(location.search).get('stream');
+guard(refresh)(!archive&&/^[a-f0-9]{32}$/.test(linked||'')?linked:null);

@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Обзор инструментов</title>
+{% if request and request.app.state.trends %}<link rel="stylesheet" href="/static/trends.css">{% endif %}
 <style>
   :root { color-scheme: dark; }
   body { margin:0; background:#0b1220; color:#e8edf5; font:14px/1.45 "Segoe UI", sans-serif; }
@@ -26,9 +27,13 @@
 </head>
 <body>
 <main>
-  <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a></p>
+  <p><a href="/">Главная</a> · <a href="/chart/SBER/view">График</a>{% if request and request.app.state.trends %} · <a href="/m1">Данные М1</a> · <a href="/journal">Журнал М2</a>{% endif %}</p>
+  {% if request and request.app.state.trends %}
+  {% include "trends.html" %}
+  <script src="/static/trends.js"></script>
+  {% endif %}
   <h1>Обзор SBER, GAZP и IMOEX2</h1>
-  <p class="dim">Сначала открывается список и даты сохранённых свечей. Дневной счёт и слой 4 часа подгружаются следом. Правила TE не меняются. Балл здесь не показывается как вероятность.</p>
+  <p class="dim">Волновой обзор TE использует рабочие базы. Его даты могут отличаться от сохранённой копии М1. Балл не является вероятностью.</p>
   <p class="dim" id="scan-status" role="status">Открываем список инструментов…</p>
   <table>
     <thead><tr><th>Инструмент</th><th>Последняя свеча</th><th>Счёт</th><th>Состояние</th><th>Волна</th><th>Степень</th><th>4 часа</th><th>График</th></tr></thead>

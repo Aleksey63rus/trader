@@ -1,0 +1,54 @@
+#trends{--ink:#edf4fa;--soft:#a8bdcd;--line:#2b4156;--panel:#122235;--mint:#81e4c7;--amber:#ffcf81;--blue:#a6ccff;font:15px/1.48 "Segoe UI",system-ui,sans-serif;color:var(--ink);border-bottom:1px solid var(--line);padding:20px 0 32px;margin-bottom:30px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#trends *{box-sizing:border-box}
+#trends :is(h1,h2,h3,h4,p){margin:0}
+#trends h1{font-size:clamp(26px,3vw,36px);line-height:1.18;letter-spacing:-.035em}
+#trends h2{font-size:23px;letter-spacing:-.02em}
+#trends h3{font-size:18px}
+#trends h4{font-size:15px}
+#trends p{margin:5px 0}
+#trends .eyebrow{letter-spacing:.12em;font-weight:650;margin-bottom:7px;font-size:12px;color:var(--mint)}
+#trends :is(.row,.topline){display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#trends .topline{justify-content:space-between}
+#trends>.topline .row{align-items:flex-end}
+#trends .muted,#trends small,#trends label{color:var(--soft)}
+#trends label{display:grid;font-size:13px;gap:4px}
+#trends :is(input,button,select){font:inherit;line-height:1.3;border:1px solid #44617c;border-radius:6px;padding:9px 12px;background:#162a3e;color:var(--ink);min-width:0;max-width:100%;min-height:40px}
+#trends input{font-size:15px}
+#trends button,#trends select,#trends summary{cursor:pointer}
+#trends .primary{background:var(--mint);color:#0e302c;border-color:var(--mint);font-weight:650}
+#trends button:disabled{cursor:wait;opacity:.6}
+#trends button:hover:not(:disabled){border-color:var(--mint);background:#22483f;color:#ecfff9}
+#trends :is(input,button,select,summary,a):focus-visible{outline:3px solid #89bdff;outline-offset:2px}
+#trends .notice,#m3message:not(:empty){margin:15px 0;padding:10px 14px;background:#302b24;color:#ffdb9c;border-left:3px solid #d8a651}
+#trends .meta{padding:13px 0;margin-top:12px;border-top:1px solid var(--line)}
+#trends .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#trends .card{display:flex;flex-direction:column;min-width:0;padding:20px 22px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+#trends .tag{display:inline-block;padding:3px 9px;border-radius:5px;background:#25374b;color:#c7d6e5;font-size:13px;font-weight:600}
+#trends :is(.enter,.aligned){background:#113e37;color:#92f3d3}
+#trends .hold{background:#193b61;color:#b5d9ff}
+#trends :is(.incomplete,.conflict,.unknown){background:#433521;color:var(--amber)}
+#trends .exit{background:#462e38;color:#ffc0ba}
+#trends .model{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+#trends .model p{color:#c2d5e6;font-size:14px}
+#trends .model small{display:block}
+#trends .end{margin-top:auto;padding-top:13px}
+#trends .subtitle{font-size:14px;color:var(--soft)}
+#trends summary{color:var(--blue);padding:7px 0;font-weight:550}
+#trends .context{margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:9px}
+#trends .panel{margin-top:17px}
+#trends .table{overflow:auto;max-height:445px;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+#trends table{display:table;border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+#trends :is(thead,tbody){display:table-row-group}
+#trends tr{display:table-row}
+#trends :is(th,td){display:table-cell;white-space:nowrap;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);padding:9px 14px}
+#trends th{position:sticky;top:0;background:#1c3248;color:#c8dce9}
+#trends tbody tr:hover{background:#13283d}
+#trends td button{padding:3px 8px;min-height:31px;font-size:14px}
+#trends .counts{border-bottom:1px solid var(--line);padding:13px 0 17px;margin-bottom:13px}
+#trends .counts b{color:var(--ink)}
+#trends .small{font-size:13px}
+#trends code{overflow-wrap:anywhere}
+#trends textarea{font:inherit;background:#0b1828;color:var(--ink);border:1px solid #45627a;padding:8px;margin:8px 0;width:100%}
+#trends .review{margin:14px 0}
+@media(max-width:910px){#trends .grid{grid-template-columns:minmax(0,1fr)}#trends .card{padding:16px}#trends{padding-top:10px}#trends :is(th,td){padding:7px 9px}}
+@media(max-width:560px){#trends{font-size:14px}#trends>.topline .row{display:grid;grid-template-columns:1fr 1fr;width:100%}#trends>.topline label{grid-column:1/-1}#trends>.topline input{width:100%}#trends .tag{font-size:12px}#trends :is(input,button,select){padding:8px}#trends .card{padding:13px}}

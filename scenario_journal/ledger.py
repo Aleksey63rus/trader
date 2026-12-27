@@ -152,7 +152,7 @@ def _links(conn, command, rows):
     return None
 
 
-def submit(path: Path, command: Command, *, home=HOME, clock=now):
+def submit(path: Path, command: Command, *, home=HOME, clock=now, validate_input=None):
     intent = digest(command.model_dump(mode="json", exclude={"job"}))
     if command.body.kind == "issue" and path.is_file():
         with database(path, write=True) as conn:
@@ -162,6 +162,8 @@ def submit(path: Path, command: Command, *, home=HOME, clock=now):
     # Чтение М1 может занять несколько секунд. Журнал в это время остаётся свободным.
     body = command.body
     data = snapshot(home, body.data, clock()) if body.kind == "issue" else None
+    if validate_input is not None:
+        validate_input(data)
     natural = digest([intent, data["snapshot"] if data else None])
     with database(path, write=True) as conn:
         old = _retry(conn, command.job, intent)
