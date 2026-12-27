@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Проверка волнового анализа</title>
+<style>
+:root{color-scheme:dark;--bg:#0d151f;--panel:#131f2d;--ink:#edf3ff;--soft:#adbed1;--line:#2c4053;--mint:#5bdfc4;--blue:#91bfff;--gold:#ffce84;--red:#ffa49e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1470px;margin:auto;padding:22px 3vw 40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2vw,32px);letter-spacing:-.02em}
+h2{font-size:19px}h3{font-size:16px}
+p,small,.soft,summary{color:var(--soft)}
+small,.label{font-size:13px}
+header,.row,nav,.bar,.options,.kpis,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+strong,.mint{color:var(--mint)}
+.warn{color:var(--gold)}.bad{color:var(--red)}
+.label{font-weight:600;letter-spacing:.055em;color:var(--mint)}
+select,button,textarea{font:inherit;color:inherit;background:#18293c;border:1px solid #354b62;border-radius:7px;padding:8px 12px;max-width:100%}
+select,button,summary{cursor:pointer}
+button:hover,summary:hover{color:#fff;border-color:#7196b0}
+button[aria-pressed="true"]{color:var(--mint);background:#123539;border-color:#418b81}
+button:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+nav{margin:18px 0 12px}
+nav button{font-weight:600;padding:10px 17px}
+nav .example{margin-left:auto;color:var(--blue)}
+#overview:not(:empty){border-left:2px solid var(--mint);padding:2px 12px;margin:15px 0}
+.kpis{margin:14px 0;gap:0;align-items:stretch}
+.kpis>div{padding:3px 24px;border-left:1px solid var(--line)}
+.kpis>div:first-child{padding-left:0;border:none}
+.kpis b{display:block;font-size:23px;line-height:1.25}
+.kpis small{display:block}
+.panel,aside{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,30%);gap:14px;align-items:start}
+#plot svg{width:100%;display:block;max-height:430px}
+.legend{font-size:13px;gap:18px;margin-top:7px}
+#plot{margin:4px -8px 0}
+#options,.bar{margin:12px 0 6px}
+#options button,.bar button{font-size:14px}
+#choices{display:grid;gap:7px;margin-top:10px;max-height:565px;overflow:auto;padding:2px}
+.pick{text-align:left;width:100%;padding:11px}
+.pick small{display:block;font-size:13px;margin-top:3px}
+.pick b{font-weight:600}
+.pick .num{color:var(--blue)}
+.notice{margin-top:10px;padding-left:12px;border-left:2px solid var(--gold)}
+#focus{margin:14px 0;border-top:1px solid var(--line);padding-top:13px}
+#explain{margin-top:8px}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+summary{font-weight:600}
+.table{overflow:auto}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap}
+td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0}th{font-weight:500;color:var(--soft)}
+footer{padding-top:16px;overflow-wrap:anywhere}
+textarea{display:block;width:100%;resize:vertical;margin:7px 0 10px}
+#feedback{margin-top:14px}
+#feedback summary{color:var(--blue)}
+#feedback label{display:block;margin-top:10px}
+#feedback p{margin-top:6px}
+#changes button{font-size:14px;padding:5px 10px;margin:4px 5px 0 0}
+@media(max-width:950px){
+.layout{grid-template-columns:1fr}
+#choices{max-height:330px}
+nav .example{margin-left:0}
+}
+@media(max-width:650px){
+main{padding:14px 10px 22px}
+header .bar{margin:0}
+body{font-size:14px}
+.panel,aside{padding:12px}
+nav,header .bar{gap:6px}
+select,button,nav button{padding:7px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpis>div{padding:0;border:none}
+.kpis b{font-size:20px}
+.legend{gap:5px 12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="label">INVESTOR &nbsp; / &nbsp; ЭТАП 3 &nbsp; / &nbsp; ДНЕВНЫЕ СВЕЧИ</div><h1>Проверка волнового анализа</h1></div>
+ <div class="bar"><select id="symbol" aria-label="Инструмент"></select><select id="day" aria-label="Дата среза"></select><span id="series" class="soft"></span></div>
+</header>
+<nav aria-label="Задачи">
+ <button data-tab="0">1. Выбор лидера</button>
+ <button data-tab="1">2. Дополнительный поиск</button>
+ <button data-tab="2">3. Предыдущие волны</button>
+ <button class="example" id="example">Открыть пример ↗</button>
+</nav>
+<div id="overview"></div>
+<p id="intro"></p>
+<div id="quality"></div>
+<div class="kpis" id="metrics"></div>
+<div class="layout">
+ <section class="panel">
+  <div class="row"><h2 id="title"></h2><span class="soft" id="when"></span></div>
+  <div id="options" class="options"></div>
+  <div id="plot"></div>
+  <div id="legend" class="legend"></div>
+  <div id="focus" aria-live="polite"></div>
+  <div id="changes"></div>
+  <details id="points" open><summary>Опорные точки выбранной модели</summary><div class="table" id="pointData"></div></details>
+ </section>
+ <aside>
+  <h2 id="sideTitle"></h2>
+  <div class="bar" id="slots"></div>
+  <p id="sideHint"></p>
+  <div id="choices"></div>
+  <div id="explain"></div>
+ </aside>
+</div>
+<details id="feedback" class="panel">
+ <summary>Записать замечания для приёмки</summary>
+ <p>Пометки сохраняются в открытой вкладке по инструменту, дате и задаче. Скачайте файл до закрытия или перезагрузки страницы. Отправки и изменения настроек нет.</p>
+ <label id="feedbackLabel" for="notes"></label>
+ <textarea rows="3" id="notes" placeholder="Что оставить, что изменить и почему"></textarea>
+ <button id="save">Скачать замечания в JSON</button> <span id="total" class="soft" aria-live="polite"></span>
+</details>
+<footer><p>Режим сравнения не меняет выбор на графике. Номер модели обозначает её место до детальной проверки на этом срезе. Баллы не измеряют вероятность прогноза.</p>
+<details><summary>Источник и версии расчёта</summary><p id="source"></p></details></footer>
+</main>
+<script type="application/json" id="payload">{{ payload | tojson }}</script>
+<script>
+'use strict';
+const {cases,versions,policy,extra_limit,repair_limit}=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id);
+const esc=value=>String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=value=>value==null?'—':value.toLocaleString('ru-RU',{maximumFractionDigits:3});
+const date=s=>esc(s.split('-').reverse().join('.'));
+const end=m=>m.points[m.points.length-1];
+const label=m=>'№'+m.n+' · '+esc(m.name);
+const span=m=>date(m.points[0].date)+' – '+date(end(m).date);
+const failed=m=>m.status==='invalid'||m.verdict==='fail'||m.failed.length>0;
+const verdict=m=>m.supported?'Подтверждена':failed(m)?'Есть нарушение':m.verdict==='pass'?'Чек-лист пройден, подтверждение неполное':'Чек-лист открыт';
+const color=m=>m.supported?'mint':failed(m)?'bad':'warn';
+const rules={
+ x_is_correction:'является ли X коррекцией',w_is_zigzag:'является ли W зигзагом',y_is_zigzag:'является ли Y зигзагом',
+ triangle_internal:'строение треугольника',leading_internal_sequence:'последовательность волн начальной диагонали',
+ parent_role:'положение в старшей волне',shape:'форма диагонали',truncation_only_after_w5:'условия усечения пятой волны',
+ w3_exceeds_w1:'выход волны 3 за конец 1',w3_not_shortest:'волна 3 не самая короткая',
+ w4_holds_before_w2_end:'граница волны 4 у конца 2',w4_retraces_less_than_w3:'глубина отката волны 4 к волне 3',
+ w4_no_overlap_w1:'отсутствие перекрытия волн 4 и 1',w4_overlaps_w1:'перекрытие волн 4 и 1'
+};
+for(const v of ['a','b','c','w1','w2','w3','w4','w5'])rules[v+'_internal']='строение волны '+v.replace('w','').toUpperCase();
+const ruleName=key=>rules[key]||key;
+const button=(key,value,title,selected)=>'<button data-'+key+'="'+value+'" aria-pressed="'+selected+'">'+title+'</button>';
+const options=(id,list,selected,caption)=>{$(id).replaceChildren(...list.map(x=>new Option(caption(x),x,false,x===selected)))};
+const modes=['original','exact','flex'];
+const titles=['Выбор лидера','Дополнительный поиск','Предыдущие волны'];
+const stops={rejected:'Остановка на отклонённой модели',no_match:'Нет подходящего звена в наборе',edge:'Достигнуто начало ряда',depth:'Достигнута глубина поиска',no_replacement:'Допустимой замены в этом режиме нет',limit:'Исчерпан лимит замен'};
+const notes=new Map();
+let c,tab,mode,slot,chosen;
+function example(){
+ const other=q=>q!==c;
+ const exact=q=>q.chains[0].exact.breaks[0]?.chosen;
+ const shifted=q=>q.chains[0].flex.breaks[0]?.shifted;
+ const options=[
+  q=>q.rank.guarded!==0,
+  q=>q.extra.some(m=>m.verdict==='pass'&&!m.supported),
+  exact(c)?shifted:exact
+ ];
+ const preferred=tab===2&&!exact(c)?'2026-11-20':tab===1?'2026-07-27':'';
+ return cases.find(q=>other(q)&&options[tab](q)&&q.day===preferred)||
+  cases.find(q=>other(q)&&options[tab](q)&&q.symbol!=='IMOEX2')||cases.find(q=>other(q)&&options[tab](q));
+}
+function overview(){
+ if(cases.length<2)return;
+ const changed=cases.filter(q=>q.rank.guarded!==0).length;
+ const extra=cases.flatMap(q=>q.extra), rest=cases.flatMap(q=>q.remainder||[]);
+ const repairs=m=>cases.filter(q=>q.chains[0][m].breaks[0]?.chosen).length;
+ const gaps=cases.filter(q=>q.chains[0].original.stop==='rejected').length;
+ const statements=[
+  'Ограничения меняют лидера на '+changed+' срезах из '+cases.length+'. По одной дате выбор меняется на '+cases.filter(q=>q.rank.fresh!==0).length+'.',
+  'Дополнительно проверено '+extra.length+' вариантов'+(rest.length?' и ещё '+rest.length+' за лимитом':'')+'. Полностью подтверждено '+[...extra,...rest].filter(m=>m.supported).length+'.',
+  'Из '+gaps+' первых разрывов у лидеров удалось продолжить '+repairs('exact')+' с теми же границами и ещё '+(repairs('flex')-repairs('exact'))+' с другим началом.'
+ ];
+ $('overview').innerHTML='<strong>Обе серии · '+cases.length+' срезов</strong> &nbsp; '+statements[tab];
+}
+function selectedPath(){return c.chains[slot][modes[mode]]}
+function current(){return c.original[slot]}
+function candidates(){return tab===1&&mode===1?[...c.extra,...(c.remainder||[])]:c.extra}
+function at(n){
+ if(tab===2&&n!==current().n&&c.links[n])return c.links[n];
+ return [...c.original,...candidates()].find(x=>x.n===n)||c.links[n];
+}
+function changeMode(value){
+ mode=value;
+ if(tab===0) chosen=c.original[[0,c.rank.guarded,c.rank.fresh][mode]].n;
+ if(tab===1){
+  const group=mode===1?c.remainder:c.extra;
+  chosen=(group.find(m=>m.supported||m.verdict==='pass')||group[0]||at(c.anchor)||current()).n;
+ }
+ if(tab===2) chosen=selectedPath().breaks.find(b=>b.chosen)?.chosen||selectedPath().links[0]||current().n;
+}
+function show(entry,task){
+ c=entry;tab=task;slot=0;
+ changeMode(tab===0?1:tab===2?1:0);
+ options('symbol',[...new Set(cases.map(q=>q.symbol))],c.symbol,x=>x);
+ options('day',cases.filter(q=>q.symbol===c.symbol).map(q=>q.day),c.day,date);
+ $('series').textContent=({base:'Основная серия',control:'Дополнительная серия',chart:'С графика'})[c.series];
+ const next=example();
+ $('example').hidden=!next;
+ if(next)$('example').textContent='Пример · '+next.symbol+' '+date(next.day)+' →';
+ overview();
+ document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.tab)===tab));
+ $('feedbackLabel').textContent=c.symbol+' · '+date(c.day)+' · '+titles[tab];
+ $('notes').value=notes.get(noteKey())?.text||'';
+ $('quality').innerHTML=((c.bad||[]).length?'<p class="notice warn">Только для диагностики. Нарушения OHLC в ряду за '+c.bad.map(date).join(', ')+'.</p>':'')+
+ ((c.rebuilt||[]).length?'<p class="soft">Собраны из часовых свечей за '+c.rebuilt.map(date).join(', ')+'.</p>':'');
+ $('source').textContent=[versions.search_version,versions.te_rules_version,policy,c.bars+' дневных свечей',c.week_count?c.week_count+' недельных свечей':'','Ключ '+c.key,c.source?'Снимок '+c.source:'',c.baseline?'Расчёт '+c.baseline:''].filter(Boolean).join(' · ');
+ $('choices').scrollTop=0;
+ draw();
+}
+function draw(){
+ const primary=c.original[0], latest=c.original[c.rank.fresh], guarded=c.original[c.rank.guarded];
+ const path=selectedPath(), paths=c.chains[slot], ref=at(c.anchor);
+ const extra=candidates();
+ const approved=extra.filter(m=>m.supported).length, rejected=extra.filter(failed).length;
+ const count=path.breaks.filter(b=>b.chosen).length;
+ const metrics=[
+  [['Остаток у лидера',primary.tail],['С ограничениями',guarded.tail],['Только по дате',latest.tail],['Выбрано на графике',c.original.length]],
+  [['Подходят по границам',c.available],['Проверено дополнительно',extra.length],['Есть нарушение',rejected],['Подтверждено полностью',approved]],
+  [['Звеньев до разрыва',paths.original.links.length],['В этом режиме',path.links.length],['Замен',count],['Из них с иным началом',path.breaks.filter(b=>b.shifted).length]]
+ ];
+ $('metrics').innerHTML=metrics[tab].map(([x,y])=>'<div><b>'+y+'</b><small>'+x+'</small></div>').join('');
+ $('intro').textContent=[
+  'Остаток — число дневных свечей после последней точки модели. Чем он меньше, тем ближе разметка к дате среза.',
+  'Ищем среди непроверенных вариантов с обеими границами самой свежей завершённой модели. Берём до '+extra_limit+' завершённых вариантов по очереди из разных типов.',
+  'Проверяем весь доступный ряд. При отказе проверяем до '+repair_limit+' замен на всю цепочку. Конец каждого звена должен совпадать с началом следующего.'
+ ][tab];
+ $('title').textContent=[c.symbol+' · Сравнение моделей',c.symbol+' · Общие границы',c.symbol+' · История разметки'][tab];
+ const lastDay=c.candles[c.candles.length-1][0];
+ $('when').textContent='Срез на '+date(c.day)+(lastDay===c.day?'':' · Последняя свеча '+date(lastDay));
+ const inspect=c.remainder?.length?['В пределах лимита','Все на этих границах (ещё '+c.remainder.length+')']:[];
+ $('options').innerHTML=[['На графике','С ограничениями','Только по дате'],inspect,['До разрыва','Те же границы','Допустить другое начало']][tab]
+  .map((s,i)=>button('mode',i,s,i===mode)).join('');
+ $('slots').innerHTML=tab===2?c.original.map((m,i)=>button('slot',i,(i?'Вариант '+(i+1):'Лидер'),i===slot)).join(''):'';
+ $('sideTitle').textContent=['Модели на графике','Результат проверки','Звенья от новых к старым'][tab];
+ const direction=x=>x.points[0].kind;
+ const risk=direction(guarded)!==direction(primary)?' Направление изменилось.':'';
+ $('sideHint').textContent=[
+  'Сначала проверяем тип, завершённость, чек-лист, строение и выполненные правила. При равной дате сохраняем порядок с графика.',
+  ref?'Исходно проверено '+c.checked_before+'. Из '+c.unchecked+' оставшихся выбрано '+extra.length+' на отрезке '+span(ref)+'.':'Нет завершённой модели для привязки границ.',
+  'Начало истории '+date(path.edge)+'. Попыток замены '+path.attempts+'. '+stops[path.stop]+'.'
+ ][tab];
+ const row=(m,subtitle,detailed)=>'<button class="pick" data-pick="'+m.n+'" aria-pressed="'+(m.n===chosen)+'"><small class="num">'+subtitle+'</small><b>'+label(m)+'</b><small>'+span(m)+'</small>'+
+ (detailed?'<small>Остаток '+m.tail+' · Гармония '+fmt(m.harmony)+' · Балл '+fmt(m.score)+'</small>':'')+
+ '<small class="'+color(m)+'">'+verdict(m)+'</small></button>';
+ let body='';
+ if(tab===0){
+  const selected=c.original[[0,c.rank.guarded,c.rank.fresh][mode]];
+  body=c.original.map((m,i)=>row(m,(i?'Вариант '+(i+1):'Текущий лидер')+(m===selected?' · выбор режима':''),true)).join('');
+  $('explain').innerHTML='<p class="notice">'+(guarded===primary?'Ограничения сохранили лидера.':
+   'Приоритет по дате допускает №'+guarded.n+'. Гармония '+fmt(primary.harmony)+' → '+fmt(guarded.harmony)+'.'+risk)+
+   (latest.status!==primary.status?' Самый свежий вариант имеет другую степень завершённости.':'')+'</p>';
+ }else if(tab===1){
+  body=(ref?row(ref,'С графика · опорная модель',false):row(current(),'С графика',false))+
+   extra.map((m,i)=>row(m,i<c.extra.length?'Дополнительная проверка':'За лимитом · только в отчёте',false)).join('');
+  $('explain').innerHTML='<p class="notice">'+(!extra.length?'Других подходящих кандидатов нет.':
+   'За пределами этого режима на выбранных границах осталось '+(c.available-extra.length)+'. Другие границы не проверялись.')+'</p>';
+ }else{
+  body=row(current(),'С графика · точка отсчёта',false)+path.links.map((n,i)=>{
+   const issue=path.breaks.find(b=>b.chosen===n);
+   return row(at(n),(i+1)+' · '+(issue?(issue.shifted?'другое начало':'замена на тех же границах'):'предыдущее звено'),false)
+  }).join('');
+  $('explain').innerHTML='<p class="notice">Непрерывность проверяет стыки. Полностью подтверждено звеньев '+path.links.filter(n=>at(n).supported).length+' из '+path.links.length+'.</p>';
+ }
+ const scroll=$('choices').scrollTop;
+ $('choices').innerHTML=body;
+ $('choices').scrollTop=scroll;
+ const active=$('choices').querySelector('[aria-pressed="true"]');
+ if(active)$('choices').scrollTop=Math.max(0,active.offsetTop-$('choices').firstElementChild.offsetTop-120);
+ $('changes').innerHTML=tab===2?path.breaks.map(b=>{
+  const failed=at(b.failed);
+  return '<div class="notice"><b>Стык '+date(end(failed).date)+'</b><p>№'+b.failed+' · '+esc(b.reason)+'. '+
+   (b.chosen?'Замена №'+b.chosen+(b.shifted?'. Начало '+date(failed.points[0].date)+' → '+date(at(b.chosen).points[0].date):' на тех же границах')+'.':'Продолжения нет.')+
+   '</p>'+button('pick',b.failed,'Отклонённая №'+b.failed,chosen===b.failed)+b.tries.map(([n,why])=>button('pick',n,(why?'Отказ №':'Замена №')+n,n===chosen)).join('')+'</div>'
+ }).join(''):'';
+ focusModel();
+}
+function focusModel(){
+ const model=at(chosen), index=c.original.indexOf(model);
+ const verdictText=model.status==='complete'?'Завершена':model.status==='developing'?'Формируется':'Отклонена';
+ const tip=tab===0&&index>0?(c.rank.reasons[index]||'Более позднее окончание при сохранении проверенных условий'):'';
+ const text=model.unknown.map(ruleName);
+ const issues=tab===2?selectedPath().breaks.flatMap(b=>[[b.failed,b.reason],...b.tries]):[];
+ const reason=issues.find(([n])=>n===chosen)?.[1];
+ $('focus').innerHTML='<h3>'+label(model)+' · <span class="'+color(model)+'">'+verdict(model)+'</span></h3>'+
+  '<p>'+verdictText+' · '+span(model)+' · Выполнено правил '+model.passed+' · Строение '+(model.structure?'подтверждено':'не подтверждено')+'</p>'+
+  (tip?'<p class="mint">'+esc(tip)+'.</p>':'')+
+  (reason||model.failed.length?'<p class="bad">'+esc(reason||model.failed.map(ruleName).join(', '))+'</p>':'')+
+  (text.length?'<p class="soft">Не установлено · '+text.map(esc).join(' · ')+'</p>':'')+
+  (model.open_items.length?'<p>Открытые пункты чек-листа · '+model.open_items.map(esc).join(' · ')+'</p>':'');
+ $('pointData').innerHTML='<table><thead><tr><th>Точка</th><th>Дата</th><th>Цена</th><th>Подтверждена</th></tr></thead><tbody>'+
+ model.points.map((q,i)=>'<tr><td>'+i+' · '+(q.kind==='HIGH'?'макс.':'мин.')+'</td><td>'+date(q.date)+'</td><td>'+fmt(q.price)+'</td><td>'+date(q.confirmed)+'</td></tr>').join('')+'</tbody></table>';
+ document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.pick)===chosen));
+ plot();
+}
+function plot(){
+ const model=at(chosen), path=selectedPath();
+ const base=tab===0?c.original[0]:tab===1?at(c.anchor):current();
+ const others=tab===2?path.links.map(at):[];
+ if(base)others.push(base);
+ const first=Math.min(...[model,...others].map(m=>m.points[0].i));
+ const left=Math.max(c.left,first-9);
+ const candles=c.candles.slice(left-c.left);
+ const width=Math.max(310,$('plot').clientWidth), height=width<570?290:365;
+ const w=width-76, h=height-84, step=w/candles.length;
+ const low=Math.min(...candles.map(q=>Math.min(...q.slice(1)))), high=Math.max(...candles.map(q=>Math.max(...q.slice(1))));
+ const x=i=>13+(i-left+.5)*step, y=price=>38+h*(high-price)/(high-low||1);
+ const txt=(a,b,v,color='#a2b7cb',anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="12">'+esc(v)+'</text>';
+ let out='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Дневные свечи и опорные точки модели '+model.n+'">';
+ for(let i=0;i<=4;i++){
+  const price=low+(high-low)*i/4;
+  out+='<path d="M10 '+y(price)+'h'+(w+5)+'" stroke="#2a3a4b"/>'+txt(w+20,y(price)+4,fmt(price),undefined,'start');
+ }
+ const ticks=width<520?2:4;
+ for(let i=0;i<=ticks;i++){
+  const n=Math.round((candles.length-1)*i/ticks);
+  out+=txt(x(left+n),height-8,date(candles[n][0]),undefined,i===0?'start':i===ticks?'end':'middle');
+ }
+ const bodies=[[],[]],wicks=[[],[]];
+ candles.forEach(([,o,hi,lo,cl],i)=>{
+  const b=cl>=o?0:1, a=x(left+i);
+  wicks[b].push('M'+a+' '+y(hi)+'V'+y(lo));
+  bodies[b].push('M'+a+' '+y(o)+'V'+(y(cl)+(o===cl?1:0)));
+ });
+ ['#458e88','#ab666e'].forEach((color,b)=>{
+  out+='<g stroke="'+color+'" opacity=".86"><path d="'+wicks[b].join('')+'" stroke-width=".85"/><path d="'+bodies[b].join('')+'" stroke-width="'+Math.max(1,Math.min(8,step*.71))+'"/></g>';
+ });
+ const line=(m,color,dash,thick)=>'<polyline fill="none" stroke="'+color+'" stroke-width="'+thick+'" stroke-dasharray="'+dash+'" stroke-linejoin="round" points="'+m.points.map(q=>x(q.i)+','+y(q.price)).join(' ')+'"/>';
+ const mark=color(model)==='bad'?'#ffa49e':'#5bdfc4';
+ const compare=others.filter(m=>m.n!==chosen);
+ for(const m of compare)out+=line(m,'#91bfff','5 3',1.8);
+ out+=line(model,mark,'none',2.6);
+ model.points.forEach((q,i)=>{
+  const a=x(q.i),b=y(q.price);
+  out+='<circle cx="'+a+'" cy="'+b+'" r="4" fill="'+mark+'" stroke="#102334"><title>'+date(q.date)+' · '+fmt(q.price)+'</title></circle>';
+  out+=txt(a,b+(q.kind==='HIGH'?-10:20),i,mark);
+ });
+ $('plot').innerHTML=out+'</svg>';
+ $('legend').innerHTML='<span style="color:'+mark+'">━━ Выбрана №'+model.n+(color(model)==='bad'?' · отказ':'')+'</span>'+
+ (compare.length?'<span style="color:#91bfff">┄┄ '+(tab===2?'Остальные звенья':tab===1?'Опорная модель':'Лидер графика')+'</span>':'')+
+ '<span class="soft">Номера точек — по порядку</span>';
+}
+function noteKey(){return c.symbol+'_'+c.day+'_'+(tab+1)}
+$('notes').oninput=()=>{
+ const text=$('notes').value.trim();
+ if(text)notes.set(noteKey(),{symbol:c.symbol,day:c.day,task:titles[tab],key:c.key,text});
+ else notes.delete(noteKey());
+ $('total').textContent='Записей '+notes.size;
+};
+$('save').onclick=()=>{
+ if(!notes.size){$('total').textContent='Сначала добавьте замечание';$('notes').focus();return}
+ const file=new Blob([JSON.stringify({policy,versions,notes:[...notes.values()]},null,2)],{type:'application/json'});
+ const link=document.createElement('a');
+ link.download='Investor-stage3.json';link.href=URL.createObjectURL(file);link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+function go(sym,day,task){
+ const q=cases.find(x=>x.symbol===sym&&x.day===day)||cases.find(x=>x.symbol===sym)||cases[0];
+ show(q,task);
+ if(cases.length>1)history.replaceState(null,'','#'+noteKey());
+}
+$('symbol').onchange=()=>go($('symbol').value,c.day,tab);
+$('day').onchange=()=>go(c.symbol,$('day').value,tab);
+$('example').onclick=()=>{
+ const sample=example();
+ if(sample){go(sample.symbol,sample.day,tab);if(tab===2&&sample.chains[0].flex.breaks[0]?.shifted){changeMode(2);draw()}}
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');
+ if(!el)return;
+ const d=el.dataset;
+ if('tab' in d)go(c.symbol,c.day,Number(d.tab));
+ if('mode' in d||'slot' in d){
+  if('slot' in d)slot=Number(d.slot);
+  changeMode('mode' in d?Number(d.mode):mode);
+  $('choices').scrollTop=0;
+  draw();
+  document.querySelector('button[data-'+('slot' in d?'slot':'mode')+'][aria-pressed="true"]')?.focus({preventScroll:true});
+ }
+ if('pick' in d){chosen=Number(d.pick);focusModel()}
+});
+function start(){
+ const [symbol,day,task]=location.hash.slice(1).split('_');
+ show(cases.find(q=>q.symbol===symbol&&q.day===day)||cases.find(q=>q.symbol==='SBER'&&q.day==='2026-07-27')||cases[0],
+  ['1','2','3'].includes(task)?Number(task)-1:0);
+}
+window.addEventListener('resize',plot);
+window.addEventListener('hashchange',start);
+start();
+</script>
+</body>
+</html>

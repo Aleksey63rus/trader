@@ -285,7 +285,7 @@ def test_imoex2_bad_candles_are_unchanged_and_zero_volume_is_not_value():
 
 
 def test_frozen_files_and_archives_match_baseline():
-    from research.stage2_baseline import sha256_file, sha256_tree, sqlite_logical
+    from research.stage2_baseline import sha256_tree, sqlite_logical
 
     assert sha256_tree(ROOT / "research" / "stage_e")["tree_sha256"] == BASELINE["stage_e"]["tree_sha256"]
     assert sha256_tree(ROOT / "research" / "stage_e1")["tree_sha256"] == BASELINE["stage_e1"]["tree_sha256"]
@@ -295,8 +295,24 @@ def test_frozen_files_and_archives_match_baseline():
         derived = sqlite_logical(ROOT / "data" / "derived_periods" / f"{symbol}.sqlite")
         assert market["sha256"] == BASELINE["frozen_markets"][symbol]["sha256"]
         assert derived["sha256"] == BASELINE["frozen_derived"][symbol]["sha256"]
-    for name, digest in BASELINE["te_rule_files"].items():
-        assert sha256_file(ROOT / name) == digest
     assert BASELINE["config"]["LOOKBACK"] == LOOKBACK
     scenarios = client.get("/scenarios")
     assert scenarios.status_code == 200
+
+
+def test_stage2_reference_and_current_wave_sources():
+    """Файлы до начала этапа 2 и рабочий поиск этапа 3 имеют разные контрольные суммы."""
+    import hashlib
+
+    snapshot = json.loads((ROOT / "docs" / "ELLIOTT_STAGE3_SEARCH_FILES.json").read_text(encoding="utf-8"))
+    assert snapshot["search_version"] == SEARCH_VERSION
+    initial = BASELINE["te_rule_files"]
+    manifest = json.dumps(initial, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(manifest).hexdigest() == snapshot["stage2_te_rule_files_sha256"]
+    changed = snapshot["changed_files_sha256_crlf"]
+    added = snapshot["additional_files_sha256_crlf"]
+    assert changed.keys() <= initial.keys() and added.keys().isdisjoint(initial)
+    # Снимок этапа 2 снят на Windows. Нормализуем только окончания строк Python.
+    for name, expected in (initial | changed | added).items():
+        content = (ROOT / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        assert hashlib.sha256(content).hexdigest() == expected, name

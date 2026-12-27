@@ -177,6 +177,8 @@ def evaluate_zigzag(
     degree: str = "intermediate",
     trace_reason: list | None = None,
 ) -> WaveCount | None:
+    if len(points) > 4:
+        return _no_candidate(trace_reason, "лишние опорные точки после C зигзага")
     direction = _fit(points)
     if direction is None:
         return _no_candidate(trace_reason, "число или чередование точек не подходит зигзагу")
@@ -238,6 +240,8 @@ def evaluate_flat(
     degree: str = "intermediate",
     trace_reason: list | None = None,
 ) -> WaveCount | None:
+    if len(points) > 4:
+        return _no_candidate(trace_reason, "лишние опорные точки после C плоскости")
     direction = _fit(points)
     if direction is None or len(points) < 3:
         return _no_candidate(trace_reason, "недостаточно точек либо их чередование не подходит")
@@ -327,6 +331,8 @@ def evaluate_regular_flat(
     trace_reason: list | None = None,
 ) -> WaveCount | None:
     """Обычный флет. Автор считает модель редкой, поэтому приоритет ниже других коррекций."""
+    if len(points) > 4:
+        return _no_candidate(trace_reason, "лишние опорные точки после C обычной плоскости")
     direction = _fit(points)
     if direction is None or len(points) < 3:
         return _no_candidate(trace_reason, "недостаточно точек либо их чередование не подходит")
@@ -671,6 +677,10 @@ def evaluate_double_zigzag(
     degree: str = "intermediate",
     trace_reason: list | None = None,
 ) -> WaveCount | None:
+    # Поиск продолжает ветвь до шести точек для треугольника. Правила W–X–Y
+    # проверяют только первые три звена и не объясняют более поздний конец.
+    if len(points) > 4:
+        return _no_candidate(trace_reason, "лишние опорные точки после Y двойного зигзага")
     direction = _fit(points)
     if direction is None:
         return _no_candidate(trace_reason, "число или чередование точек не подходит двойному зигзагу")

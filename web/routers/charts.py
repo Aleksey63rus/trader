@@ -9,6 +9,7 @@ import threading
 from contextvars import ContextVar
 from functools import wraps
 from pathlib import Path
+from typing import Annotated
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -150,8 +151,13 @@ def _higher_timeframe(symbol: str, timeframe: str, history: pd.DataFrame):
             intraday_date = pd.Timestamp(end).normalize()
             daily = daily.loc[daily.index < intraday_date]
         cutoff = pd.Timestamp(daily.index[-1]).normalize() + pd.Timedelta(days=1) if len(daily) else None
-        stored = try_calendar_for_daily(symbol, market_db_path(symbol), "W", daily, cutoff, build=False) if cutoff is not None and enabled() else None
-        weekly = stored[0] if stored is not None else calendar_weeks(daily)
+        observed = daily.attrs.get("chart_daily_cutoff", cutoff) if timeframe == "D" else cutoff
+        # В выходной без сделок календарная неделя может завершиться после
+        # последней дневной свечи. Для такой границы используем только этот ряд.
+        stored = None
+        if cutoff is not None and observed == cutoff and enabled():
+            stored = try_calendar_for_daily(symbol, market_db_path(symbol), "W", daily, cutoff, build=False)
+        weekly = stored[0] if stored is not None else calendar_weeks(daily, cutoff=observed)
         return weekly if len(weekly) else None
     if timeframe == "W":
         cutoff = pd.Timestamp(history.index[-1]).normalize() + pd.Timedelta(days=1)
@@ -230,6 +236,7 @@ def analyze_history(symbol: str, history: pd.DataFrame, timeframe: str = "D", *,
                     htf_df=higher,
                     htf_timeframe=higher_code,
                     htf_degree=degree_for_timeframe(higher_code),
+                    htf_asof=history.attrs.get("chart_daily_cutoff") if timeframe == "D" else None,
                 )
                 if prepared is None:
                     counts = analyze(history, symbol=symbol, timeframe=timeframe, degree=degree, htf_df=higher)
@@ -326,6 +333,7 @@ def _search_explanation(symbol: str, timeframe: str, history: pd.DataFrame, high
     explanation = explain_search(report, counts)
     if timeframe == "D":
         explanation["daily_comparison"] = daily_comparison(counts, history, report)
+        explanation["wave_trials"] = bool(report and explanation["daily_comparison"] and result.get("found"))
     return explanation
 
 
@@ -352,8 +360,12 @@ def _load(symbol: str, timeframe: str, as_of: str | None) -> tuple[pd.DataFrame,
             history = history.loc[history.index < stamp.normalize()]
             if history.empty:
                 raise HTTPException(status_code=404, detail="На это время закрытых дневных свечей нет.")
+            history.attrs["chart_daily_cutoff"] = stamp
             return history, code
-        return _as_of_frame(history, as_of), code
+        prefix = _as_of_frame(history, as_of)
+        if as_of:
+            prefix.attrs["chart_daily_cutoff"] = pd.Timestamp(as_of).normalize() + pd.Timedelta(days=1)
+        return prefix, code
     return history, code
 
 
@@ -1035,6 +1047,37 @@ async def chart_segment(
             "note": "Участок проверяется только по свечам внутри выбранных дат. Более поздние свечи не участвуют.",
         }
     )
+
+
+@router.get("/{symbol}/wave-trials", response_class=HTMLResponse)
+def chart_wave_trials(
+    symbol: str,
+    analysis_id: Annotated[str, Query(pattern="^[a-f0-9]{64}$")],
+    as_of: str | None = None,
+) -> HTMLResponse:
+    """Сравнение по запросу. Требует тот же дневной расчёт, который открыт на графике."""
+    from web.wave_trials import build_case, render
+
+    ticker = _require_working_symbol(symbol)
+    history, code = _load(ticker, "D", as_of)
+    higher = _higher_timeframe(ticker, code, history)
+    if _analysis_view_id(ticker, code, history, higher) != analysis_id:
+        raise HTTPException(409, "Изменились данные или версия расчёта. Обновите график.")
+    job = job_status(_analysis_key(ticker, code, history, higher=higher))
+    result = job.get("result") or {}
+    report = (result.get("extra") or {}).get("_search_report")
+    if (job.get("status") != "done" or not report or not result.get("counts")
+            or not result.get("found")):
+        raise HTTPException(409, "Не сохранился полный расчёт. Откройте дневной график заново.")
+    try:
+        case = build_case(history, result["counts"], result["found"], report, symbol=ticker,
+                          day=str(pd.Timestamp(as_of or history.index[-1]).date()), key=analysis_id, series="chart")
+    except ValueError as exc:
+        raise HTTPException(409, "Не удалось сверить расчёт с дневными свечами. Обновите график.") from exc
+    case["bad"] = bad_ohlc_dates(history)
+    case["rebuilt"] = ([str(t.date()) for t in history.index[history["source"].astype(str).str.startswith("built from 1H")]]
+                       if "source" in history else [])
+    return HTMLResponse(render([case], current_versions()), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/{symbol}/view", response_class=HTMLResponse)

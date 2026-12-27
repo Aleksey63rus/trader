@@ -1,0 +1,15 @@
+{
+  "search_version": "search-guide7-v3-correction-bounds",
+  "stage2_commit": "c2a9aca0e19cadbeae2d2f8ed371810fc391ad45",
+  "stage2_te_rule_files_sha256": "ba4c88fab2276e9e42f8a45630b53437ebbd37733fd79bda0b05ef25a58036ec",
+  "changed_files_sha256_crlf": {
+    "analysis/impulse_te.py": "3f5be7dd740336134458193b7d1c8fe48b4d3499685c78a81e992b30d18a471f",
+    "analysis/corrections_te.py": "3798a0622dcded14e785ae4cdfcdde5449b44cf828200183def1a41884462df8",
+    "analysis/diagonal_te.py": "669ba572e14fbe433ed7d9e0a58049297e0ae1bde782b0895ef3d997799a3103",
+    "analysis/te_checklist.py": "f041c96182a7881de7a30b2d521ecf15e1771c31ee443638ebbed23fa4fc4079",
+    "analysis/count_engine.py": "23eef21dcd080d62a0e36420f636c3517bcab5619288636fddf736666a011397"
+  },
+  "additional_files_sha256_crlf": {
+    "analysis/wave_chain.py": "6dd98b92526b20af31f6e2ef3d7bed29da3bb4e9a920e13cd568a9728f523fca"
+  }
+}

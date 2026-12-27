@@ -46,6 +46,8 @@ def _complete(item: WaveCount) -> bool:
         return False
     if len(item.points) < CANONICAL_POINTS[item.pattern]:
         return False
+    if CANONICAL_POINTS[item.pattern] == 4 and len(item.points) > 4:
+        return False
     if not (item.status == "complete" or item.current_wave_status == "complete"):
         return False
     from analysis.te_checklist import evaluate_checklist

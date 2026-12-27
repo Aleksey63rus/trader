@@ -70,6 +70,7 @@
   #daily-comparison button small { color:#bfd1e4; display:block; font-size:12px; }
   #daily-comparison button[data-fresher] { border-left:3px solid #60c7cc; }
   #daily-comparison .return { text-align:center; color:#b9dcff; }
+  #daily-comparison a { display:block; padding-top:7px; border-top:1px solid var(--line); margin-top:10px; }
   @media (max-width:1100px) {
     .shell { display:flex; flex-direction:column; height:auto; }
     .stage { order:1; min-height:70vh; }
@@ -475,6 +476,14 @@ function showDailyComparison(payload) {
   const stop = add('p', '', 'warn');
   const back = add('button', 'Вернуться к прежнему виду', 'return');
   back.type = 'button';
+  if (payload.analysis_id && payload.search_explanation.wave_trials) {
+    const query = new URLSearchParams({analysis_id:payload.analysis_id});
+    if (params.get('as_of')) query.set('as_of',params.get('as_of'));
+    const link = add('a', 'Сравнить отбор и предыдущие волны ↗');
+    link.href = '/chart/' + encodeURIComponent(payload.symbol) + '/wave-trials?' + query;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
   back.addEventListener('click', () => {
     if (!comparison) return;
     ({viewStart, viewCount, countView} = comparison.saved);
