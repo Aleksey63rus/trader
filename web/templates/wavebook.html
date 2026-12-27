@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Семь интервалов</title>
+<style>
+:root{color-scheme:dark;--bg:#0c141e;--line:#2a3e52;--ink:#ecf4ff;--soft:#afc2d6;--mint:#6de4c7;--gold:#ffd38e;--red:#ffa59b;--blue:#a4caff;--panel:#131f2e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:15px/1.48 "Segoe UI",Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1610px;margin:auto;padding:18px 3vw 40px}
+header,.row,.buttons,.line,.bar,.switch{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+header strong{font-size:16px;letter-spacing:.08em;margin-right:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,2.1vw,32px);letter-spacing:-.025em}
+h2{font-size:19px;line-height:1.36}h3{font-size:16px}
+p,small,summary,.soft{color:var(--soft)}
+small{display:block;font-size:13px}
+strong,.active{color:var(--mint)}
+a{color:var(--blue);text-underline-offset:3px;text-decoration:none}
+a:hover{text-decoration:underline}
+.warn{color:var(--gold)}.bad{color:var(--red)}
+label{font-size:14px;color:var(--soft)}
+button,input,select{font:inherit;color:var(--ink);border-radius:7px;background:#1a2a3e;border:1px solid #354e68;padding:8px 12px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--blue)}
+button[aria-pressed="true"]{border-color:#428c83;background:#13373b;color:var(--mint)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{margin:14px 0 10px}
+#ticker{font-size:18px;font-weight:650}
+#stamp{margin-left:auto;color:var(--soft)}
+#review{margin:12px 0}
+#review label{display:grid;gap:5px;margin:10px 0}
+#review textarea{font:inherit;resize:vertical;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:8px;min-height:70px;min-width:0}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:15px;align-items:start}
+.panel,aside{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:16px;min-width:0}
+aside{padding:12px}
+aside h2{font-size:16px;margin:0 4px 8px}
+#steps{display:grid;gap:6px}
+#steps button{width:100%;padding:10px;text-align:left}
+#steps .row{gap:5px;font-weight:600}
+#steps small{white-space:normal}
+#steps .price{font-size:14px;font-weight:500}
+.switch button,.line button{font-size:14px;padding:6px 10px}
+#model{max-width:100%;width:100%}
+#message{display:block;margin:12px 0;color:var(--soft)}
+#message:empty{display:none}
+#facts{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;gap:12px}
+#facts div{padding-left:12px;border-left:2px solid var(--line)}
+#facts b{font-size:16px;font-weight:600;display:block}
+#hero{margin-bottom:12px}
+#chart{display:block;width:100%;height:clamp(263px,32vh,430px);margin:7px 0;touch-action:pan-y}
+#cursor{min-height:22px;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+#detail{margin-top:13px}
+#content{margin-top:14px}
+#content h3,#content h2{margin-bottom:6px}
+#content p{margin:6px 0}
+#tabs{gap:7px}
+.flag{border-left:2px solid var(--gold);padding-left:10px;margin:10px 0}
+#status{margin-top:11px}
+#sideNote{margin-top:13px;padding:8px 4px 4px;border-top:1px solid var(--line)}
+#inputs{margin:12px 0}
+#records{max-width:min(560px,100%)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;margin:11px 0}
+.box{border:1px solid var(--line);padding:13px;border-radius:8px;overflow-wrap:anywhere}
+.box button{margin:4px 6px 0 0}
+.scroll{overflow:auto;max-height:460px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--soft)}
+details{margin-top:10px;padding-top:11px;border-top:1px solid var(--line)}
+summary{font-weight:600}
+code{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--soft);overflow-wrap:anywhere;margin-top:14px}
+@media(max-width:1050px){
+ .layout{grid-template-columns:1fr}
+ #steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #sideNote{margin-top:5px}
+ aside h2{display:none}
+ #stamp{margin-left:0}
+}
+@media(max-width:660px){
+ main{padding:12px 9px 22px}
+ body{font-size:14px}
+ #steps{display:flex;overflow:auto;scroll-snap-type:x mandatory}
+ #steps button{min-width:138px;padding:7px;scroll-snap-align:start}
+ #steps small{font-size:12px}
+ #facts{grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+ #facts b{font-size:14px}
+ #chart{height:255px}
+ .panel,aside{padding:10px}
+ select,input,button,#tabs button{padding:7px}
+ #ticker{font-size:16px}
+ .bar,.buttons,.switch{gap:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="buttons"><strong>INVESTOR</strong><span>Волновой анализ</span></div>
+ <nav id="nav" class="buttons"><a href="/">Главная</a><a href="/scan">Обзор</a><a id="calendar">Календарь</a><a id="history">История</a><a id="fullChart">Рабочий график ↗</a></nav>
+</header>
+<div class="bar">
+ <select id="ticker" aria-label="Инструмент"><option>SBER</option><option>GAZP</option><option>IMOEX2</option></select>
+ <div class="buttons" id="modes">
+  <button data-mode="map">Карта</button><button data-mode="replay">На дату</button><button data-mode="archive">Архив</button>
+ </div>
+ <button id="retry">Обновить</button>
+ <span id="stamp"></span>
+</div>
+<div id="inputs" hidden>
+ <div class="line" id="replay" hidden>
+  <label for="date">На конец дня, МСК</label><input id="date" type="date">
+  <label for="clock">или до</label><input id="clock" type="time" step="1"><button id="apply">Воспроизвести</button>
+  <button data-day="2026-07-27">27 июля</button><button data-day="2026-12-25">25 декабря</button>
+ </div>
+ <div class="line" id="historyList" hidden><label for="records">Сохранено на этом компьютере</label><select id="records"></select></div>
+</div>
+<p id="message" role="status"></p>
+<details id="review" class="panel" hidden>
+ <summary>Приёмка трёх инструментов</summary>
+ <p>Откройте карту, сравните её с разбором на 27 июля и проверьте вкладки «Вложенность» и «Сценарии». Архив показывает карту на момент записи. Численная вероятность недоступна.</p>
+ <div class="cards" id="decisions"></div>
+ <div class="line"><button id="saveReview">Скачать решения в JSON</button><small>Пометки остаются в этой вкладке до перезагрузки. Они никуда не отправляются и не меняют допуск.</small></div>
+</details>
+<section id="workspace" hidden>
+ <div class="row" id="hero"><h1 id="heading"></h1><p id="subtitle"></p></div>
+ <div class="layout">
+  <aside>
+   <h2>Интервалы</h2><div id="steps"></div>
+   <div id="sideNote"></div>
+  </aside>
+  <div style="min-width:0">
+   <section class="panel">
+    <div id="layerNone" hidden></div>
+    <div id="layer">
+     <select id="model" aria-label="Разметка"></select>
+     <div id="facts"></div>
+     <div class="row"><div class="line" id="scale">
+      <button data-scale="model">Опоры</button><button data-scale="history">С предыдущими</button><button data-scale="tail">Последние 100</button>
+     </div><small id="caption"></small></div>
+     <canvas id="chart" aria-label="Свечи и подтверждённые опорные точки выбранного счёта"></canvas>
+     <div id="cursor"></div>
+     <div id="status"></div>
+    </div>
+   </section>
+   <section id="detail" class="panel">
+    <nav id="tabs" class="buttons">
+     <button data-tab="model">Разметка</button>
+     <button data-tab="relations">Вложенность</button>
+     <button data-tab="paths">Сценарии</button>
+     <button data-tab="journal">Журнал</button>
+     <button data-tab="quality">Данные и отбор</button>
+    </nav>
+    <div id="content"></div>
+   </section>
+  </div>
+ </div>
+ <footer id="versions"></footer>
+</section>
+</main>
+<script id="initial" type="application/json">{{ initial | tojson }}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {symbol,books}=JSON.parse($('initial').textContent),offline=books.length>0;
+const query=new URLSearchParams(location.search);
+const frames=['M','W','D','8H','4H','2H','1H'];
+const names=['Месяц','Неделя','День','8 часов','4 часа','2 часа','1 час'];
+const name=tf=>names[frames.indexOf(tf)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const date=s=>s?esc(s.slice(0,10).split('-').reverse().join('.')+(s.length>10&&s.slice(11,16)!=='00:00'?' '+s.slice(11,16):'')):'—';
+const exact=s=>s?date(s.slice(0,10))+' '+esc(s.slice(11,16)||''):'—';
+const fmt=x=>x==null?'—':x.toLocaleString('ru-RU',{maximumFractionDigits:5});
+const conflict={degree:'Проверить степень или участок',rule:'Противоречие правилам',insufficient:'Недостаточно подтверждений',alternative:'Есть совместимый запасной счёт',compatible:'Звено согласуется',partial:'Начало согласуется, конец открыт'};
+const excluded={completed_structure:'Завершённая модель без новой цели',no_target:'Нет точечного ориентира',already_reached:'Прежние ориентиры уже достигнуты',diagnostic:'Только для анализа',complex_rules:'Нет однозначной численной отмены',missing_level:'Не заданы условия отмены'};
+const events={target_first:'Ориентир достигнут',invalidated:'Отмена сработала',pending:'Наблюдение продолжается',unknown:'Состояние не установлено',ambiguous:'Порядок событий неизвестен'};
+const degree={primary:'первичная',intermediate:'промежуточная',minor:'малая',minute:'минутная'};
+const rules={
+ x_is_correction:'является ли X коррекцией',w_is_zigzag:'является ли W зигзагом',y_is_zigzag:'является ли Y зигзагом',
+ triangle_internal:'строение треугольника',leading_internal_sequence:'последовательность волн начальной диагонали',
+ parent_role:'положение в старшей волне',shape:'форма диагонали',truncation_only_after_w5:'условия усечения пятой волны',
+ w3_exceeds_w1:'выход волны 3 за конец 1',w3_not_shortest:'волна 3 не самая короткая',
+ w4_holds_before_w2_end:'граница волны 4 у конца 2',w4_retraces_less_than_w3:'глубина отката волны 4 к волне 3',
+ w4_no_overlap_w1:'отсутствие перекрытия волн 4 и 1',w4_overlaps_w1:'перекрытие волн 4 и 1'
+};
+for(const v of ['a','b','c','w1','w2','w3','w4','w5'])rules[v+'_internal']='строение волны '+v.replace('w','').toUpperCase();
+const ruleName=key=>rules[key]||key;
+Object.assign(rules,{
+ x_not_beyond_w_start:'X не вышла за начало W',y_passes_w_end:'Y вышла за конец W',
+ w3_breaks_w2_end:'выход за конец второй волны',w4_beyond_w2_end:'выход четвёртой за конец второй волны',
+ w4_enters_w1:'заход четвёртой в область первой волны',w5_breaks_w4_end:'выход за конец четвёртой волны',
+ w2_holds_w1_start:'начало первой волны удержано',w5_passes_w3:'выход пятой за третью',w5_may_truncate:'возможность усечения пятой',
+ no_truncation:'нет усечения',descending_mirror:'зеркальное условие для снижения',b_not_beyond_a_start:'B не вышла за начало A',
+ c_passes_a_end:'C вышла за конец A',c_beyond_a:'C выходит за A',c_not_beyond_a:'C не выходит за A',c_horizontal_a:'C на уровне A',
+ d_beyond_b:'D выходит за B',d_not_beyond_b:'D не выходит за B',d_horizontal_b:'D на уровне B',e_beyond_c:'E выходит за C',e_not_beyond_c:'E не выходит за C'
+});
+for(const n of [1,2,3,4,5]){
+ rules['w'+n+'_end_extreme']='экстремум конца волны '+n;
+ rules['w'+n+'_motive_extreme']='экстремум движущей волны '+n;
+}
+const tfFromUrl=query.get('tf');
+let tf=frames.includes(tfFromUrl)?tfFromUrl:'D', book=null, index=0, scale='model',tab='model',generation=0;
+let mode=query.has('as_of')?'replay':'map', pointer=null, controller;
+const instrument=()=>$('ticker').value;
+const series=()=>books.filter(b=>b.symbol===instrument());
+const day=()=> $('date').value+($('clock').value?'T'+$('clock').value:'');
+const instant=s=>s?.length===16?s+':00':s;
+const layer=()=>book.layers[tf];
+const models=()=>[...layer().models,...layer().alternatives];
+const selected=()=>models()[index];
+const mark=(m,i)=>!i?'0':({triangle:'0ABCDE',double_zigzag:'0WXY',impulse:'012345',
+ leading_diagonal:'012345',ending_diagonal:'012345'}[m.pattern]||'0ABC')[i]||String(i);
+const table=(labels,rows)=>'<div class="scroll"><table><thead><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(cells=>'<tr>'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const buttons=(key,value)=>document.querySelectorAll('[data-'+key+']').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[key]===value)));
+const msg=s=>$('message').textContent=s;
+const frameLink=t=>'<button data-jump="'+t+'">'+name(t)+'</button>';
+const switchModel=i=>'<button data-model="'+i+'">'+(i===0?'Лидер':'Вариант '+(i+1))+'</button>';
+const link=id=>{const n=models().findIndex(m=>m.id===id);return n===-1?'':switchModel(n)};
+function controls(){
+ buttons('mode',mode);
+ $('inputs').hidden=mode==='map';
+ $('historyList').hidden=mode!=='archive';
+ $('replay').hidden=mode!=='replay';
+ $('retry').hidden=offline||mode!=='map';
+ $('nav').hidden=offline;
+}
+async function request(url,options){
+ const response=await fetch(url,{...options,cache:'no-store',signal:controller.signal});
+ if(!response.ok){
+  const error=await response.json().catch(()=>({}));
+  throw new Error(typeof error.detail==='string'?error.detail:'Не удалось подтвердить этот срез.');
+ }
+ return [response.status,await response.json()];
+}
+async function load(seq){
+ const turn=++generation, symbol=instrument(), desired=day();
+ controller?.abort(); controller=new AbortController();
+ controls();$('workspace').hidden=true;book=null;index=0;pointer=null;
+ $('stamp').textContent=offline?'Локальный отчёт':'';
+ msg('Сверяем историю и версии расчётов…');
+ try{
+  const api='/api/waves/'+encodeURIComponent(symbol);
+  let data;
+  if(mode==='archive'){
+   const records=offline?series().map(b=>({seq:b.seq,kind:b.mode,as_of:b.asOf,captured:b.captured})).reverse():(await request(api+'/archive'))[1];
+   if(turn!==generation)return;
+   const list=records.filter(r=>r.kind==='map');
+   if(!list.length){$('records').replaceChildren();msg('В архиве этого инструмента ещё нет фактически записанных наблюдений. Откройте карту.');return}
+   const id=Number(seq||list[0].seq);
+   $('records').replaceChildren(...list.map(r=>new Option(exact(r.captured)+' · данные по '+date(r.as_of)+' · №'+r.seq,r.seq,false,id===r.seq)));
+   data=offline?series().find(b=>b.seq===id):(await request(api+'/archive?seq='+id))[1];
+   if(data?.mode!=='map')throw new Error('Это реконструкция. Откройте её в режиме «На дату».');
+  }else if(offline){
+   data=series().find(b=>b.mode===mode&&(mode==='map'||b.day===desired));
+   if(!data)throw new Error('В отчёте доступны 27 июля и 25 декабря 2026 года. Для других дат откройте Investor.');
+  }else{
+   while(turn===generation){
+    const [status,payload]=await request(api+(mode==='replay'?'?as_of='+encodeURIComponent(desired):''),{method:'POST'});
+    if(turn!==generation)return;
+    if(status!==202){data=payload;break}
+    msg('Обработано интервалов '+payload.finished+' из 7. Первый расчёт по всей истории может занять несколько минут.');
+    await new Promise(r=>setTimeout(r,950));
+   }
+  }
+  if(turn!==generation)return;
+  if(!data||data.symbol!==symbol||(mode==='replay'&&instant(data.day)!==instant(desired)))throw new Error('Инструмент или дата изменились. Обновите срез.');
+  book=data;msg('');$('workspace').hidden=false;draw();
+ }catch(error){if(turn===generation){$('workspace').hidden=true;msg(error.message)}}
+}
+function route(){
+ const symbol=encodeURIComponent(book.symbol),at=book.day?'&as_of='+encodeURIComponent(book.day):'';
+ $('calendar').href='/calendar?symbol='+symbol+at;
+ $('history').href='/history?symbol='+symbol+(book.day?'&as_of='+encodeURIComponent(book.day.slice(0,10)):'');
+ $('fullChart').href='/chart/'+symbol+'/view?tf='+tf+'&period=all'+at;
+ $('fullChart').hidden=mode==='archive';
+ $('history').hidden=mode==='archive'||!!(book.day?.length>10);
+ if(!offline)history.replaceState(null,'','/waves/'+symbol+'?tf='+tf+at+(mode==='archive'?'&seq='+book.seq:''));
+}
+function draw(){
+ if(!book)return;
+ route();
+ $('heading').textContent=book.symbol+' · '+name(tf);
+ $('subtitle').textContent=({map:'Карта по последним доступным данным',replay:'Воспроизведение на '+date(book.day)+' · рассчитано позднее',archive:'Фактическая запись №'+book.seq+' · без пересчёта'})[mode];
+ $('stamp').textContent=(offline?'Локальная копия · ':'')+'Сохранено '+exact(book.captured)+' МСК';
+ $('steps').innerHTML=frames.map(t=>{
+  const x=book.layers[t],lead=x.models[0];
+  return '<button data-tf="'+t+'" aria-pressed="'+(t===tf)+'"><div class="row"><b>'+name(t)+'</b><span class="price">'+fmt(x.close)+'</span></div>'+
+    '<small>'+date(x.last)+'</small><small class="'+(x.bad?'warn':'')+'">'+(lead?esc(lead.name):'Нет разметки')+'</small></button>';
+ }).join('');
+ focusFrame();
+ const l=layer(),m=selected();
+ $('sideNote').innerHTML='<small>Дата указывает метку последней закрытой свечи. Время московское.</small>'+
+  '<p class="warn" style="margin-top:8px">Вероятность недоступна</p><small>Нет достаточной подтверждённой выборки guide7.</small>';
+ $('layer').hidden=!l.bars;
+ $('layerNone').hidden=!!l.bars;
+ $('layerNone').textContent=l.warnings.join(' ');
+ const select=$('model');
+ select.replaceChildren(...models().map((q,i)=>new Option((i===0?'Основной':i<l.models.length?'Вариант '+(i+1):'До старшего контекста')+' · '+q.name+' · '+(q.complete?'завершён':'волна '+q.wave)+(q.position?' · №'+q.position:''),i,false,index===i)));
+ select.hidden=!m;
+ const facts=[['Закрытие',fmt(l.close)],['Свечей после опоры',m?fmt(m.tail):'—'],
+  ['Вариантов на графике',l.models.length],['Дополнительно проверено',l.alternatives.length]];
+ $('facts').innerHTML=facts.map(([s,v])=>'<div><small>'+s+'</small><b>'+v+'</b></div>').join('');
+ const note=!m?'Разметка в пределах поиска не найдена.':m.complete?
+  'Счёт завершён. '+(m.tail?'Свечей за конечной точкой без разметки в этом варианте — '+m.tail+'.':'Конец совпадает с последней свечой.') :
+  'Формируется волна '+esc(m.wave)+'. Конечная точка ещё не подтверждена.';
+ $('status').innerHTML='<div class="flag">'+note+' '+(m?(m.proven&&!l.bad?'Правила проверены.':'<span class="warn">Подтверждение неполное.</span>'):'')+'</div>'+
+  (l.bad?'<p class="bad">Ограничение данных. '+l.warnings.map(esc).join(' · ')+'</p>':'');
+ $('caption').textContent=(scale==='history'&&m?.before?.length?'Пунктир — предыдущие звенья · ':'')+'0 — начало разметки';
+ $('versions').textContent=[book.versions.te_rules_version,book.versions.search_version,book.policy,'Код '+book.revision.slice(0,12),'Снимок '+book.fingerprint.slice(0,12),'Запись №'+book.seq].join(' · ');
+ buttons('scale',scale);buttons('tab',tab);
+ drawChart();details();
+}
+function drawChart(){
+ if(!book||!layer().bars)return;
+ const l=layer(),m=selected(),c=$('chart'),ctx=c.getContext('2d');
+ const w=c.clientWidth,h=c.clientHeight,ratio=window.devicePixelRatio||1;
+ if(!w||!h)return;
+ c.width=w*ratio;c.height=h*ratio;ctx.scale(ratio,ratio);
+ const links=m?.before||[],start=scale==='tail'||!m?l.bars-100:scale==='history'&&links.length?links.at(-1).points[0].index-6:m.points[0].index-8;
+ const left=Math.max(l.left,start),rows=l.candles.slice(left-l.left),n=rows.length;
+ const low=Math.min(...rows.map(r=>r[3])),high=Math.max(...rows.map(r=>r[2]));
+ const width=w-77,step=width/n,x=i=>10+(i-left+.5)*step,y=price=>27+(h-84)*(high-price)/(high-low||1);
+ function line(ax,ay,bx,by,col,thick=1){
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.strokeStyle=col;ctx.lineWidth=thick;ctx.stroke();
+ }
+ function text(t,a,b,col='#acbfd4',align='center'){
+  ctx.font='12px Segoe UI, Arial';ctx.fillStyle=col;ctx.textAlign=align;ctx.fillText(t,a,b);
+ }
+ for(let i=0;i<=4;i++){
+  const value=low+(high-low)*i/4;
+  line(8,y(value),width+12,y(value),'#2a3d50');
+  text(value.toLocaleString('ru-RU',{maximumFractionDigits:2}),w-2,y(value)+4,undefined,'right');
+ }
+ const ticks=w<490?2:4;
+ for(let i=0;i<=ticks;i++){
+  const k=Math.round(i*(n-1)/ticks);
+  text(date(rows[k][0].slice(0,10)),x(left+k),h-9,undefined,i===0?'left':i===ticks?'right':'center');
+ }
+ rows.forEach(([,o,hi,lo,cl],k)=>{
+  const a=x(left+k),color=cl>=o?'#479f90':'#b26976';
+  line(a,y(hi),a,y(lo),color);line(a,y(o),a,y(cl)+(o===cl?1:0),color,Math.min(9,Math.max(1,step*.64)));
+ });
+ function plot(points,previous){
+  ctx.setLineDash(previous?[4,4]:[]);
+  const color=previous?'#9abdf2':m.proven&&!l.bad?'#71e1ce':'#ffc87c';
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i];
+   if(b.index<left)continue;
+   line(x(a.index),y(a.price),x(b.index),y(b.price),color,previous?1.7:2.3);
+  }
+  ctx.setLineDash([]);
+  for(let i=0;i<points.length;i++){
+   const p=points[i];
+   if(p.index<left||previous)continue;
+   ctx.beginPath();ctx.arc(x(p.index),y(p.price),3.8,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+   text(mark(m,i),x(p.index),y(p.price)+(p.kind==='HIGH'?-9:19),color);
+  }
+ }
+ ctx.save();ctx.beginPath();ctx.rect(3,0,width+14,h-25);ctx.clip();
+ if(m){if(scale==='history')links.forEach(link=>plot(link.points,true));plot(m.points,false)}
+ ctx.restore();
+ const k=pointer==null?n-1:Math.max(0,Math.min(n-1,Math.floor((pointer-10)/step)));
+ if(pointer!==null)line(x(k+left),6,x(k+left),h-31,'#b1c4d9');
+ const [time,o,hi,lo,cl]=rows[k];
+ $('cursor').textContent=date(time)+'  ·  Откр. '+fmt(o)+'   Макс. '+fmt(hi)+'   Мин. '+fmt(lo)+'   Закр. '+fmt(cl);
+}
+function modelView(l,m){
+ if(!m)return '<p>В пределах поиска нет подходящего счёта. Откройте «Данные и отбор».</p>';
+ const links=m.before||[];
+ const list=links.map(x=>[esc(x.name),date(x.points[0].time),date(x.points.at(-1).time),x.proven?'Проверено':'Предварительно']);
+ return '<div class="row"><h2>'+esc(m.name)+'</h2><small>Степень · '+esc(degree[m.degree]||m.degree)+' · задаётся отдельно от свечей</small></div>'+
+ '<p>Чек-лист '+(m.verdict==='pass'?'пройден':m.verdict==='open'?'открыт':'не сформирован')+' · Строение '+(m.structure?'подтверждено':'не подтверждено')+' · Выполнено правил '+m.passed.length+'</p>'+
+ (m.questions.length?'<p class="warn">Открытые пункты · '+m.questions.map(esc).join(' · ')+'</p>':'')+
+ (m.unknown.length?'<p>Без достаточного подтверждения · '+m.unknown.map(x=>esc(ruleName(x))).join(' · ')+'</p>':'')+
+ table(['Опора','Метка свечи','Цена','Подтверждение','Задержка, свечей','Доступна с, МСК','Впервые в журнале¹'],
+ m.points.map((p,i)=>[mark(m,i)+' · '+(p.kind==='HIGH'?'макс.':'мин.'),date(p.time),fmt(p.price),date(p.confirmedBar),fmt(p.delayBars),exact(p.available),date(p.firstSeen)]))+
+ '<small>¹ Первое наблюдение опоры среди сохранённых проверенных вариантов этой серии. Для воспроизведения указана дата среза. Момент доступности наступает только после закрытия подтверждающей свечи.</small>'+
+ (m.before?'<div class="flag">История до '+date(m.edge)+'. '+esc(m.stop)+'</div>':'<p>Предварительная модель до учёта старшего контекста. История строится для опубликованной тройки.</p>')+
+ (links.length?table(['Ранее','Начало','Конец','Статус'],list):'')+
+ '<details><summary>Проверенные правила и идентификатор</summary><p>'+m.passed.map(x=>esc(ruleName(x))).join(', ')+'</p><code>'+esc(m.id)+'</code></details>';
+}
+function probeView(q){
+ const checks=q.probes||[],confirmed=checks.some(p=>p.status==='PASS'),failed=checks.some(p=>p.status==='FAIL');
+ const verdict=confirmed&&failed?'Разные результаты':confirmed?'Форма допустима':failed?'Есть противоречие':'Не установлено';
+ return '<details><summary>'+verdict+' · '+checks.length+'</summary>'+checks.map(p=>{
+  const reason=p.reason==='quality'?'Ограничение данных':p.reason==='anchors'?'Границы не найдены однозначно':
+   'Опор '+p.size+' · '+({PASS:'форма допустима',FAIL:'форма не подходит',UNKNOWN:'для вывода недостаточно данных'})[p.status];
+  return '<p>'+name(p.tf)+(p.window?' · окно '+p.window:'')+' · '+reason+'</p>'+
+    (p.points||[]).map(([d,v])=>'<small>'+date(d)+' · '+fmt(v)+'</small>').join('');
+ }).join('')+'</details>';
+}
+function relationsView(){
+ const data=book.relations.filter(e=>e.upper===tf||e.lower===tf);
+ const yes=x=>x==null?'нет данных':x?'да':'нет';
+ return '<h2>Старшая волна и младшая разметка</h2><p>Сравниваются все пары опубликованных вариантов. Совпадение опоры требует того же экстремума, цены и пересечения времени свечей. Степень нельзя установить только по интервалу.</p>'+
+ data.map(e=>{
+  const a=book.layers[e.upper],b=book.layers[e.lower],first=e.pairs[0];
+  const specific=e.pairs.filter(q=>(e.upper===tf?q.parent:q.child)===selected()?.id);
+  const text=first?(first.anchors===false?'Опоры счётов не совпали. ':'')+(first.direction===false?'Направление не совпало. ':'')+
+   (first.role===false?'Тип младшей модели не подходит для всего звена. ':'')+(first.structure==null?'Строение младшей модели не подтверждено. ':''):'';
+  const go=(t,id)=>{
+   const k=book.layers[t].models.findIndex(m=>m.id===id);
+   return '<button data-jump="'+t+'" data-choice="'+k+'">'+name(t)+' · '+(k+1)+'</button>';
+  };
+  const row=q=>[go(e.upper,q.parent),go(e.lower,q.child),yes(q.time),yes(q.anchors),yes(q.direction),yes(q.role),yes(q.structure),conflict[q.result]];
+  return '<div class="box"><div class="row"><h3>'+name(e.upper)+' → '+name(e.lower)+'</h3>'+frameLink(e.upper===tf?e.lower:e.upper)+'</div>'+
+   '<p class="warn">Основные варианты · '+conflict[e.status]+'</p><p>'+text+(a.bad||b.bad?'Есть ограничение по данным. ':'')+'Отсутствие доказательства не отменяет модель.</p>'+
+   (e.legs.length?'<p>Завершённых звеньев у старшего лидера — '+e.legs.length+'. Допустимая форма по младшим свечам найдена для '+e.legs.filter(x=>x.probes?.some(p=>p.status==='PASS')).length+'. Подробности под таблицей.</p>':'')+
+   (specific.length?table(['Старший','Младший','Время','Опоры','Направление','Роль','Строение','Вывод'],specific.map(row)):'<p>Пара для сравнения в тройке отсутствует.</p>')+
+   '<details><summary>Все пары ('+e.pairs.length+') и завершённые звенья старшего счёта</summary>'+
+   table(['Старший','Младший','Время','Опоры','Направление','Роль','Строение','Вывод'],e.pairs.map(row))+
+   '<p>Проверены также запасные и предыдущие модели. Отдельно ищем обе опоры в младших свечах. При нехватке данных спускаемся ниже. Раскройте результат, чтобы увидеть интервал и окно поиска. Проверка формы относится только к найденным точкам и не закрывает чек-лист всей волны.</p>'+
+   table(['Волна','От','До','Модели на тех же границах','Проверка по свечам'],e.legs.map(q=>[q.wave,date(q.start),date(q.end),q.matches.map(t=>esc(t.name)+' · '+conflict[t.result]).join('<br>')||'Совпадений нет',probeView(q)]))+'</details></div>';
+ }).join('<br>');
+}
+function scenarios(l,m){
+ const why=l.excluded.find(item=>item.model===m?.id);
+ const rows=l.paths.slice(0,3).map(path=>{
+  const event=l.episodes.find(e=>e.event===path.original);
+  const q=event||path;
+  return '<article class="box"><h3>'+(q.direction==='UP'?'Рост':'Снижение')+' · волна '+esc(q.wave)+'</h3>'+
+   '<p class="warn">'+(q.proven&&!l.bad?'Проверенная гипотеза':'Предварительный путь')+' · '+events[q.state]+'</p>'+
+   '<p>Ориентир <b>'+fmt(q.target)+'</b> · Отмена <b>'+fmt(q.cancel)+'</b> ('+(q.boundary==='touch'?'касание':'выход за границу')+')</p>'+
+   '<p>'+esc(q.condition)+'</p><small>Опора '+fmt(q.anchor)+' доступна с '+exact(q.confirmed)+' МСК.</small>'+
+   '<small>Первое наблюдение '+date(q.firstSeen)+' · '+esc(q.version)+' · правило отмены — '+esc(ruleName(q.rule))+'</small>'+
+   (event&&path.event!==event.event?'<p>Текущий расчёт предлагает другие границы. Показаны исходные условия эпизода.</p>':'')+
+   path.models.map(link).join('')+'</article>';
+ });
+ return '<h2>Варианты дальнейшего движения</h2>'+
+  (why?'<p class="flag">Выбранный счёт · '+esc(excluded[why.cause]||why.cause)+'</p>':'')+
+  (index>=l.models.length?'<p>Вне основной тройки самостоятельные сценарии не выпускаются. Проверено дополнительных пар уровней — '+(l.reserve?.length||0)+'.</p>':'')+
+  (rows.length?'<p>Условия от незавершённых моделей из тройки. Одинаковые пути объединены. Ниже можно перейти к их исходным моделям.</p><div class="cards">'+rows.join('')+'</div>':'<p>Нет незавершённой модели с проверяемой парой границ. Новый ориентир не назначен.</p>')+
+  '<p>Наблюдение ведётся до события. Отдельный срок для оценки статистики '+(tf==='D'?'— 20 следующих дневных свечей.':'не установлен.')+' Дата достижения по TE не задана. Численная вероятность недоступна.</p>';
+}
+function journalView(l){
+ return '<h2>Журнал смены счёта</h2><p>Сохранено '+exact(book.captured)+' МСК · '+(book.mode==='map'?'реальное наблюдение':'воспроизведение на '+date(book.day))+'</p>'+
+ '<p class="flag">'+esc(l.change.reason)+'. '+(l.change.previous?'Ранее · '+esc(l.change.previous)+'. ':'')+'Подряд без смены счёта и статуса · '+l.change.streak+'.</p>'+
+ (book.previous?'<button data-prior="'+book.previous+'">Предыдущая запись №'+book.previous+'</button>':'')+
+ '<p>Каждый режим ведёт отдельную историю. Предыдущая запись может относиться к другой дате. Восстановленный срез не подтверждает, что программа работала в тот день.</p>'+
+ (l.episodes.length?table(['Впервые','Путь','Цель','Отмена','Повторов','Состояние','Событие'],l.episodes.map(q=>[date(q.firstSeen),q.direction==='UP'?'Рост':'Снижение',fmt(q.target),fmt(q.cancel),q.observations-1,events[q.state],date(q.ended)])):'<p>Выпусков в этой серии пока нет.</p>');
+}
+function qualityView(l){
+ const s=l.search;
+ return '<h2>Что проверил поиск</h2>'+
+ '<p>Полный доступный ряд на момент расчёта · '+date(l.first)+' — '+date(l.last)+' · '+fmt(l.bars)+' свечей. Последняя доступна с '+exact(l.closed)+' МСК. Укороченных групп '+fmt(l.short)+'.</p>'+
+ (l.warnings.length?'<p class="warn">'+l.warnings.map(esc).join(' · ')+'</p>':'<p>Противоречий OHLC не выявлено. Это не доказывает отсутствие пропусков.</p>')+
+ '<p class="flag">'+({limited:'Поиск ограничен',complete:'Поиск завершён в заданных пределах',not_found:'Не найдено в пределах поиска'})[s.status]+
+ '. В очереди '+fmt(s.eligible)+', проверено '+fmt(s.checked)+', без углублённой проверки '+fmt(s.unchecked)+'.</p>'+
+ '<p>Окно поиска экстремумов '+fmt(s.swings)+' · пропуск опор до '+fmt(s.skip)+'. Это ограничения реализации.</p>'+
+ '<h3>Как определялся порядок</h3>'+s.rank.map(x=>'<p>'+esc(x)+'</p>').join('')+
+ '<details><summary>Причины исключения</summary><p>'+esc(s.summary)+'</p>'+s.rejected.map(x=>'<p>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</p>').join('')+'</details>'+
+ '<details><summary>Идентификаторы данных и расчёта</summary><code>'+esc(l.slice)+'<br>'+esc(l.analysis)+'</code></details>';
+}
+function details(){
+ buttons('tab',tab);
+ const l=layer(), m=selected();
+ $('content').innerHTML=!l.bars&&tab!=='relations'?'<p>Нет закрытых свечей на этом интервале.</p>':
+  ({model:modelView,relations:relationsView,paths:scenarios,journal:journalView,quality:qualityView})[tab](l,m);
+}
+function focusFrame(){
+ const active=$('steps').querySelector('[aria-pressed=true]');
+ if(active&&innerWidth<=660)$('steps').scrollLeft=active.offsetLeft-$('steps').offsetLeft;
+}
+function switchFrame(value){
+ tf=value;index=0;scale='model';pointer=null;draw();
+}
+async function previous(seq){
+ const turn=++generation;
+ try{
+  const entry=offline?series().find(b=>b.seq===seq):(await request('/api/waves/'+encodeURIComponent(instrument())+'/archive?seq='+seq))[1];
+  if(turn!==generation)return;
+  if(!entry||entry.mode!==book.mode||entry.symbol!==book.symbol){msg('Предыдущая запись за пределами этой копии.');return}
+  book=entry;index=0;mode=entry.mode==='map'?'archive':'replay';
+  if(mode==='replay'){setDate(entry.day);controls();msg('Показан сохранённый результат воспроизведения №'+seq);draw()}
+  else load(seq);
+ }catch(e){if(turn===generation)msg(e.message)}
+}
+function setDate(value){
+ $('date').value=value.slice(0,10);$('clock').value=value.length>10?value.slice(11,19):'';
+}
+function pick(i){index=i;scale='model';pointer=null;draw()}
+document.addEventListener('click',e=>{
+ const target=e.target.closest('button');if(!target)return;
+ const d=target.dataset;
+ if(d.mode){mode=d.mode;load();return}
+ if(d.day){setDate(d.day);load();return}
+ if(!book)return;
+ if(d.tab){tab=d.tab;details()}
+ if(d.scale){scale=d.scale;pointer=null;draw()}
+ if(d.tf||d.jump){switchFrame(d.tf||d.jump);if('choice' in d)pick(Number(d.choice))}
+ if(d.prior)previous(Number(d.prior));
+ if('model' in d){tab='model';pick(Number(d.model))}
+});
+$('chart').onpointermove=e=>{pointer=e.offsetX;drawChart()};
+$('chart').onpointerleave=()=>{pointer=null;drawChart()};
+$('ticker').onchange=()=>load();
+$('records').onchange=()=>load($('records').value);
+$('model').onchange=()=>pick(Number($('model').value));
+$('retry').onclick=()=>load();
+for(const item of [$('date'),$('clock')])item.oninput=()=>{
+ ++generation;controller?.abort();book=null;$('workspace').hidden=true;
+ msg('Нажмите «Воспроизвести», чтобы проверить выбранное время.');
+};
+$('apply').onclick=()=>{if(!$('date').value){msg('Выберите дату');return}load()};
+$('ticker').value=symbol;
+setDate(query.get('as_of')||'2026-07-27');
+if(query.get('seq'))mode='archive';
+function acceptance(){
+ $('review').hidden=false;
+ const maps=books.filter(b=>b.mode==='map');
+ const read=maps.map(b=>{
+  const card=document.createElement('div');
+  card.className='box';
+  const daily=b.layers.D,leader=daily.models[0];
+  card.innerHTML='<button type="button">'+esc(b.symbol)+' · На карте</button>'+
+   '<p>'+esc(leader?.name||'Без разметки')+' · день</p>'+
+   '<small>Свечей после опоры — '+fmt(leader?.tail)+'. '+(daily.bad?'Ограничение исходных данных. ':'')+
+   (daily.paths.length?'Условных путей — '+daily.paths.length+'.':'Дневной цели нет.')+'</small>'+
+   '<label>Решение<select><option>Без решения</option><option>Принимаю с ограничениями</option><option>Есть замечания</option></select></label>'+
+   '<label>Замечания<textarea maxlength="4000"></textarea></label>';
+  card.querySelector('button').onclick=()=>{
+   $('ticker').value=b.symbol;mode='map';tf='D';tab='model';scale='model';$('review').open=false;load();
+  };
+  $('decisions').append(card);
+  return ()=>({symbol:b.symbol,decision:card.querySelector('select').value,note:card.querySelector('textarea').value,
+   snapshots:books.filter(q=>q.symbol===b.symbol).map(q=>({seq:q.seq,day:q.day,mode:q.mode,captured:q.captured,fingerprint:q.fingerprint}))});
+ });
+ $('saveReview').onclick=()=>{
+  const data={revision:maps[0].revision,exportedAt:new Date().toISOString(),review:read.map(readOne=>readOne())};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='Investor-review.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ };
+}
+if(offline){$('date').disabled=true;$('clock').disabled=true;$('apply').hidden=true;acceptance()}
+window.addEventListener('resize',()=>{focusFrame();drawChart()});
+load(query.get('seq'));
+</script>
+</body>
+</html>

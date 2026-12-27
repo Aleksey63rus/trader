@@ -94,6 +94,7 @@
       <a class="home-link" href="/">Главная</a>
       <a href="/scenarios">Архив</a>
       <a href="/scan">Обзор</a>
+      {% if request and request.app.state.wavebook %}<a id="wave-book" href="/waves/{{ symbol }}">Семь интервалов</a>{% endif %}
       <a href="/calendar?symbol={{ symbol }}">Календарь и свечи</a>
     </nav>
     <div class="toolbar">
@@ -743,6 +744,8 @@ function updatePageNav(nextFigure) {
     'Часть ' + (info.page + 1) + ' из ' + info.pages + ': ' + dated(info.start) + ' — ' + dated(info.end) +
     ', свечей ' + info.bars.toLocaleString('ru-RU') + ' из ' + info.period_bars.toLocaleString('ru-RU') + '.';
   history.replaceState(null, '', location.pathname + '?' + query().toString());
+  const book = document.getElementById('wave-book');
+  if (book) book.href = '/waves/' + encodeURIComponent(symbol) + '?' + query().toString();
 }
 async function checkedJson(url) {
   for (let attempt = 0; attempt < 8; attempt += 1) {

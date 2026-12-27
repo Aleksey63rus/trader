@@ -21,7 +21,8 @@
 </head>
 <body>
 <main>
-  <nav><a href="/">Главная</a><a href="/chart/SBER/view" id="chart-link">График инструмента</a><a href="/history">История сценариев</a></nav>
+  <nav><a href="/">Главная</a><a href="/chart/SBER/view" id="chart-link">График инструмента</a><a href="/history">История сценариев</a>
+  <!--wave-book--></nav>
   <h1>Календарь и дневные свечи</h1>
   <p class="intro muted">Сверка опубликованного расписания Мосбиржи с тем, какие дневные свечи сохранены в вашей базе. Для акций и фьючерса внесены объявленные выходные, праздники 2026 года и будни ноября–декабря; для индекса сведения проверяются отдельно. Остальные даты остаются неизвестными.</p>
   <div class="card notice">Сессия биржи не гарантирует сделку по каждой бумаге. Отсутствие свечи может означать отсутствие сделок, недостаток данных или другую причину. Дата сессии и торговый день биржи могут различаться.</div>
@@ -52,8 +53,13 @@
   const marketLabels={stock:'фондовый рынок',futures:'срочный рынок',index:'индекс; расписание расчёта проверяется отдельно'};
   let result=null;
   for(const code of symbols){const option=document.createElement('option');option.value=code;option.textContent=code;symbol.append(option)}
-  const requestedSymbol=new URLSearchParams(location.search).get('symbol');
+  const query=new URLSearchParams(location.search), requestedSymbol=query.get('symbol');
   symbol.value=symbols.includes(requestedSymbol)?requestedSymbol:'SBER';
+  const anchor=query.get('as_of')?.slice(0,10);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(anchor)&&Number.isFinite(Date.parse(anchor))){
+    byId('start').value=anchor.slice(0,8)+'01';
+    byId('end').value=anchor;
+  }
   const fmt=day=>day.split('-').reverse().join('.');
   const cell=(row,text,className)=>{const td=document.createElement('td');td.textContent=text;if(className)td.className=className;row.append(td)};
   function render(){
@@ -78,6 +84,8 @@
     if(!links.size){const li=document.createElement('li');li.textContent='Для выбранного периода сведений в локальном календаре пока нет.';sources.append(li)}
     for(const source of links.values()){const li=document.createElement('li'),a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title;const dateNote=source.published_on?` · опубликовано ${fmt(source.published_on)}`:source.checked_on?` · проверено ${fmt(source.checked_on)}`:'';li.append(a,document.createTextNode(dateNote));sources.append(li)}
     byId('chart-link').href='/chart/'+encodeURIComponent(result.symbol)+'/view';
+    const back=anchor===byId('end').value?'?as_of='+encodeURIComponent(query.get('as_of')):'';
+    if (byId('wave-book')) byId('wave-book').href='/waves/'+encodeURIComponent(result.symbol)+back;
   }
   byId('only-known').addEventListener('change',()=>{if(result)render()});
   form.addEventListener('submit',async event=>{

@@ -140,6 +140,9 @@ def test_old_research_cannot_be_overwritten_with_new_rules(tmp_path, monkeypatch
 
     for module in (stage_e, stage_e1):
         target = tmp_path / module.__name__.split(".")[-1]
+        # Защищён исходный каталог. Отдельная папка разрешена для новой версии.
+        assert module.OUT.resolve() == module.ORIGINAL_OUT.resolve()
+        monkeypatch.setattr(module, "ORIGINAL_OUT", target)
         monkeypatch.setattr(module, "OUT", target)
         with pytest.raises(RuntimeError, match="прежней версии"):
             module.save_result({"symbol": "TEST", "episodes": []})

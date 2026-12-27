@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import plotly
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from analysis.chart_history import load_chart_frame
 from analysis.data_fingerprint import data_slice_id
@@ -79,7 +79,9 @@ LIVE_SYMBOLS = ACTIVE_SYMBOLS
 
 @router.get("/history", include_in_schema=False)
 def history_page():
-    return FileResponse(WEB/"templates"/"history.html")
+    page = (WEB / "templates" / "history.html").read_text(encoding="utf-8")
+    link = '<a id="wave-book" href="/waves/SBER" hidden>Семь интервалов на дату</a>'
+    return HTMLResponse(page.replace("<!--wave-book-->", link))
 
 
 @router.get("/api/live-scenarios/{symbol}")

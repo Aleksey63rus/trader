@@ -30,7 +30,8 @@
 </head>
 <body>
 <main>
-  <p><a href="/">Главная</a> · <a href="/scenarios">Снимок этапа E</a> · <a href="/scan">Обзор</a> · <a href="/chart/SBER/view">График</a></p>
+  <p><a href="/">Главная</a> · <a href="/scenarios">Снимок этапа E</a> · <a href="/scan">Обзор</a> · <a href="/chart/SBER/view">График</a>
+  <!--wave-book--></p>
   <h1>Сценарии на полной истории</h1>
   <p class="note">Это историческая реконструкция текущей версией программы по сохранённым свечам, а не запись прогноза, сделанная в прошлом. Расчёт на выбранную дату берёт только свечи, доступные к этому закрытию. Снимок этапа E для Сбербанка и индекса Мосбиржи открывается отдельно.</p>
   <p class="note">Кнопки переходят по сохранённым дневным свечам, включая выходные сессии. Отсутствие свечи само по себе не означает, что биржа была закрыта.</p>
@@ -210,6 +211,8 @@ async function loadSymbols() {
 async function loadDay(asOf) {
   const token = requestGate.begin();
   const requestedSymbol = symbolBox.value;
+  const book = document.getElementById('wave-book');
+  if (book) book.hidden = true;
   current = null;
   updateJournalButtons();
   document.getElementById('journal-entries').replaceChildren();
@@ -257,6 +260,10 @@ async function loadDay(asOf) {
       reconstruction.status === 'unavailable' ? 'Реконструкцию не удалось сохранить в локальном журнале.' : '';
     status.textContent = 'Расчёт на ' + dated(panel.asOf) + '. Более поздние свечи в этот разбор не входят.';
     history.replaceState(null, '', '/history?symbol=' + encodeURIComponent(requestedSymbol) + '&as_of=' + panel.asOf);
+    if (book) {
+      book.href = '/waves/' + encodeURIComponent(requestedSymbol) + '?as_of=' + encodeURIComponent(panel.asOf);
+      book.hidden = false;
+    }
     if (journal.open) refreshJournal(requestedSymbol, token);
   } catch (error) {
     if (requestGate.isCurrent(token)) status.textContent = error.message || 'Не удалось загрузить расчёт.';

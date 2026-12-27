@@ -274,7 +274,7 @@ def test_unadjusted_diagnostics_do_not_authorize_probability(monkeypatch):
     assert result["published_validated"] is False
 
 
-def test_chart_recomputes_weekly_context_after_high_or_low_correction(monkeypatch):
+def test_chart_recomputes_weekly_context_after_high_or_low_correction():
     import numpy as np
     import web.routers.charts as charts
     from analysis.count_engine import _htf_primary
@@ -286,9 +286,12 @@ def test_chart_recomputes_weekly_context_after_high_or_low_correction(monkeypatc
                              "close": close, "volume": 100.}, index=index)
     corrected = original.copy()
     corrected.loc[index[10], "low"] -= 25
-    monkeypatch.setattr(charts, "calendar_weeks", lambda frame: frame)
-    monkeypatch.setattr(charts, "analyze", lambda frame, **kw: [_htf_primary(frame, kw["symbol"], use_cache=True)])
-    first, _ = charts.analyze_history("TEST", original)
-    second, _ = charts.analyze_history("TEST", corrected)
-    assert first[0] is not None and second[0] is not None
-    assert first[0].points != second[0].points
+    _, before = charts.analyze_history("TEST", original)
+    _, after = charts.analyze_history("TEST", corrected)
+    assert before.index.equals(after.index) and before.close.equals(after.close)
+    assert after.low.iloc[10] == before.low.iloc[10] - 25
+    first = _htf_primary(before, "TEST", use_cache=True)
+    second = _htf_primary(after, "TEST", use_cache=True)
+    assert first is not None and second is not None
+    assert first.points != second.points
+    assert second == _htf_primary(after, "TEST", use_cache=False)

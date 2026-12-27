@@ -132,6 +132,7 @@
         <p class="muted" id="instrument-dates">Даты выбранного ряда появятся после загрузки списка.</p>
         <div class="actions">
           <a class="button" id="open-chart" href="/chart/SBER/view">Открыть график</a>
+          {% if request and request.app.state.wavebook %}<a class="button ghost" id="open-waves" href="/waves/SBER">Волны · 7 интервалов</a>{% endif %}
           <a class="button ghost" href="/scan">Сначала открыть обзор</a>
         </div>
       </section>
@@ -199,6 +200,8 @@
       if (!select.value) return;
       const href = '/chart/' + encodeURIComponent(select.value) + '/view';
       link.href = href;
+      const waves = document.getElementById('open-waves');
+      if (waves) waves.href = '/waves/' + encodeURIComponent(select.value);
       sectionChart.href = href;
       const chosen = select.selectedOptions[0];
       const saved = chosen.dataset.end || '';

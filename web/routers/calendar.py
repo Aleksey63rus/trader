@@ -4,7 +4,7 @@ from pathlib import Path
 import sqlite3
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 
 from analysis.history import market_db_path
 from market_sessions.calendar import load_evidence
@@ -17,7 +17,8 @@ WEB = Path(__file__).resolve().parents[1]
 
 @router.get("/calendar", include_in_schema=False)
 def calendar_page():
-    return FileResponse(WEB / "templates" / "calendar.html")
+    page = (WEB / "templates" / "calendar.html").read_text(encoding="utf-8")
+    return HTMLResponse(page.replace("<!--wave-book-->", '<a id="wave-book" href="/waves/SBER">Семь интервалов</a>'))
 
 
 @router.get("/api/calendar/{symbol}")

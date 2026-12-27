@@ -47,6 +47,15 @@ function textCell(value, className) {
   return td;
 }
 
+function waveBookLink(cell, symbol, chart) {
+  {% if request and request.app.state.wavebook %}
+  const item = document.createElement('a');
+  item.href = '/waves/' + encodeURIComponent(symbol) + new URL(chart, location.href).search;
+  item.textContent = '7 интервалов';
+  cell.append(document.createTextNode(' · '), item);
+  {% endif %}
+}
+
 function placeholder(symbol, meta) {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
@@ -74,6 +83,7 @@ function placeholder(symbol, meta) {
   hourLink.textContent = '4 часа';
   links.className = 'chart-links';
   links.append(dayLink, document.createTextNode(' · '), hourLink);
+  waveBookLink(links, symbol, dayLink.href);
   tr.append(name, last, wait, links);
   rows.appendChild(tr);
   return tr;
@@ -125,6 +135,7 @@ function fillRow(tr, payload, nestPending) {
   hourLink.textContent = '4 часа';
   links.className = 'chart-links';
   links.append(dayLink, document.createTextNode(' · '), hourLink);
+  waveBookLink(links, symbol, dayLink.href);
   tr.append(
     name,
     end,
