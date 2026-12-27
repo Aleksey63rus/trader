@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.signal_journal %}
+      <div class="section">
+        <a href="/journal">Журнал сигналов и решений · М2</a>
+        <p class="muted">Исходные данные, версии карточек, ваши решения, исходы и эксперименты. <a href="/journal?example=1">Примеры для приёмки</a></p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.market_data %}
       <div class="section">
         <a href="/m1">Данные для стратегий · М1</a>

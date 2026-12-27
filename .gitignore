@@ -36,6 +36,9 @@ data/research/stage3_acceptance_*/
 data/research/elliott_final_*/
 data/research/m1_*/
 data/m1/
+data/journals/m2/
+data/research/m2_*/
+*.sqlite-journal
 research/stage_e_guide3/*_episodes.json
 research/stage_e_guide3/*_episodes.csv
 research/stage_e1_guide3/markets/*_episodes.json

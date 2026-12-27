@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Журнал сигналов и решений</title>
+{% if offline %}<style>{{ assets.css|safe }}</style>{% else %}<link rel="stylesheet" href="/static/journal.css">{% endif %}
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="group"><strong>INVESTOR</strong><span class="module">М2</span>{% if not offline %}<a href="/">Главная</a><a href="/m1">Данные М1</a>{% endif %}</div>
+{% if offline %}<span>Автономная копия · только чтение</span>{% else %}
+<div class="switch"><a id="work" href="/journal">Рабочий журнал</a><a id="example" href="/journal?example=1">Примеры М2</a></div>
+{% endif %}</div></header>
+<main class="wrap">
+<div id="context"></div>
+<div class="bar heading"><div><h1>Журнал сигналов и решений</h1><p>Исходные данные, история изменений и результат. Время московское.</p></div>
+<div id="toolbar" class="group"></div></div>
+<nav id="tabs" aria-label="Разделы журнала"></nav>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="screen"></section>
+<footer>Investor · М2 &nbsp; / &nbsp; Локальный журнал. Записи не отправляют заявок брокеру.</footer>
+</main>
+<dialog id="editor" aria-labelledby="formTitle">
+<form id="form"><div class="bar"><h2 id="formTitle"></h2><button type="button" data-close aria-label="Закрыть">Закрыть</button></div>
+<div id="sections"></div>
+<div class="bottom"><div id="error" role="alert"></div><button type="submit" class="primary" id="submit">Сохранить запись</button></div>
+</form></dialog>
+<noscript>Для просмотра журнала включите JavaScript.</noscript>
+<script type="application/json" id="archive">{{ offline|tojson }}</script>
+{% if offline %}<script>{{ assets.js|safe }}</script>{% else %}<script src="/static/journal.js"></script>{% endif %}
+</body>
+</html>
