@@ -35,7 +35,8 @@ from analysis.chart_history import (
     display_turnover,
     incomplete_month_for_display,
 )
-from analysis.wave_chain import higher_note, higher_timeframe_code, prior_chain, prior_chains, prior_note
+from analysis.wave_chain import higher_note, higher_timeframe_code
+from web.wave_review import daily_comparison, history_notes, reviewed_chains as prior_chains
 from analysis.chart_overlay import alternation_note, projected_leg, volume_note
 from analysis.harmony_te import harmony_note, opportunity_note
 from analysis.chart_review import (
@@ -322,7 +323,10 @@ def _search_explanation(symbol: str, timeframe: str, history: pd.DataFrame, high
     job = job_status(key)
     result = job.get("result") or {}
     report = (result.get("extra") or {}).get("_search_report")
-    return explain_search(report, counts)
+    explanation = explain_search(report, counts)
+    if timeframe == "D":
+        explanation["daily_comparison"] = daily_comparison(counts, history, report)
+    return explanation
 
 
 def _load(symbol: str, timeframe: str, as_of: str | None) -> tuple[pd.DataFrame, str]:
@@ -450,15 +454,14 @@ def _higher_markup(symbol: str, timeframe: str, higher_frame, display_left):
     primary = next((item for item in counts if item.status != "unlabeled"), None)
     if primary is None:
         return None, []
-    chain = prior_chain(
-        primary,
+    chain = prior_chains(
+        [primary],
         found,
         history=higher_frame,
         symbol=symbol,
         timeframe=code,
-        degree=degree_for_timeframe(code),
         display_left=display_left,
-    )
+    )[0]
     return primary, chain
 
 
@@ -481,9 +484,6 @@ def _review(
     if shown is None:
         shown = display_window(history, period)
     chains = _cached_chains(symbol, history, timeframe, period, counts, found, shown=shown)
-    previous = prior_note(chains[0], display_left=shown.index[0] if len(shown) and chains else None) if chains else ""
-    if not previous:
-        previous = "В найденном наборе предыдущая завершённая модель не найдена; более ранний поиск отдельно не выполнялся."
     return {
         "degree": (
             f"Степень на этом интервале: {degree_ru(primary.degree)}. "
@@ -503,15 +503,8 @@ def _review(
         "nest_4h": "" if timeframe == "D" else "Сравнение направлений 4 часа и дня показано на дневном графике.",
         "channel": _channel_note(counts, history),
         "atr_note": "Экранный зигзаг использует устойчивый ATR: одна резкая свеча не раздувает порог. Волновой счёт остаётся на рабочем ATR движка.",
-        "previous_waves": previous,
+        **history_notes(chains, higher_prior, shown.index[0] if len(shown) else None),
         "higher_timeframe": higher_note(higher_count, timeframe),
-        "higher_previous": (
-            prior_note(higher_prior, display_left=shown.index[0] if len(shown) else None).replace(
-                "Перед текущим счётом", "Перед счётом старшего интервала", 1
-            )
-            if higher_prior
-            else ""
-        ),
         "window": opportunity_note(primary, higher_count, history),
     }
 
@@ -622,6 +615,8 @@ def _chart_figure(
             "count_outside_window": outside,
             "fib_measurement": (figure.layout.meta or {}).get("fib_measurement"),
             "recent_in_window": recent_in_window,
+            "chain_stops": [getattr(chain, "stop", "") for chain in chains],
+            **history_notes(chains, higher_prior, shown.index[0] if len(shown) else None),
             "display_bars": int((figure.layout.meta or {}).get("display_bars", len(shown))),
             "partial_month": (figure.layout.meta or {}).get("partial_month"),
             "turnover_available": (figure.layout.meta or {}).get("turnover_available", 0),

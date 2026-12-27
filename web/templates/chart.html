@@ -63,6 +63,13 @@
   wave-scenarios-ru[hidden] { display:none !important; }
   .tickers-toggle { display:none; margin:8px 12px; }
   .count-switch { display:flex; gap:6px; flex-wrap:wrap; }
+  #daily-comparison h3 { margin:0 0 6px; font-size:15px; }
+  #daily-comparison p { margin:6px 0; font-size:13px; }
+  #daily-comparison button { width:100%; padding:7px 9px; text-align:left; margin:3px 0; cursor:pointer; }
+  #daily-comparison button:disabled { cursor:default; opacity:.65; }
+  #daily-comparison button small { color:#bfd1e4; display:block; font-size:12px; }
+  #daily-comparison button[data-fresher] { border-left:3px solid #60c7cc; }
+  #daily-comparison .return { text-align:center; color:#b9dcff; }
   @media (max-width:1100px) {
     .shell { display:flex; flex-direction:column; height:auto; }
     .stage { order:1; min-height:70vh; }
@@ -141,6 +148,7 @@
   </main>
   <section class="side">
     <h2>Варианты</h2>
+    <section id="daily-comparison" class="card" aria-live="polite" hidden></section>
     <p class="card" id="fib-auto-note">Автоматическая сетка появится после расчёта основного счёта.</p>
     <details class="card fib-form" id="fib-controls">
       <summary>Построение Фибоначчи</summary>
@@ -242,6 +250,7 @@ let cachedKey = '';
 let extraRequestKey = '';
 let countView = 'primary';
 let selectedScenario = 0;
+let comparison = null;
 let priceScale = 'linear';
 let volumeMode = 'volume';
 let manualFibs = [];
@@ -349,6 +358,15 @@ function waveWindow(payload) {
   return primary ? waveFocusWindow(candleTimes(), primary.points, MIN_VISIBLE_BARS) : null;
 }
 function clearWavePresentation() {
+  const box = document.getElementById('daily-comparison');
+  box.replaceChildren();
+  box.sync = null;
+  box.hidden = true;
+  if (countView === 'comparison') {
+    countView = 'primary';
+    syncPressed('[data-count]', 'count', countView);
+  }
+  comparison = null;
   const button = document.getElementById('wave-focus');
   button.hidden = true;
   button.disabled = true;
@@ -356,7 +374,11 @@ function clearWavePresentation() {
 }
 function updateWavePresentation(payload) {
   clearWavePresentation();
-  if (!payload || payload.timeframe === 'D') return;
+  if (!payload) return;
+  if (payload.timeframe === 'D') {
+    showDailyComparison(payload);
+    return;
+  }
   const summary = document.getElementById('wave-summary');
   const button = document.getElementById('wave-focus');
   const counts = Array.isArray(payload.hypotheses) ? payload.hypotheses : [];
@@ -378,6 +400,96 @@ function updateWavePresentation(payload) {
       confirmation + partial + ' Карточки сценариев доступны на дневном графике.';
     button.disabled = false;
   }
+}
+function dailyTraceIndex(row, points) {
+  // В коротком окне некоторые линии отсутствуют. Индекс в тройке не равен номеру линии.
+  const role = row.slot === 0 ? 'Основной сценарий' : 'Другой возможный сценарий';
+  const prefix = role + ' · ' + row.label.split(' · ')[0] + ' · ';
+  const matches = [];
+  figure.data.forEach((trace, index) => {
+    if (!String(trace.name || '').startsWith(prefix)) return;
+    const x = seriesList(trace.x), y = seriesList(trace.y);
+    if (x.length === points.length && y.length === points.length &&
+        points.every((p, i) => dated(p.extremum_at) === dated(x[i]) && Number(p.price) === Number(y[i]))) {
+      matches.push(index);
+    }
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+function showDailyComparison(payload) {
+  const info = payload.search_explanation && payload.search_explanation.daily_comparison;
+  if (!info || !info.rows.length || !payload.wave_points || !figure) return;
+  const box = document.getElementById('daily-comparison');
+  const meta = figure.layout.meta || {};
+  const stops = meta.chain_stops || [];
+  const times = candleTimes();
+  const add = (tag, message, cls='') => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    node.textContent = message;
+    box.appendChild(node);
+    return node;
+  };
+  add('h3', 'Границы дневной разметки');
+  const fresher = info.rows[info.fresher_slot];
+  if (fresher) add('p', 'Дневных свечей после основной разметки — ' + info.rows[0].tail +
+    '. У варианта ' + (fresher.slot + 1) + ' осталось ' + fresher.tail + '.', 'warn');
+  if (info.before_harmony != null) add('p', 'До сравнения гармонии волн 2 и 4 первым был вариант ' +
+    (info.before_harmony + 1) + '. Гармония изменила порядок, но не отменила другие варианты.');
+  const buttons = [];
+  let limited = false;
+  for (const row of info.rows) {
+    const group = payload.wave_points[row.slot];
+    const points = group && group.points;
+    const focus = waveFocusWindow(times, points, MIN_VISIBLE_BARS);
+    const trace = focus && focus.complete ? dailyTraceIndex(row, points) : null;
+    const title = row.slot === 0 ? 'Основной' : 'Вариант ' + (row.slot + 1);
+    const button = add('button', title + ' · ' + row.label);
+    button.type = 'button';
+    button.dataset.waveSlot = String(row.slot);
+    button.setAttribute('aria-pressed', 'false');
+    if (row === fresher) button.dataset.fresher = 'true';
+    const range = document.createElement('small');
+    range.textContent = dated(row.start) + ' — ' + dated(row.end) + ' · Остаток ' + row.tail;
+    button.appendChild(range);
+    button.disabled = trace == null;
+    limited ||= button.disabled;
+    buttons.push(button);
+    button.addEventListener('click', () => {
+      if (button.disabled || !box.contains(button)) return;
+      const saved = comparison ? comparison.saved : {viewStart, viewCount, countView};
+      comparison = {slot:row.slot, trace, saved};
+      countView = 'comparison';
+      syncPressed('[data-count]', 'count', countView);
+      viewStart = focus.start;
+      viewCount = focus.count;
+      const status = row.checklist === 'pass' ? 'Чек-лист пройден.' :
+        row.checklist === 'open' ? 'Чек-лист открыт.' : 'Результат чек-листа неизвестен.';
+      detail.textContent = 'Последняя точка доступна после закрытия ' + dated(row.confirmed) +
+        '. ' + status + (row.structure ? ' Строение подтверждено.' : ' Строение не подтверждено.');
+      applyToggles();
+    });
+  }
+  if (limited) add('p', 'Для недоступного варианта проверьте период и часть графика. Нужны все его точки.');
+  const detail = add('p', '');
+  const stop = add('p', '', 'warn');
+  const back = add('button', 'Вернуться к прежнему виду', 'return');
+  back.type = 'button';
+  back.addEventListener('click', () => {
+    if (!comparison) return;
+    ({viewStart, viewCount, countView} = comparison.saved);
+    syncPressed('[data-count]', 'count', countView);
+    applyToggles();
+  });
+  box.hidden = false;
+  box.sync = () => {
+    const slot = comparison ? comparison.slot : selectedScenario;
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(Boolean(comparison) && i === slot)));
+    detail.hidden = back.hidden = !comparison;
+    stop.textContent = countView === 'alternate' ? stops.slice(1).map((s,i) => s ? 'Вариант ' + (i+2) + '. ' + s : '').filter(Boolean).join(' ') :
+      countView === 'combination' ? '' : (stops[slot] || '');
+    stop.hidden = !stop.textContent;
+  };
 }
 function focusPrimaryWave() {
   if (!cachedAnalysis || cachedKey !== analysisKey() || tf === 'D') return;
@@ -754,6 +866,9 @@ async function buildManualFibClusters() {
 }
 function applyToggles() {
   if (!figure) return;
+  if (countView !== 'comparison') comparison = null;
+  const compareBox = document.getElementById('daily-comparison');
+  if (!compareBox.hidden && compareBox.sync) compareBox.sync();
   updateFibAutoNote();
   const autoFibVisible = document.getElementById('show-fib').checked && !manualFibs.length && countView === 'primary' && selectedScenario === 0;
   const groups = [
@@ -789,6 +904,7 @@ function applyToggles() {
       const slot = Number(String(trace.legendgroup || '').replace('prior-', ''));
       let visible = false;
       if (countView === 'primary') visible = slot === selectedScenario;
+      else if (comparison) visible = slot === comparison.slot;
       else if (countView === 'alternate') visible = slot > 0;
       Plotly.restyle('g', {visible: visible}, [index]);
     }
@@ -807,11 +923,12 @@ function applyToggles() {
   primaryIndexes.concat(alternateIndexes).forEach((index, order) => {
     let visible = false;
     if (countView === 'primary') visible = order === selectedScenario;
+    else if (comparison) visible = index === comparison.trace;
     else if (countView === 'alternate') visible = alternateIndexes.includes(index);
     Plotly.restyle('g', {visible: visible}, [index]);
   });
   const scenarios = document.getElementById('scenarios');
-  if (countView === 'combination' || tf !== 'D' || !(cachedAnalysis && cachedAnalysis.scenario_panel)) {
+  if (comparison || countView === 'combination' || tf !== 'D' || !(cachedAnalysis && cachedAnalysis.scenario_panel)) {
     scenarios.hidden = true;
   } else {
     scenarios.hidden = false;
@@ -962,9 +1079,9 @@ function writeNotes(payload) {
   const lines = [
     review.checklist,
     review.rank_reason,
-    review.previous_waves,
+    payload.figure?.layout?.meta?.previous_waves ?? review.previous_waves,
     review.higher_timeframe,
-    review.higher_previous,
+    payload.figure?.layout?.meta?.higher_previous ?? review.higher_previous,
     review.stability,
     ...(review.parallel || []),
     review.discriminator,
@@ -1232,6 +1349,7 @@ async function loadChart() {
     if (token !== loadSeq) return;
     writeNotes(null);
     clearScenarios();
+    clearWavePresentation();
     clearRecentPresentation();
     if (countView === 'recent') { countView = 'primary'; syncPressed('[data-count]', 'count', countView); }
     status.textContent = error && error.message ? error.message : 'Не удалось загрузить график.';
