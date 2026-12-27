@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import sqlite3
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -14,9 +15,10 @@ from pydantic import Field
 from backtesting.examples import A, CASH_ONLY, TITLES, bar, examples
 from backtesting.portfolio import Scenario, simulate
 from backtesting.replay import pack, resume, save_point
+from market_data.portfolio_coverage import inspect as inspect_inputs
 from market_data.snapshots import ROOT, digest
 from risk.sizing import Code, Inventory, LIMITS, Model, Money, Policy, Protection, Quote, ZERO, size
-from web.routers.m1 import templates
+from web.routers.m1 import home as m1_home, templates
 
 
 def local_lab(request: Request, response: Response):
@@ -107,7 +109,7 @@ def samples() -> dict:
 def render(data, *, offline=False):
     static = Path(__file__).resolve().parents[1] / "static"
     return templates.get_template("portfolio.html").render(
-        data=data, offline=offline,
+        data=data, offline=offline, coverage=not offline,
         css=(static / "portfolio.css").read_text(encoding="utf8") if offline else "",
         js=(static / "portfolio.js").read_text(encoding="utf8") if offline else "")
 
@@ -115,3 +117,19 @@ def render(data, *, offline=False):
 @router.get("/portfolio", response_class=HTMLResponse)
 def page() -> str:
     return render(samples())
+
+
+def render_coverage(report, *, offline=False):
+    css = Path(__file__).resolve().parents[1] / "static" / "portfolio.css"
+    return templates.get_template("portfolio_coverage.html").render(
+        report=report, offline=offline, css=css.read_text(encoding="utf8") if offline else "")
+
+
+@router.get("/portfolio/data", response_class=HTMLResponse)
+def coverage_page() -> str:
+    try:
+        return render_coverage(inspect_inputs(m1_home()))
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Нет полного снимка М1 для проверки") from exc
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+        raise HTTPException(503, "Проверка версии или структуры данных М1 не пройдена") from exc

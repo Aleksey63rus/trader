@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Investor · Готовность данных портфеля</title>
+  {% if offline %}<style>{{ css|safe }}</style>{% else %}<link rel="stylesheet" href="/static/portfolio.css">{% endif %}
+  <style>
+    .keycode{overflow-wrap:anywhere}
+    .grid .stat b{font-size:30px}
+    .meter{display:inline-block;vertical-align:middle;width:60%;height:8px;border-radius:4px;background:#e4edf0;overflow:hidden;margin-right:12px}
+    .meter i{display:block;height:100%;background:var(--sea)}
+    .audit td:first-child{white-space:normal}
+    .audit th:first-child{width:46%}
+    .audit td:not(:first-child){white-space:nowrap}
+    .dates{max-height:460px}
+    .dates th{position:sticky;top:0}
+    .warn a{color:inherit}
+    @media(max-width:720px){.meter{display:none}.audit td,.audit th{padding:9px 6px}.audit th:first-child{width:auto;white-space:normal}}
+  </style>
+</head>
+<body>
+{% macro short(d) %}{{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}{% endmacro %}
+{% set n=report.common %}
+<header><div class="wrap row">
+  <strong>INVESTOR <span> / &nbsp; М4</span></strong>
+  {% if offline %}<span>Автономная проверка</span>{% else %}
+  <nav><a href="/portfolio">Портфель</a><a href="/m1">Данные М1</a><a href="/scan">Стратегии М3</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+  <div class="intro row">
+    <div><h1>Готовность данных портфеля</h1>
+      <p>Снимок М1 от {{ short(report.observed) }} в {{ report.observed[11:16] }} МСК · SBER и GAZP</p></div>
+    <span class="pill">Без расчёта доходности</span>
+  </div>
+  <div class="warn"><strong>Для проверки исполнения данных недостаточно.</strong>
+    Из дневных свечей нельзя установить цену открытия именно основной сессии, доступный на тот момент объём и границы исполнения.</div>
+  <section class="panel">
+    <h2>Общий период трёх моделей</h2>
+    {% if n %}<p>С {{ short(report.first) }} по {{ short(report.last) }} после прогрева обеих бумаг. Даты по {{ short(report.studied_through) }} включительно уже изучались.</p>
+    {% else %}<p>Нет общих дат с готовыми состояниями всех трёх моделей. Проверьте период и пропуски данных.</p>{% endif %}
+    <div class="grid">
+      <div class="stat"><span>Общих дат D</span><b>{{ n }}</b></div>
+      <div class="stat"><span>Разных торговых дат</span><b>{{ report.trade_days }}</b></div>
+      <div class="stat"><span>С несколькими свечами</span><b>{{ report.multiple }}</b></div>
+      <div class="stat"><span>Новых общих дат D</span><b>{{ report.new_dates }}</b></div>
+    </div>
+    {% if n %}
+    <p>Код сессии 3 у обеих бумаг — {{ report.sessions.get('3',0) }} дней. Код 5 — {{ report.sessions.get('5',0) }}.
+       {% if report.unknown_trade_day %}Дней без общей торговой даты — {{ report.unknown_trade_day }}.{% else %}Торговые даты обеих бумаг совпадают.{% endif %}</p>
+    <p>Торговых дат за границей изученного периода — {{ report.beyond_cutoff }}. Уже изученные свечи с такой меткой повторно в новую историю не входят.</p>
+    {% endif %}
+  </section>
+  {% if n %}
+  <section class="panel">
+    <h2>Почему важна минута входа</h2>
+    <p>Сравнили открытие дневной свечи и первую цену минутной свечи на 10:00 МСК. Время выбрано для сверки, возможность сделки по этой цене не проверялась.</p>
+    {% for symbol, item in report.coverage.items() %}
+    <div class="line"><b>{{ symbol }}</b>
+      <span>{% if item.minutes %}Цены различаются на <b>{{ item.different }} из {{ item.minutes }}</b> проверенных дат{% else %}Нет пригодных минутных данных{% endif %}</span>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <section class="panel">
+    <h2>Что удалось подтвердить по датам</h2>
+    <p>Доли показывают число календарных дат с нужным полем в общей выборке. Для лота и шага учтены публикации, доступные на 00:00 МСК соответствующей даты.</p>
+    <div class="scroll"><table class="audit">
+      <thead><tr><th>Условие</th>{% for k in report.coverage %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for field, title in [('volume','Дневные объём и оборот'),('hours','Время начала и конца в календаре'),('lot','Размер лота в справочнике'),('tick','Шаг цены в справочнике'),('terms','Лот, шаг, режим TQBR и активный статус вместе')] %}
+      <tr><td>{{ title }}</td>{% for item in report.coverage.values() %}
+        <td>{% if n %}<span class="meter"><i style="width:{{ 100 * item[field] / n }}%"></i></span>{{ item[field] }} / {{ n }}{% else %}—{% endif %}</td>
+      {% endfor %}</tr>
+      {% endfor %}
+      <tr><td>Непрерывная история корпоративных действий</td>{% for item in report.coverage.values() %}<td>{{ 'Да' if item.actions else 'Нет' }}</td>{% endfor %}</tr>
+      <tr><td>Ограничения ответа ISS</td>{% for item in report.coverage.values() %}<td>{{ 'Есть' if item.limits else 'Нет' }}</td>{% endfor %}</tr>
+      </tbody>
+    </table></div>
+    <p>Это реконструкция по публикациям. Наличие полей в справочнике сегодня не подтверждает их значения в прошлом. Суммарный объём дня становится известен после его завершения.</p>
+  </section>
+  <section class="panel">
+    <h2>Что потребуется для проверки исполнения</h2>
+    <ul>{% for text in report.missing.values() %}<li>{{ text }}</li>{% endfor %}</ul>
+    <p>Сначала нужно дополнить историю торговых условий и выплат. Для независимого сравнения ведётся отдельный счёт новых общих дат после {{ short(report.studied_through) }}. Этот счётчик ещё не проверяет их пригодность для испытания.</p>
+  </section>
+  {% if n %}
+  <details class="panel">
+    <summary>Сверка по датам · {{ report.rows|length }} записей</summary>
+    <p>Прочерк означает отсутствие подтверждённого значения. Все даты и время в московском часовом поясе.</p>
+    <div class="scroll dates"><table>
+      <thead><tr><th>Свеча D</th><th>Бумага</th><th>Торговая дата</th><th>Сессия</th><th>Лот</th><th>Шаг</th><th>Часы сессии</th><th>Открытия D и 10:00</th></tr></thead>
+      <tbody>{% for row in report.rows %}<tr>
+        <td>{{ short(row.day) }}</td><td>{{ row.symbol }}</td>
+        <td>{{ short(row.trade_day) if row.trade_day else '—' }}</td><td>{{ row.session or '—' }}</td>
+        <td>{{ row.lot or '—' }}</td><td>{{ row.tick or '—' }}</td><td>{{ 'Есть' if row.hours else '—' }}</td>
+        <td>{{ '—' if row.different_at_1000 is none else ('Различаются' if row.different_at_1000 else 'Совпали') }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endif %}
+  <footer class="keycode">
+    Снимок М1 · {{ report.snapshot }}<br>Проверка · {{ report.proof }}<br>
+    {{ report.version }} · {{ report.models }}
+  </footer>
+</main>
+</body>
+</html>

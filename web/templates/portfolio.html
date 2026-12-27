@@ -10,7 +10,7 @@
   <header><div class="wrap row">
     <strong>INVESTOR <span> / &nbsp; М4</span></strong>
     {% if offline %}<span>Автономная ведомость</span>{% else %}
-    <nav><a href="/">Главная</a><a href="/scan">Стратегии М3</a><a href="/journal">Журнал М2</a></nav>{% endif %}
+    <nav><a href="/">Главная</a><a href="/scan">Стратегии М3</a><a href="/journal">Журнал М2</a>{% if coverage %}<a href="/portfolio/data">Готовность данных</a>{% endif %}</nav>{% endif %}
   </div></header>
   <main class="wrap">
     <div class="intro row">
