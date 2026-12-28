@@ -40,7 +40,7 @@ def render(report, proof, progress, *, offline=False):
     static = Path(__file__).resolve().parents[1] / "static"
     return templates.get_template("m5_extension.html").render(
         report=json.loads(encode(report)), proof=proof, progress=progress, files=TABLES, offline=offline,
-        symbols=list(SYMBOLS), script=(static / "m5_extension.js").read_text(encoding="utf8"),
+        symbols=list(SYMBOLS), seven=not offline, script=(static / "m5_extension.js").read_text(encoding="utf8"),
         css=(static / "portfolio.css").read_text(encoding="utf8"))
 
 

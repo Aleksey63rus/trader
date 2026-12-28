@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.seven %}
+      <div class="section">
+        <a href="/m5/seven">Семь акций и портфель · М5</a>
+        <p class="muted">Проверка стратегий на двух длинных участках, доступный объём и дивидендные права.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.m5_extension %}
       <div class="section">
         <a href="/m5">Срок входа и семь акций · М5</a>

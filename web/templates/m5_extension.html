@@ -54,7 +54,7 @@ code{overflow-wrap:anywhere}
 <body>
 <header><div class="wrap row"><strong>INVESTOR <span> / &nbsp; М5</span></strong>
 {% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}
-<nav><a href="/">Главная</a><a href="/pilot">Принятый пилот</a><a href="/scan">Стратегии М3</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
+<nav><a href="/">Главная</a>{% if seven %}<a href="/m5/seven">Семь акций и портфель</a>{% endif %}<a href="/pilot">Принятый пилот</a><a href="/scan">Стратегии М3</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
 </div></header>
 <main class="wrap">
 <div class="intro row"><div><h1>Срок входа и история семи акций</h1>

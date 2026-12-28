@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Семь акций и портфель М5</title>
+<style>{{css|safe}}
+body{padding-bottom:32px}
+h1{margin-bottom:6px}
+h2{line-height:1.3}
+button{font-size:15px}
+nav{font-size:15px}
+.tabs{margin-bottom:16px;gap:24px;overflow-x:auto}
+.tabs button{white-space:nowrap}
+.tabs button:focus-visible{outline-offset:-3px}
+.range{display:flex;gap:6px}
+.range button{padding:7px 12px}
+.range [aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+.sub{line-height:1.5}
+table{font-size:14px}
+td,th{padding:9px 11px;white-space:nowrap;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+tr.selected td{background:#eaf7f3;font-weight:600}
+tr.failed td{background:#fff0df;color:var(--amber)}
+tbody td .key{margin-right:8px}
+.filters{justify-content:flex-start;align-items:end;gap:20px;margin:12px 0}
+.filters label{min-width:180px}
+.note,.warn{font-size:15px}
+#equity{width:100%;display:block;height:230px;touch-action:pan-y}
+#cursor{width:100%;padding:0;margin:4px 0}
+#values{justify-content:flex-start;gap:6px 24px;min-height:24px;font-size:14px}
+#values b{font-weight:600}
+h3{font-size:18px}
+.filelist{display:flex;flex-wrap:wrap;gap:11px 24px;color:var(--sea);margin:14px 0}
+details p,footer{font-size:14px}
+small{color:var(--dim)}
+code{overflow-wrap:anywhere}
+summary{line-height:1.5}
+details{margin-top:14px}
+#flags td:nth-child(1){white-space:normal;min-width:180px}
+#calendar td:nth-child(5){white-space:normal}
+#checks label{margin-top:8px}
+#checks input{accent-color:var(--sea)}
+@media(max-width:750px){
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px 7px}
+ .tabs button{padding:9px 0;font-size:14px}
+ .filters{gap:12px}
+ .filters label{min-width:125px;flex:1}
+ .range button,select{font-size:14px}
+ .range{width:100%}
+ .range button{flex:1}
+ nav{gap:10px;font-size:14px}
+ #equity{height:200px}
+ td,th{padding:8px}
+ td:first-child,th:first-child{background:white;position:sticky;left:0;z-index:1}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<strong>INVESTOR <span> / &nbsp; М5</span></strong>
+{% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}
+<nav><a href="/">Главная</a><a href="/m5">Срок входа</a><a href="/m5#archive">Новые сессии</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>Семь акций и портфель</h1><p>Мосбиржа · изученная история до 26 декабря 2026 года · 100 000 ₽ на каждый счёт</p></div>
+<span class="pill">Учебный расчёт · без допуска</span></div>
+<div class="tabs" role="group" aria-label="Разделы проверки">
+<button data-view="portfolio">Портфель</button><button data-view="compare">Годы и условия</button>
+<button data-view="volume">Ликвидность</button><button data-view="registry">Лоты и выплаты</button>
+</div>
+<noscript>Для интерактивного отчёта нужен JavaScript. Аналитические таблицы доступны ниже.</noscript>
+<div class="row" id="periodControl"><h2 id="title">Динамика капитала</h2>
+<div class="range" role="group" aria-label="Исторический участок"><button data-period="A">2017–2021</button><button data-period="B">2023–2026</button></div></div>
+<section id="portfolio" class="panel">
+<div class="row"><strong id="span"></strong><span class="sub">Права на дивиденды включены · до налогов</span></div>
+<p class="note" id="takeaway"></p>
+<canvas id="equity" role="img" aria-label="Изменение стоимости четырёх счетов в рублях. Перемещайте ползунок для просмотра значений на дату."></canvas>
+<input id="cursor" type="range" min="0" step="1" aria-label="Дата оценки капитала">
+<div id="values" class="row" aria-live="polite"></div>
+<div class="scroll"><table id="core"><thead><tr><th>Правило</th><th>Итог, ₽</th><th>Доходность</th><th>Просадка</th><th>Права, ₽</th><th>Затраты, ₽</th><th>Покупок</th><th>В рынке</th><th>Пауза, дней</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Каждая строка рассчитана отдельно. Удержание делит бюджет поровну между семью акциями. Правила М3 используют лимиты М4 и могут оставаться в деньгах. Доходность приведена за весь участок. Просадка измерена по дневным закрытиям.</p>
+<h3>Когда счёт остался без позиций</h3>
+<p class="warn" id="risk"></p>
+<div class="scroll"><table id="stalled"><thead><tr><th>Правило</th><th>Начало паузы до конца участка</th><th>Дат без позиций</th><th>Открыто на конец</th><th>Ожидающих решений</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Горизонтальная линия после этой даты означает остановку покупок. В отдельных годовых проверках капитал и его максимум каждый раз задаются заново.</p>
+<h3>Как меняется результат при учёте дивидендов</h3>
+<div class="scroll"><table id="income"><thead><tr><th>Правило</th><th>По ценам</th><th>С правами</th><th>Разница, п. п.</th><th>Начислений</th><th>Свободно на конец, ₽</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Это два полных расчёта. Начисленные права входят в стоимость, но недоступны для покупки. Фактический день получения денег неизвестен. У активных стратегий изменение капитала влияет на размер следующих позиций и ограничения риска.</p>
+<details><summary>Неопределённость, активность и качество минут</summary>
+<div class="scroll"><table id="riskTable"><thead><tr><th>Стратегия</th><th>К удержанию, п. п. в год</th><th>Нижняя граница</th><th>Шарп</th><th>Волатильность</th><th>Пропуски</th><th>Неполные дни¹</th></tr></thead><tbody></tbody></table></div>
+<p>¹ На днях с позицией на прошлом или текущем закрытии, в расчёте на одну бумагу. Неполный день содержит менее 520 наблюдаемых минут. Защита проверялась только на имеющихся сделках.</p>
+<p>Для допуска нижняя односторонняя граница 95% должна превышать +2 п. п. в год на обоих участках при просадке не выше базы. Использованы 10 000 повторных выборок парных блоков по 20 изменений с поправкой на {{report.tests}} сравнений. Ставка для Шарпа 0%. Новая выборка не открывалась.</p></details>
+</section>
+<section id="compare" class="panel" hidden>
+<h2>Результат отдельного года</h2>
+<div class="row filters"><label>Состав счёта<select id="stock"><option value="all">Все семь</option>{% for s in report.symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Показатель<select id="metric"><option value="net_pct">Доходность</option><option value="drawdown_pct">Просадка</option><option value="buys">Покупки</option><option value="income">Дивидендные права, ₽</option></select></label></div>
+<div class="scroll"><table id="years"><thead><tr><th>Год</th><th>Удержание</th><th>Инерция</th><th>Средние</th><th>Канал</th><th>Деньги</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Каждый год начинается заново со 100 000 ₽. 2017 и 2023 годы начинаются с февраля. 2026 заканчивается 26 декабря. Отметка † указывает на превышение 10% объёма минуты, ‡ — на неполную пассивную покупку. Годовые доходности нельзя складывать с результатами длинных участков.</p>
+<div class="row filters"><label>Длинный участок<select id="window"><option value="B">2023–2026</option><option value="A">2017–2021</option></select></label>
+<label>Стратегия<select id="model"><option value="average">Средние</option><option value="momentum">Инерция</option><option value="channel">Канал</option></select></label></div>
+<h3>Чувствительность к условиям и составу</h3>
+<div class="scroll"><table id="stress"><thead><tr><th>Вариант</th><th>Стратегия</th><th>Удержание</th><th>Разница, п. п.</th><th>Просадка</th><th>Закрыто</th><th>Сверх 10%</th></tr></thead><tbody></tbody></table></div>
+<p id="stressNote" class="sub"></p>
+<p class="sub">Профиль 1% сокращает объём относительно обычных 10%. Для 10:15 использованы предыдущие открытия той же минуты. Меньшее и большее окна меняют только параметры стратегии. Строка с символом × нарушает физический предел объёма и исключена из выводов.</p>
+</section>
+<section id="volume" class="panel" hidden>
+<h2>Сколько можно запланировать до 10:00</h2>
+<p>Берём второе наименьшее значение из объёмов 20 предыдущих открытий. Дневной предел равен 10% этой величины с округлением до целого лота. Пропущенная минута уменьшает оценку. Текущий объём узнаём только после исполнения.</p>
+<div class="row filters"><label>Период<select id="sample"><option value="B">2023–2026</option><option value="A">2017–2021</option><option value="history">Вся история с 2015</option></select></label><label>Бумага<select id="ticker"><option value="all">Все семь</option>{% for s in report.symbols %}<option>{{s}}</option>{% endfor %}</select></label></div>
+<p id="coverage" class="note"></p>
+<div class="scroll"><table id="methods"><thead><tr><th>Метод</th><th>Доступно</th><th>Охват</th><th>Превышений</th><th>Частота</th><th>На общих датах</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Превышение означает, что прогноз разрешил больше 10% фактического объёма 10:00. Частота считается на доступных датах каждого метода. Последняя колонка использует одинаковые наблюдения для всех трёх методов. Оценка не гарантирует исполнение на конкретной цене.</p>
+<h3>Критерий по каждой акции</h3>
+<div class="scroll"><table id="gates"><thead><tr><th>Акция</th><th>Охват 2017–2021</th><th>Превышения</th><th>Охват 2023–2026</th><th>Превышения</th><th>Оба участка</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Нужны охват от 95%, превышения не чаще 12% и реже медианного ориентира на обоих участках. Удовлетворение критерию не даёт допуска к торговле.</p>
+<h3>Контроль фактических объёмов</h3>
+<p id="exceptionNote" class="warn"></p>
+<div class="scroll"><table id="flags"><thead><tr><th>Расчёт</th><th>Время МСК</th><th>Бумага</th><th>Количество</th><th>Объём минуты</th><th>Участие</th></tr></thead><tbody></tbody></table></div>
+<label><input id="allExceptions" type="checkbox"> Показать все превышения, включая повторения в разных вариантах</label>
+</section>
+<section id="registry" class="panel" hidden>
+<h2>Исторические условия</h2><p>Сверены {{report.primary}} торговых дней на бумагу. Лоты и шаги проверены по кратности минутных объёмов и цен. Действующие значения не распространялись назад.</p>
+<div class="row filters"><label>Бумага<select id="issuer">{% for s in report.symbols %}<option>{{s}}</option>{% endfor %}</select></label></div>
+<div class="scroll"><table id="terms"><thead><tr><th>С даты</th><th>Лот, акций</th><th>Шаг, ₽</th><th>Основание лота</th><th>Основание шага</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Начальный лот восстановлен по кратности минутных сделок. Это приближение. Объявления об изменениях проверены по датам вступления в силу. До 22.06.2020 использован сводный торговый день как приближение основной сессии.</p>
+<h3 id="divTitle">Календарь выплат</h3>
+<div class="scroll"><table id="calendar"><thead><tr><th>Реестр</th><th>Последняя покупка¹</th><th>Без права с¹</th><th>₽ / акцию</th><th>Проверка</th><th>Участок</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">¹ Расчётные даты по основным сессиям с условием T+2, с 31 июля 2023 года T+1. Ранние записи с единственным источником и спорные даты 2022 года не участвовали в денежных прогонах. Ссылки на источники находятся в таблице «Реестры выплат».</p>
+</section>
+<details class="panel" id="assumptions"><summary>Условия М4 и отбор дат</summary>
+<p>На каждом участке счёт начинает с денег на закрытии перед первым торговым днём. Позиции из прогрева не переносятся. Правила используют исходные дневные свечи. Прогрев — до 200 наблюдений. Выходные сессии влияют на сигналы и стоимость, исполнение только на основной сессии.</p>
+<p>Сигнал действует 24 часа от следующей полуночи. Вход в 10:00 МСК. Защита на 4% ниже закрытия сигнала с округлением вниз до шага. Комиссия 0,05% на сторону, два шага на спред и проскальзывание. При гэпе через защиту учитывается худшее открытие. Без подтверждённого открытия вход пропускается.</p>
+<p>Риск до 1% на сделку и 3% на портфель, не более трёх позиций. До 20% на эмитента, 40% на отрасль и 30% на группу. Четыре нефтегазовые бумаги объединены в одну группу. От 10% просадки новые покупки запрещены. Если позиции закрыты, счёт может оставаться в деньгах до конца проверки.</p>
+<p>Учебная модель использует фиксированный современный список и технические ценовые границы. Все дивидендные права отражены до налогов, без повторного инвестирования. Пропуски минут не восполнялись. Часть событий сверена только по двум публичным календарям. Итоговые данные не подтверждают доходность на новых сессиях.</p>
+</details>
+<details class="panel" id="downloads"><summary>Ведомости для приёмки · 9 файлов CSV</summary>
+<div class="filelist">{% for file,label in files.items() %}<a href="{{'../' if offline else '/m5/seven/files/'}}{{file}}" download="{{file}}">{{label}}</a>{% endfor %}</div>
+<p>Завершены все 470 расчётов. Первичная ошибка обновления максимума капитала исправлена и сохранена в журнале. Попыток с учётом повтора — {{report.attempts}}. Проверены {{report.balances}} дневных балансов и {{report.fills}} исполнений, включая повторы.</p>
+<p>Регистрация <code>{{report.protocol}}</code></p><p>Выпуск <code>{{proof}}</code></p>
+<div id="checks"><strong>Проверка при приёмке</strong>{% for step in ['Сравнить два участка и вариант без выплат','Посмотреть исключение каждой бумаги','Проверить MGNT и спорные исполнения','Открыть изменения лота и шага NVTK'] %}<label><input type="checkbox"> {{step}}</label>{% endfor %}</div>
+<p>Отметки действуют до перезагрузки страницы. Статус проекта не меняется.</p>
+</details>
+<footer>Investor · Срез разработки · Независимые данные не открывались. Поручения брокеру не создаются.</footer>
+</main>
+<script type="application/json" id="seven">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body>
+</html>
