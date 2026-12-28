@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · Покупки и шорты</title>
+<style>{{css|safe}}
+header nav{font-size:15px}
+.intro{margin:22px 0 18px}
+.intro small{color:var(--sea);font-weight:700;letter-spacing:.06em;display:block;margin-bottom:7px}
+.panel{border-radius:12px;margin:14px 0}
+.tabs{gap:0 24px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:10px 0}
+.filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px 18px}
+.filter label{min-width:150px;max-width:100%;flex:auto}
+.filter select{font-size:15px}
+#headline{background:#133146;color:white}
+#headline .grid{margin:0}
+#headline span{color:#d3e2eb}
+#headline b{color:white;font-size:clamp(20px,2.25vw,30px);margin:4px 0}
+#headline .up{color:#81edca}
+#headline .down{color:#ffbba7}
+#headline small{color:#c8dae6}
+#headline a{color:#b5efdf}
+#headline .caption{margin-top:12px;padding-top:12px;border-top:1px solid #365469}
+tr.active{background:#eaf6f4}
+td:first-child{font-weight:600}
+.jump{background:transparent;color:var(--sea);padding:0;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.chart{display:grid;grid-template-columns:54px minmax(0,1fr) 98px;align-items:center;gap:7px 12px;margin-top:20px}
+.lane{position:relative;display:block;background:#f2f6f8;height:17px;border-radius:3px}
+.lane:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #7a96a7}
+.lane i{position:absolute;height:100%;background:var(--sea);border-radius:2px}
+.lane i.down{background:#be5e44}
+.chart strong{text-align:right}
+#files a{display:block;font-weight:600;color:var(--sea)}
+#files a small{display:block;font-weight:400;margin-top:3px}
+#files code,footer{overflow-wrap:anywhere}
+#files .fields{gap:18px}
+footer{padding:10px 0 30px;font-size:14px}
+@media(max-width:700px){.tabs{gap:0 16px}.tabs button{font-size:15px}.filter{gap:10px}.filter label{min-width:130px}.filter #modelLabel{width:100%}.chart{gap:8px 3px}.chart strong{font-size:14px}header nav{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><strong>INVESTOR</strong>
+{% if offline %}<span>Автономный отчёт · 29.12.2026</span>{% else %}<nav><a href="/">Главная</a><a href="/blend">Объединение стратегий</a><a href="/continuity">Календарь М5</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro">
+<small>МОСБИРЖА · 7 АКЦИЙ · М6–М8</small>
+<h1>Покупки и шорты</h1>
+<p>Старт каждого счёта со 100 000 ₽. Доходность за весь выбранный период с расходами, до налогов. Условия БКС на 01.12.2026 применены ко всей истории. Доступность займа условная.</p>
+</div>
+<nav class="tabs" aria-label="Разделы">
+<button data-tab="compare">Сравнение</button><button data-tab="deals">Сделки шорт</button>
+<button data-tab="years">По годам</button><button data-tab="stress">Заём и паузы</button><button data-tab="files">Скачать CSV</button>
+</nav>
+<div id="settings" class="filter">
+<label id="modelLabel">Стратегия<select id="model"></select></label>
+<label>Тариф БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label id="dateLabel">Старт и период<select id="period"><option value="all">2017–2026</option><option value="A">А · 2017–2021</option><option value="B">Б · 2022–2026</option></select></label>
+<label id="sizeLabel">Размер шорта<select id="size"><option value="rules">Риски М4</option><option value="capacity">Увеличенный</option></select></label>
+<label id="levLabel">Лимит<select id="lev"><option value="1">1×</option><option value="2">2×</option></select></label>
+</div>
+<p id="feeNote" class="sub"></p>
+<div id="headline" class="panel" aria-live="polite"></div>
+<section id="compare"></section>
+<section id="deals" hidden>
+<div class="panel"><div class="filter"><label>Счёт<select id="side"><option value="short">Только шорты</option><option value="both">Покупки и шорты</option></select></label>
+<label id="scenarioLabel">Сценарий для пары<select id="scenario"><option value="base">Основной</option></select></label>
+<label>Акция<select id="ticker"><option value="">Все акции</option></select></label></div>
+<div id="balance"></div></div>
+<div class="panel" id="positions"></div>
+</section>
+<section id="years" hidden></section>
+<section id="stress" hidden></section>
+<section id="files" hidden>
+<div class="panel"><h2>Все варианты эксперимента</h2>
+<p>Ключ run связывает таблицы. Повторения одной сделки в разных сценариях нельзя складывать. В файлах стороны +1 и −1 обозначают покупку и шорт соответственно. Вход и выход указаны отдельно. Суммы в рублях, время московское, разделитель запятая.</p>
+<div class="fields">{% for file,label in files.items() %}<a download="{{file}}" href="{{'../' if offline else '/shorts/files/'}}{{file}}">{{label}}<small>{{file}} · {{report.counts[file]}} строк</small></a>{% endfor %}</div>
+<details><summary>Контрольные суммы SHA-256</summary>{% for file,sha in report.files.items() %}<p>{{file}}<br><code>{{sha}}</code></p>{% endfor %}</details></div>
+<div class="panel"><h2>Границы проверки</h2>
+<p>Семь бумаг SBER, GAZP, LKOH, ROSN, NVTK, MGNT, NLMK. Период с 01.02.2017 по 26.12.2026 уже изучался. Сделки моделируются по минутам, без подключения к брокеру. Точные ставки риска, цена РЕПО, тариф за каждый день истории и возможность занять акции не восстановлены.</p>
+<p>Входы с 10:01 по 10:15 МСК. Защита на 4% выше закрытия сигнала, выкуп после касания со следующей доступной минуты. Возможны частичные исполнения. Ставка займа 14% годовых, начисление по календарным дням, включая выходные. Дивиденды возмещаются полностью.</p>
+<p><a href="https://shared.storage.bcs.ru/static/broker/f/reg/attachment-11/tarif-261201.pdf">Тарифы БКС</a> · <a href="https://www.cbr.ru/press/event/?id=12712">Запрет Банка России</a> · <a href="https://www.cbr.ru/press/event/?id=12892">Снятие запрета</a> · <a href="https://www.moex.com/n45532">Возобновление торгов</a></p>
+</div>
+</section>
+<noscript>Для сравнения включите JavaScript или откройте summary.csv из каталога выпуска.</noscript>
+<footer>Исследовательский расчёт · Без допуска к торгам · Выпуск {{proof[:12]}}</footer>
+</main>
+<script id="report" type="application/json">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body>
+</html>

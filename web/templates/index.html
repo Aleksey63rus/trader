@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.shorts %}
+      <div class="section">
+        <a href="/shorts">Покупки и шорты · БКС</a>
+        <p class="muted">Лимиты 1× и 2× на все шорты, <a href="/shorts#deals">отдельные сделки</a> и <a href="/shorts#years">сравнение по годам</a>.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.blend %}
       <div class="section">
         <a href="/blend">Объединение стратегий · М6–М8</a>

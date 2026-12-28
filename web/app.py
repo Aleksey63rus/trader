@@ -62,6 +62,7 @@ from web.routers.seven import router as seven_router
 from web.routers.multi import router as multi_router
 from web.routers.continuity import router as continuity_router
 from web.routers.blend import router as blend_router
+from web.routers.shorts import router as shorts_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -173,6 +174,8 @@ app.include_router(continuity_router)
 app.state.continuity = True
 app.include_router(blend_router)
 app.state.blend = True
+app.include_router(shorts_router)
+app.state.shorts = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
