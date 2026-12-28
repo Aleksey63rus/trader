@@ -62,15 +62,14 @@ def build():
     return report,files
 
 
-def publish(verify=False):
-    data, files = build()
+def write_edition(data,files,home,renderer,reader,verify=False):
     proof = digest(data)
-    directory = HOME/proof
-    html = render(data,True)
+    directory = home/proof
+    html = renderer(data,True)
     edition = directory/digest(html)
     if verify:
-        online,key = load(HOME)
-        if (key!=proof or render(online,True)!=html or (edition/"index.html").read_bytes()!=html.encode()
+        online,key = reader(home)
+        if (key!=proof or renderer(online,True)!=html or (edition/"index.html").read_bytes()!=html.encode()
                 or (directory/"edition").read_text("ascii")!=edition.name
                 or any(checksum(directory/file)!=data["files"][file] for file in files)):
             raise ValueError("Не совпал выпуск")
@@ -80,11 +79,15 @@ def publish(verify=False):
         for name,blob in files.items():
             save(directory/name,blob)
         save(edition/"index.html",html.encode())
-        for path,value in ((directory/"edition",edition.name),(HOME/"published",proof)):
+        for path,value in ((directory/"edition",edition.name),(home/"published",proof)):
             tmp = path.with_name(uuid4().hex+".tmp")
             save(tmp,value.encode("ascii"))
             tmp.replace(path)
     print(edition/"index.html",data["fills"],data["daily"],data["above"])
+
+
+def publish(verify=False):
+    write_edition(*build(),HOME,render,load,verify)
 
 
 if __name__=="__main__":

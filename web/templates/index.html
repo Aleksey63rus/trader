@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.continuity %}
+      <div class="section">
+        <a href="/continuity">Непрерывная история · М5</a>
+        <p class="muted">2022 год на графиках Мосбиржи и АЛОР. Просадка, исполнение по частям и дивиденды семи акций.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.multi %}
       <div class="section">
         <a href="/multi">Стратегии и общий портфель · М6–М8</a>

@@ -17,22 +17,26 @@ FILES = {"summary.csv":"Результаты", "calendar.csv":"Сессии TQBR
 ERRORS = (OSError,ValueError,KeyError,TypeError,IndexError)
 
 
-def load(folder):
+def read_edition(folder,version,count,files):
     key = (folder/"published").read_text(encoding="ascii").strip()
     if not re.fullmatch("[0-9a-f]{64}",key):
         raise ValueError("Выпуск не определён")
     data = json.loads((folder/key/"report.json").read_bytes())
-    if (digest(data)!=key or data["version"]!="lab-1" or data["through"]!=THROUGH
-            or data["admission"] is not False or len(data["results"])!=213 or set(data["files"])!=set(FILES)):
+    if (digest(data)!=key or data["version"]!=version or data["through"]!=THROUGH
+            or data["admission"] is not False or len(data["results"])!=count or set(data["files"])!=set(files)):
         raise ValueError("Версия отчёта изменилась")
     return data,key
 
 
-def render(data,offline=False):
+def load(folder):
+    return read_edition(folder,"lab-1",213,FILES)
+
+
+def render(data,offline=False,*,name="multi",files=FILES):
     static = ROOT/"web/static"
-    return templates.get_template("multi.html").render(
-        report=json.loads(encode(data)),proof=digest(data),files=FILES,offline=offline,
-        css=(static/"portfolio.css").read_text(encoding="utf8"),script=(static/"multi.js").read_text(encoding="utf8"))
+    return templates.get_template(name+".html").render(
+        report=json.loads(encode(data)),proof=digest(data),files=files,offline=offline,
+        css=(static/"portfolio.css").read_text(encoding="utf8"),script=(static/(name+".js")).read_text(encoding="utf8"))
 
 
 @router.get("/multi",response_class=HTMLResponse)

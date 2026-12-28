@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Непрерывная история</title>
+<style>{{css|safe}}
+.tabs{gap:0 22px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:10px 0}
+header nav{font-size:15px}
+label select{min-width:120px}
+h1{margin:6px 0 12px}
+.panel{margin:14px 0}
+.muted{color:#006d66;font-size:14px;letter-spacing:.75px;font-weight:600}
+th,td{white-space:nowrap;text-align:right}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white}
+.focus td{background:#eaf6f3;font-weight:600}
+canvas{display:block;width:100%;height:285px;margin-top:16px;touch-action:pan-y}
+input[type=range]{display:block;width:100%;padding:0;margin:8px 0;cursor:pointer}
+.read{display:flex;flex-wrap:wrap;gap:6px 15px;min-height:25px;font-size:14px}
+.legend{font-size:14px;display:flex;gap:6px 20px;flex-wrap:wrap;margin:12px 0 6px}
+.files{display:flex;flex-wrap:wrap;gap:12px 20px;color:var(--sea);margin-top:16px}
+code{overflow-wrap:anywhere}
+summary{margin:10px 0}
+.filters{display:flex;gap:12px 20px;flex-wrap:wrap}
+#ranges{margin:14px 0 4px}
+#ranges label{flex:auto}
+.steps{display:grid;grid-template-columns:116px 1fr;gap:12px 8px;margin:14px 0}
+.steps a{color:var(--sea);font-weight:600}
+@media(max-width:650px){.tabs{gap:0 14px}.tabs button{font-size:15px}.filters{gap:8px}.filters label{flex:auto}.panel{padding:14px 12px}canvas{height:245px}.steps{grid-template-columns:90px 1fr;font-size:15px}.intro{margin:18px 0 4px}}
+</style></head>
+<body>
+<header><div class="wrap row"><strong>INVESTOR <span> / &nbsp; М5</span></strong>
+{% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}<nav><a href="/">Главная</a><a href="/multi">М6–М8</a><a href="/multi#hours">Расписание</a><a href="/m5/seven">Исходный М5</a></nav>{% endif %}
+</div></header>
+<main class="wrap"><div class="intro"><span class="muted">СЕМЬ АКЦИЙ · 2017–2026</span>
+<h1>Непрерывная история портфеля</h1>
+<p>Включён весь 2022 год. Дни без торгов остаются в календаре. Позиции и права сохраняются.</p></div>
+<nav class="tabs" aria-label="Разделы отчёта">
+<button data-tab="pause">Торги в 2022 году</button><button data-tab="risk">Просадка</button>
+<button data-tab="execution">Исполнение</button><button data-tab="income">Дивиденды</button>
+<button data-tab="files">Сверка и CSV</button></nav>
+<section class="panel" id="pause">
+<div class="row"><h2>От 25 февраля до 24 марта</h2><span class="pill">234 даты на акцию</span></div>
+<p>Дневные свечи Мосбиржи и брокера АЛОР. Подведите курсор или выберите дату ползунком.</p>
+<div class="filters">
+<label>Акция<select id="ticker"></select></label>
+<label>Источник<select id="provider"><option value="">Мосбиржа</option><option value="alor_">АЛОР</option></select></label>
+<label>Шкала времени<select id="scale"><option value="calendar">Календарные дни</option><option value="trades">Только торги</option></select></label>
+<label>Период<select id="view"><option value="focus">Февраль — апрель</option><option value="year">Весь 2022 год</option></select></label>
+</div>
+<canvas id="bars" aria-label="Свечи акций в 2022 году, пауза торгов выделена цветом"></canvas>
+<input type="range" id="cursor" aria-label="Выбрать дневную свечу" min="0" step="1">
+<div id="reading" class="read"></div>
+<p id="gap" class="note"></p>
+<h3>Сверка с брокером</h3>
+<p>Совпали все 1 638 дат наблюдений. На 24 января и 22 февраля расходятся 14 свечей. Проверка по минутам ISS подтвердила цены биржи. Причину расхождения брокерской серии по этим данным установить нельзя.</p>
+<div class="scroll"><table id="versions"></table></div>
+<p class="sub">Это реконструкция двух способов отображения по сохранённым ценам. Функции графика описаны в <a href="https://alor.dev/docs/astras/widgets/light-chart" target="_blank" rel="noopener">справке АЛОР</a>. Данные получены через <a href="https://alor.dev/docs/api/http/md-v-2-history-get" target="_blank" rel="noopener">историю рынка</a> без поправки на дробления.</p>
+<h3>Что произошло на рынке</h3>
+<div class="steps">
+<a href="https://www.moex.com/n41374">24.02.2022</a><span>После утренней остановки торги возобновились в 10:00 МСК.</span>
+<a href="https://cbr.ru/press/pr/?file=28022022_130000SUP_MEAS28022022_124202.htm">28.02.2022</a><span>По решению Банка России торги акциями не открылись. <a href="https://www.moex.com/n43797">Клиринг по прежним сделкам продолжился.</a></span>
+<a href="https://www.moex.com/n45532">24.03.2022</a><span>Возобновились торги 33 акциями, в том числе всеми семью из исследования. Торговый период с 10:00 до 13:40.</span>
+<a href="https://www.moex.com/n46282">31.03.2022</a><span>Торговый период снова продлился до 18:40. Вечерние торги вернулись <a href="https://www.moex.com/n51424">12 сентября</a>.</span>
+</div>
+<h3>Удержание семи акций через остановку</h3><p id="during"></p>
+<div class="scroll"><table id="held"></table></div>
+</section>
+<div id="ranges" class="filters" hidden>
+<label>Счёт со стартом 100 000 ₽<select id="period"><option value="all">01.02.2017 — 26.12.2026</option><option value="2022">Весь 2022 год</option><option value="bridge">01.12.2021 — 31.01.2023</option></select></label>
+<label>Стратегия<select id="model"></select></label></div>
+<section id="risk" class="panel" hidden>
+<h2>Как меняется капитал после паузы</h2>
+<p>Исходный запрет покупок при просадке от 10% сопоставлен с возвратом через 20 и 60 основных сессий без позиций. Глобальный максимум сохраняется.</p>
+<canvas id="capital" aria-label="Капитал с тремя правилами возобновления покупок"></canvas>
+<input id="when" type="range" min="0" step="1" aria-label="Выбрать оценку счёта">
+<div id="values" class="read"></div><div class="scroll"><table id="restart"></table></div>
+<p id="again" class="note"></p>
+<p class="sub">После возврата используются только новые идеи с половиной риска. Просадка на 5% от локального пика снова включает паузу. Снижение на 20% от исторического максимума блокирует дальнейшие покупки в вариантах возврата. Это исследовательские условия.</p>
+<h3>Сравнение без автоматического возврата</h3><div class="scroll"><table id="base"></table></div>
+<p>Суммарная доходность после расходов, до налогов. Счета на перекрывающихся периодах нельзя складывать. Дивидендные права включены. Уровень риска и время в рынке различаются.</p>
+</section>
+<section class="panel" id="execution" hidden>
+<h2>От заявки к исполнению по частям</h2>
+<p>Объём фиксируется в 10:00. Новая покупка исполняется с 10:01 по 10:15, если цена попадает в диапазон минуты и не превышает предел заявки. В расчёте защиты используется следующая наблюдаемая минута после касания.</p>
+<div class="scroll"><table id="costs"></table></div>
+<p class="sub">Первые две строки сравнивают прежнее и новое исполнение при запрете М4. Строгий объём и двойные расходы сравниваются с возвратом через 20 сессий.</p>
+<h3>Примеры частичных исполнений</h3>
+<div class="scroll"><table id="partial"></table></div>
+<p>Из {{report.controlled}} исполнений с проверкой диапазона и объёма {{report.parts}} оставили неисполненную часть. В журнал включены повторения по вариантам. Превышений 10% в новом режиме нет. Место заявки в очереди и фактические сделки конкретного клиента неизвестны.</p>
+</section>
+<section id="income" class="panel" hidden>
+<h2>Право на дивиденд и получение денег</h2>
+<p>106 событий. Дата реестра и сумма у эмитента проверены для 50. Ещё для 37 проверена сумма, даты сверены по двум календарям. Для 19 использованы два календаря.</p>
+<div class="filters"><label>Бумага<select id="stock"><option value="">Все семь</option></select></label><label>Год реестра<select id="year"><option value="">Все годы</option></select></label></div>
+<div class="scroll"><table id="payouts"></table></div>
+<p class="note">Последняя покупка НОВАТЭКа с правом на 43,77 ₽ пришлась на 29 апреля 2022 года. В праздник 3 мая торгов не было. Первое наблюдение без права — 4 мая. <a href="https://www.moex.com/n47055">Мосбиржа</a> · <a href="https://bcs-express.ru/novosti-i-analitika/rossiyskiy-rynok/2022705933-ozhidaemye-sobytiia-na-29-aprelia">БКС</a></p>
+<p>Подтверждения о получении денег на индивидуальный счёт отсутствуют. Дивидендные права учитываются в капитале, для новых покупок недоступны. В файле выплат сохранены ссылки на источники.</p>
+{% if report.splits %}<h3>Дробления и консолидации</h3>
+<p>Проверено записей в <a href="{{report.splits.source}}">реестре Мосбиржи</a> за период исследования — {{report.splits.rows}}. По тикерам и ISIN семи акций совпадений нет. Проверка не охватывает другие виды реорганизации.</p>{% endif %}
+</section>
+<section id="files" class="panel" hidden>
+<h2>Материалы проверки</h2>
+<p>165 расчётов, {{report.daily}} балансов, {{report.fills}} исполнений. Из них {{report.above}} превышений 10% объёма минуты в контрольной модели. Новая модель не допускает такого превышения.</p>
+<div class="files">{% for file,label in files.items() %}<a download="{{file}}" href="{{'../' if offline else '/continuity/files/'}}{{file}}">{{label}}</a>{% endfor %}</div>
+<p class="warn">История уже изучена. Независимые сессии не открывались. Условия перезапуска и исполнения действуют только в этой проверке.</p>
+<details><summary>Как читать файлы</summary><p>В названии расчёта all — весь период, 2022 — отдельный год, bridge — период вокруг остановки. Обозначения вариантов и методика приведены в отчёте. Одна покупка может включать несколько исполнений. Поле remaining отражает число акций, которые ещё не исполнены.</p><p>Регистрация <code>{{report.registration}}</code></p><p>Выпуск <code>{{proof}}</code></p></details>
+</section>
+<footer>Investor · Дополнение к принятому М5 · Исследование без торговых операций</footer>
+</main><script type="application/json" id="data">{{report|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

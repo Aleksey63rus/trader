@@ -34,13 +34,17 @@ class Archive:
         self.folder = folder
         self.offline = offline
         self.requests = []
-        self.client = verified_session("Investor/M5-research")
+        # Повтор расчётов читает только сохранённые страницы. Создание сеанса
+        # даже без запроса пересобирает общий файл сертификатов на диске.
+        self.client = None if offline else verified_session("Investor/M5-research")
 
     def get(self, route, **params):
         request = dict(route=route, params={"iss.meta": "off", **params})
         name = digest(request) + ".json"
         path = self.folder / name if self.folder else None
-        if path is None or (not path.exists() and not self.offline):
+        if self.offline and path is None:
+            raise FileNotFoundError("Не указан каталог сохранённых ответов ISS")
+        if not self.offline and (path is None or not path.exists()):
             for delay in (0.12, 1, 3, 6):
                 time.sleep(delay)
                 try:
