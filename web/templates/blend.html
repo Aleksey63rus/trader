@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · Объединение стратегий</title>
+<style>{{css|safe}}
+header nav{font-size:15px}
+nav.tabs{flex-wrap:wrap;gap:0 22px;margin:0 0 18px}
+.tabs button{padding:11px 0}
+.intro{margin:23px 0 16px}
+.intro p{max-width:780px;margin-bottom:0}
+.intro .row{align-items:end}
+.intro select{width:auto;max-width:100%}
+.eyebrow{font-size:13px;color:var(--sea);font-weight:700;letter-spacing:.08em;margin-bottom:7px}
+.panel{border-radius:12px;margin:14px 0}
+.picker{display:flex;gap:12px 20px;align-items:end;flex-wrap:wrap}
+.picker label{min-width:0;max-width:100%}
+.picker select{max-width:100%}
+.picker select,.intro select{font-size:15px}
+#figure{display:block;width:100%;height:294px;cursor:crosshair}
+#cursor{width:100%;margin:6px 0 0;padding:0;display:block;cursor:pointer}
+#legend{display:flex;flex-wrap:wrap;gap:6px 26px;color:#344f62;align-items:baseline;font-size:15px;margin:15px 0 8px}
+#legend span{display:inline-flex;gap:7px;align-items:center}
+#legend i{width:17px;border-top:3px solid;display:inline-block}
+#legend strong{font-size:16px}
+.trend{font-weight:600;color:#096663}
+.metricbox{border-left:3px solid var(--edge);padding-left:14px;min-width:0}
+.metricbox:first-child{border-left-color:var(--sea)}
+.metricbox b{font-size:23px}
+.meta{color:var(--dim);font-size:14px}
+h2{margin:0}
+h2 + p{max-width:920px}
+h3{font-size:18px}
+hr{border:none;border-top:1px solid var(--edge);margin:19px 0}
+.scroll{max-width:100%;max-height:490px}
+th,td{text-align:right;white-space:nowrap;padding:10px 12px;font-size:15px}
+thead th{position:sticky;top:0;background:#eef4f6;z-index:2;font-weight:600}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}
+thead th:first-child{background:#eef4f6;z-index:3}
+tr.selected td{background:#e4f4ef;font-weight:600}
+tr:hover td{background:#f0f8f7}
+details{margin:14px 0}
+summary{color:#124e62}
+#caseRows td:nth-child(4){text-align:left;white-space:normal;min-width:195px}
+#funds{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+#funds a{display:flex;gap:10px;justify-content:space-between;align-items:center;text-decoration:none;border:1px solid var(--edge);padding:12px;border-radius:8px;color:var(--sea);font-weight:600}
+#funds a:hover{background:var(--light)}
+#funds small{font-weight:400}
+#funds a::after{content:"↓";font-size:19px}
+#reasons{display:flex;gap:6px 20px;flex-wrap:wrap;margin:12px 0 20px;color:var(--dim)}
+#reasons strong{color:var(--ink)}
+code{overflow-wrap:anywhere}
+footer{margin-bottom:28px}
+@media(max-width:740px){.intro{margin:17px 0 10px}.panel{padding:15px 13px}.row{gap:10px}.picker{align-items:stretch;gap:8px}.picker label{width:100%}.tabs button{font-size:14px;padding:9px 0}nav.tabs{gap:0 16px}.intro label,.intro select{width:100%}#figure{height:230px}#legend{display:grid;gap:4px;font-size:14px}#legend span{flex-wrap:wrap}.metricbox b{font-size:20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#funds{grid-template-columns:1fr}td,th{font-size:14px}td:first-child,th:first-child{max-width:153px;white-space:normal;line-height:1.32}header .wrap{gap:8px}header nav{gap:6px 15px}h2{font-size:19px}.metricbox{padding-left:9px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><strong>INVESTOR <span> / &nbsp; М6–М8</span></strong>
+{% if offline %}<span>Автономный отчёт · 28.12.2026</span>{% else %}<nav><a href="/">Главная</a><a href="/continuity">Принятый М5</a><a href="/multi">Первое сравнение</a><a href="/multi#hours">Расписание биржи</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="row"><div><div class="eyebrow">ИССЛЕДОВАНИЕ · СЕМЬ АКЦИЙ МОСБИРЖИ</div>
+<h1>Объединение стратегий</h1></div>
+<label id="rangeLabel">Период расчёта<select id="period">
+<option value="all">01.02.2017 — 26.12.2026</option>
+<option value="A">A · 01.02.2017 — 31.12.2021</option>
+<option value="B">B · 01.01.2022 — 26.12.2026</option>
+<option value="2022">Только 2022 год</option>
+</select></label></div>
+<p>Один счёт на 100 000 ₽. Доходность за весь выбранный период с учётом затрат и дивидендных прав до налога. Каждый период начинается с отдельного счёта.</p>
+</div>
+<nav class="tabs" aria-label="Разделы">
+<button data-tab="compare">Сравнение</button>
+<button data-tab="entries">Пропущенные входы</button>
+<button data-tab="value">Вклад стратегий</button>
+<button data-tab="risk">Риск и рынок</button>
+<button data-tab="evidence">Устойчивость</button>
+<button data-tab="files">Сверка и CSV</button>
+</nav>
+<section id="compare">
+<div class="panel">
+<div class="row"><h2>Как менялся счёт</h2><span class="pill">Учебный расчёт</span></div>
+<div class="picker" style="margin-top:12px">
+<label>Состав портфеля<select id="portfolio"></select></label>
+<label>Правило риска и входа<select id="variant"></select></label>
+<label>График<select id="metric"><option value="capital">Капитал, ₽</option><option value="dd">Просадка, %</option></select></label>
+</div>
+<div id="headline" class="grid"></div>
+<div id="legend" aria-live="polite"></div>
+<canvas id="figure" aria-label="Капитал или просадка на выбранную дату"></canvas>
+<input type="range" id="cursor" min="0" value="0" aria-label="Дата оценки капитала">
+<p class="sub">Стрелки клавиатуры меняют дату. Затенённая область показывает перерыв между 25 февраля и 24 марта 2022 года. Внутри паузы нет оценки.</p>
+<p id="finding" class="note"></p>
+</div>
+<div class="panel"><h2>Счета при одинаковых условиях</h2>
+<p>Базовые варианты с одинаковыми расходами и ограничениями на исполнение. В отдельной строке показан выбранный вариант с поправкой, если она задана.</p>
+<div class="scroll"><table id="base"></table></div>
+<details><summary>Как устроен общий счёт</summary>
+<p>Пара объединяет средние 50/200 и канал 20/10. Вместе с инерцией они используют один бюджет тренда. В прежнем портфеле тренд представляли только средние. Два других семейства — возврат к среднему и относительная сила. Подробные правила есть в первом сравнении М6–М8.</p>
+<p>Общий лимит риска 3%, на сделку до 1%. У одной акции один владелец, новые сигналы не увеличивают открытую позицию. На закрытии определяем направление, в 10:00 следующей доступной сессии резервируем лоты в пределах срока сигнала. Покупки исполняются с 10:01 до 10:15 с проверкой цены и объёма каждой минуты. Защита и выход владельца приоритетны.</p></details>
+<h3>По годам без перезапуска счёта</h3>
+<div class="scroll"><table id="years"></table></div><small>Просадка внутри каждого года рассчитана от капитала на его начало и последующих максимумов.</small>
+</div></section>
+<section id="entries" hidden><div class="panel">
+<h2>Куда делись самостоятельные входы</h2>
+<p>Сопоставляем покупки на отдельном счёте со входами того же правила в портфеле по тикеру и дате сигнала.</p>
+<div class="picker"><label>Портфель<select id="entryCase"></select></label><label>Правило<select id="author"></select></label></div>
+<div id="entryCards" class="grid"></div><div id="reasons"></div>
+<div class="picker"><label>Показывать<select id="reason"></select></label><label>Акция<select id="symbol"></select></label></div>
+<p id="entryNote" class="meta"></p>
+<div class="scroll"><table id="caseRows"></table></div>
+<p class="note">Финансовый результат пропущенной покупки относится к отдельному счёту. При добавлении этой позиции менялись бы доступные деньги и последующие решения. Сумму нельзя прибавлять к портфелю.</p>
+</div><div class="panel"><h2>Все решения выбранного портфеля</h2>
+<div id="entryTotals"></div><div class="scroll"><table id="blocks"></table></div>
+<p class="sub">Равные по жёсткости ограничения перечислены в одной строке. В этой таблице все отказы при расчёте размера. Конфликты на закрытии и просроченные сигналы учитываются отдельно.</p></div></section>
+<section id="value" hidden>
+<div class="panel"><h2>Что даёт каждое семейство</h2>
+<p>Семейства получают равную долю бюджета риска. Сравните фактический результат позиций с тем, как менялся бы весь счёт при добавлении семейства.</p>
+<div class="picker"><label>Представитель тренда<select id="family"></select></label></div>
+<div class="scroll"><table id="contributions"></table></div>
+<p id="sumCheck" class="note"></p>
+<details open><summary>Почему значения отличаются</summary><p>«По сделкам» учитывает позиции владельца, комиссии и права на выплаты. «Добавлено последним» показывает разницу с тем же портфелем без этого семейства. «Средний вклад» — среднее изменение результата по шести порядкам добавления трёх семейств, или значение Шепли. Оно учитывает, что покупка одной бумаги может помешать другой.</p></details>
+</div>
+<div class="panel"><h2>Совместные риски</h2>
+<p>Корреляция чистых изменений двух счетов. Совпадения позиций, секторов и убытков считаются в днях. Стрессом считаем падение средней полной доходности семи акций на 2% и более за день.</p>
+<div class="scroll"><table id="overlap"></table></div>
+<h3>Относительная сила</h3><p id="ranking"></p>
+<div class="scroll"><table id="ranks"></table></div>
+<p class="sub">Месячные интервалы с полными данными. Для оценки затрат предполагается полная замена состава по закрытиям, без округления количества до лота. Реальные для симулятора ограничения проверяются в разделе сравнения.</p>
+</div></section>
+<section id="risk" hidden><div class="panel">
+<h2>Влияние одного изменения</h2>
+<div class="picker"><label>Портфель<select id="riskCase"></select></label></div>
+<div class="scroll"><table id="changes"></table></div>
+<p id="stopInfo" class="note"></p>
+<details><summary>Параметры проверок</summary>
+<p>Половинный риск уменьшает бюджет сделки всегда. Фильтр корреляции блокирует новую связанную позицию от 0,75 за 60 общих дневных изменений. Поправка на волатильность сокращает размер при σ выше 2% за 20 изменений. Пропуск необходимого окна блокирует дополнительную покупку в двух последних вариантах.</p>
+<p>Подтверждение требует согласия второго трендового правила. Смена приоритета действует при совпадении входов. Общий бюджет сохраняет пределы М4, снимая только внутренние доли групп. Пропорция 50/25/25 выделяет тренду половину бюджета.</p></details>
+</div>
+<div class="panel"><h2>Состояние IMOEX2</h2>
+<div class="scroll"><table id="regime"></table></div>
+<p>При закрытии ниже средней за 60 дневных свечей или волатильности от 2% бюджет новой сделки сокращается вдвое. При неизвестном контексте остаётся исходный риск. В варианте основных сессий нет подстановки последнего индекса в выходные.</p>
+<h3>МС-5 · Волновой контекст</h3>
+<p class="warn">К 26 декабря 2026 года нет подходящих подтверждённых выпусков TE старшего интервала W. Эффект не оценён. Поздние реконструкции на решения не влияют.</p>
+</div></section>
+<section id="evidence" hidden><div class="panel">
+<h2>Достаточно ли устойчиво преимущество</h2>
+<p>Сопоставлены два отдельных участка. Для каждого требуется нижняя граница прироста свыше 2 п. п. в год при просадке не больше ориентира. Участок B включает весь 2022 год.</p>
+<p id="testResult" class="warn"></p>
+<div class="scroll"><table id="tests"></table></div>
+<p class="sub">Годовые разницы и нижние границы указаны в процентных пунктах. Для каждой пары использованы 250 000 повторных выборок блоками по 20 изменений. После поправки на 2 000 сравнений границу даёт шестое наименьшее значение. Оценка края распределения приближённая.</p>
+</div><div class="panel"><h2>Что изменится при других условиях</h2>
+<div class="picker"><label>Участок<select id="sample"><option value="all">Вся история</option><option value="A">A · 2017–2021</option><option value="B">B · 2022–2026</option></select></label>
+<label>Сравнение<select id="contrast"></select></label></div>
+<p id="effect" class="note"></p><div class="scroll"><table id="stress"></table></div>
+<p>Плюс в столбце просадки означает больший риск. Варианты с фильтром корреляции при изменённых условиях проверены отдельной серией после просмотра основной таблицы.</p></div></section>
+<section id="files" hidden><div class="panel">
+<h2>Сверка и таблицы</h2>
+<div class="grid" id="checked"></div><p>432 заранее зарегистрированных расчёта и 36 дополнительных. В 18 контрольных случаях сверены ежедневные остатки с принятым М5. Периоды и варианты пересекаются.</p>
+<div id="funds">{% for file,label in files.items() %}<a download="{{file}}" href="{{'../' if offline else '/blend/files/'}}{{file}}"><span>{{label}}<br><small>{{file}}</small></span></a>{% endfor %}</div>
+<p class="sub">Самые крупные таблицы — решения и ежедневные балансы. В них включены все варианты. Поле run связывает таблицы. Коды all, A, B и 2022 разделяют периоды, base обозначает базовое правило.</p>
+<details><summary>Порядок сверки и номера выпусков</summary>
+<p>Начните с summary.csv. Сопоставьте дату и тикер в missed.csv и orders.csv, затем сверьте фактический объём по fills.csv и остаток по daily.csv. В value.csv приведены вклады в рублях. Цены отдельных исполнений и задержки не гарантированы.</p>
+<p>В основном журнале сохранена одна техническая ошибка подсчёта ограничений при отсутствии доступных лотов. После исправления расчёты повторены.</p>
+<p>Основная регистрация <code>{{report.registration}}</code></p><p>Дополнение <code>{{report.secondary.registration}}</code></p><p>Выпуск <code>{{proof}}</code></p>
+</details></div></section>
+<footer>Investor · Изученная история до 26.12.2026 · Рабочие сигналы и лимиты не менялись</footer>
+</main>
+<script type="application/json" id="data">{{report|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

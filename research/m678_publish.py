@@ -83,7 +83,7 @@ def write_edition(data,files,home,renderer,reader,verify=False):
             tmp = path.with_name(uuid4().hex+".tmp")
             save(tmp,value.encode("ascii"))
             tmp.replace(path)
-    print(edition/"index.html",data["fills"],data["daily"],data["above"])
+    print(edition/"index.html",data.get("counts") or (data["fills"],data["daily"],data["above"]))
 
 
 def publish(verify=False):

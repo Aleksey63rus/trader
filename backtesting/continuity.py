@@ -39,6 +39,8 @@ def continuous(rows):
 
 
 class History(Market):
+    periods = DATES
+
     def __init__(self,inputs):
         src,main,payments,extra,key=inputs
         for rows in src.values():
@@ -58,7 +60,7 @@ class History(Market):
     def schedule(self,t):
         if t.period in self.schedules:
             return self.schedules[t.period]
-        lo,hi=DATES[t.period]
+        lo,hi=self.periods[t.period]
         before=max(d for d in self.days if d<lo and all(d in self.rows[s] for s in NAMES))
         result=[]
         for d in [before,*[x for x in self.days if lo<=x<=hi]]:
@@ -131,13 +133,13 @@ def legacy(t):
 
 
 class Replay:
-    def __init__(self,market,tape,t,*,receipts=()):
+    def __init__(self,market,tape,t,*,receipts=(),models=None):
         self.market,self.tape,self.t=market,tape,t
         self.book=Account(cash=CASH,peak=CASH)
         self.policy=POLICY[t.variant if t.variant in ("strict","cost") else "base"]
         wait=None if t.variant=="volume" else 60 if t.variant=="wait60" else 20
         self.guard=Recovery(wait,CASH)
-        self.models=MODELS[legacy(t).model]
+        self.models=MODELS[legacy(t).model] if models is None else models
         self.passive=t.model=="hold"
         self.first=True
         self.pending={}

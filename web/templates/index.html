@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.blend %}
+      <div class="section">
+        <a href="/blend">Объединение стратегий · М6–М8</a>
+        <p class="muted">Сравнение портфелей с 2017 года. <a href="/blend#entries">Почему пропущен вход</a>, вклад каждого правила и влияние рыночного режима.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.continuity %}
       <div class="section">
         <a href="/continuity">Непрерывная история · М5</a>
