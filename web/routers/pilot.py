@@ -41,7 +41,7 @@ def load_report(output):
 def render(report, *, offline=False):
     static = Path(__file__).resolve().parents[1]/"static"
     return templates.get_template("pilot.html").render(
-        report=json.loads(encode(report)), offline=offline, proof=digest(report),
+        report=json.loads(encode(report)), offline=offline, proof=digest(report), extension=not offline,
         css=(static/"portfolio.css").read_text(encoding="utf8"),
         script=(static/"pilot.js").read_text(encoding="utf8"))
 

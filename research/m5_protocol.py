@@ -76,7 +76,7 @@ def register(output=OUTPUT, book=BOOK):
     return dict(proof=proof, stream=event["stream"], spec=spec)
 
 
-def record(book: Path, stream, trial, *, metrics=None, reason=None):
+def record(book: Path, stream, trial, *, metrics=None, reason=None, version=VERSION):
     history = ledger.history(book,stream)
     params = asdict(trial)
     finished = [x for x in history["events"] if x["kind"] == "attempt"
@@ -87,7 +87,7 @@ def record(book: Path, stream, trial, *, metrics=None, reason=None):
             raise ValueError("Повтор дал другой результат. Нужна новая регистрация")
         return
     previous = history["summary"]["head"]
-    body = dict(kind="attempt", code=VERSION, parameters=params, metrics=values,
+    body = dict(kind="attempt", code=version, parameters=params, metrics=values,
                 status="failed" if reason else "finished",
                 note=reason or "Техническая проверка на изученных датах без допуска к торговле")
     job = "trial-" + digest([stream,previous,body])

@@ -78,6 +78,8 @@ def stop_touch(minutes, stop, start="10:00", end="18:40"):
 
 class PilotDay(SessionEngine):
     """Активная модель. Тариф, доступный объём, лоты и расчёты общие с М4."""
+    entry_hours = 24
+
     def log(self, kind, symbol, reason, **details):
         super().log(kind, symbol, reason, time=self.moment, **details)
 
@@ -107,7 +109,7 @@ class PilotDay(SessionEngine):
             eligible = max(eligible, wait)
         order = Order(action="buy" if entering else "sell", source=f"{rule}/{self.day}/{symbol}",
                       reason="Вход М3" if entering else "Выход М3", ready=ready, eligible=eligible,
-                      expires=ready+timedelta(days=1) if entering else None, priority=0,
+                      expires=ready+timedelta(hours=self.entry_hours) if entering else None, priority=0,
                       stop=grid(close*D("0.96"), TICK) if entering else None)
         self.a.orders[symbol] = [order]
         self.log("decision",symbol,order.reason,source=order.source,stop=order.stop,signal_close=close,
@@ -171,7 +173,9 @@ def passive(case, dates, prices, symbols, mode, lag):
     return result
 
 
-def simulate_trial(study, rules, schedule, trial, policy, capital, symbols):
+def simulate_trial(study, rules, schedule, trial, policy, capital, symbols, *, entry_hours=24):
+    if entry_hours not in (24, 48, 72):
+        raise ValueError("Неизвестный срок входа")
     prices = {s:{r["date"]:D(str(r["close"])) for r in study.daily[s]} for s in symbols}
     case = Scenario(capital=capital, policy=policy, sessions=schedule)
     lag = trial.profile=="lag"
@@ -187,7 +191,9 @@ def simulate_trial(study, rules, schedule, trial, policy, capital, symbols):
         states = {s:rules[s,trial.rule,profile][day] for s in symbols}
         tape = {s:study.tapes[s][day] for s in symbols} if session.main else {}
         marks = {s:prices[s][day] for s in symbols}
-        closed = PilotDay(case,account,session).process(states,marks,tape,trial.rule,wait)
+        engine = PilotDay(case,account,session)
+        engine.entry_hours = entry_hours
+        closed = engine.process(states,marks,tape,trial.rule,wait)
         summary = closed.summary
         events = []
         for e in closed.events:

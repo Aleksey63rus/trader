@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.m5_extension %}
+      <div class="section">
+        <a href="/m5">Срок входа и семь акций · М5</a>
+        <p class="muted">Сравнение 24, 48 и 72 часов, история с 2015 года и накопление новых сессий.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.pilot %}
       <div class="section">
         <a href="/pilot">Сравнение стратегий · М5</a>

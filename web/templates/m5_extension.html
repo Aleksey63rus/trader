@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Срок входа и история семи акций</title>
+<style>{{ css|safe }}
+html{scroll-padding-top:15px}
+body{padding-bottom:28px}
+.filters{justify-content:start;gap:18px;margin:12px 0 16px}
+.filters label{min-width:200px}
+.filters select{font-weight:600}
+.tabs{overflow-x:auto;gap:24px;margin:0}
+.tabs button{white-space:nowrap}
+.tabs button:focus-visible{outline-offset:-3px}
+td,th{padding:9px 10px}
+table{font-size:14px}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}
+td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+.active td{background:#edf8f6}
+.active td:first-child{box-shadow:inset 3px 0 var(--sea)}
+h2{line-height:1.3}
+h3{margin-bottom:10px}
+main section[hidden]{display:none}
+.plot{display:inline-block;position:relative;width:108px;background:linear-gradient(to right,#eef2f5 49.55%,#9aa8b1 49.55% 50.45%,#eef2f5 50.45%);height:14px;vertical-align:middle}
+.plot i{position:absolute;top:2px;height:10px;background:var(--sea)}
+.plot .loss{background:#bd573e}
+.ticker{padding:3px 10px;font-size:14px}
+.fill{display:inline-block;vertical-align:middle;margin:0 0 0 10px;height:8px;background:#e0e9ef;width:108px;border-radius:2px;overflow:hidden}
+.fill i{display:block;background:var(--sea);height:100%}
+.list{display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--sea)}
+.outline{margin:16px 0 0;border-top:1px solid var(--edge);padding:13px 0 0}
+.checks label{margin-top:8px;color:var(--ink)}
+small{display:block;margin-top:5px}
+details p,footer{font-size:14px}
+#archive .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+progress{width:100%;height:13px;accent-color:var(--sea)}
+code{overflow-wrap:anywhere}
+@media(max-width:720px){
+ header .wrap,nav{font-size:14px;gap:12px}
+ .tabs{gap:14px}
+ .filters{gap:10px}
+ .filters label{min-width:128px;flex:auto}
+ #archive .grid{grid-template-columns:1fr}
+ #terms td,#terms th{padding:9px 7px}
+ .scroll table td:first-child,.scroll table th:first-child{background:white;position:sticky;left:0;z-index:1}
+ .scroll table .active td:first-child{background:#edf8f6}
+ .plot{width:54px}
+}
+@media print{.tabs,header,.filters,footer{display:none}main section[hidden]{display:block!important}.scroll{overflow:visible}table{font-size:10px}.panel{break-inside:avoid}td,th{padding:4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><strong>INVESTOR <span> / &nbsp; М5</span></strong>
+{% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}
+<nav><a href="/">Главная</a><a href="/pilot">Принятый пилот</a><a href="/scan">Стратегии М3</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>Срок входа и история семи акций</h1>
+<p>Мосбиржа · TQBR · изученные данные по 26 декабря 2026 года</p></div>
+<span class="pill">Учебная проверка · без допуска</span></div>
+<div class="tabs" aria-label="Разделы М5" role="group">
+<button data-page="expiry" aria-pressed="true">Срок входа</button>
+<button data-page="stocks" aria-pressed="false">Семь акций</button>
+<button data-page="history" aria-pressed="false">История</button>
+<button data-page="archive" aria-pressed="false">Новые сессии</button>
+</div>
+<noscript>Для сравнения вариантов включите JavaScript. Внизу доступны исходные ведомости CSV.</noscript>
+<section id="expiry" class="panel">
+<div class="row"><h2>Что изменится, если дольше ждать открытия</h2><span class="sub">7 августа — 26 декабря 2026 · 134 даты</span></div>
+<div class="filters row">
+<label>Состав<select id="universe"><option value="SBER+GAZP">SBER и GAZP</option><option>SBER</option><option>GAZP</option></select></label>
+<label>Расходы<select id="cost"><option value="base">Обычные</option><option value="cost">Удвоенные</option></select></label>
+<div class="stretch"></div><div id="benchmark" class="sub"></div>
+</div>
+<div class="note" id="conclusion" aria-live="polite"></div>
+<div class="scroll"><table id="terms"><thead><tr><th>Правило</th><th>Срок</th><th>Покупок</th><th>Истекло</th><th>Доходность</th><th>Убыток / прибыль</th><th>К 24 ч, п. п.</th><th>Просадка</th><th>Затраты, ₽</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Каждая строка — отдельный счёт с 100 000 ₽. Доходность после издержек за весь период. Просадка по дневным закрытиям. Нулевая доходность при отсутствии покупок означает, что деньги остались на счёте.</p>
+<div class="outline">
+<div class="row"><h2>Разбор сделок</h2><label>Правило для сравнения<select id="rule"><option value="channel">Канал 20/10</option><option value="momentum">Инерция 126</option><option value="average">Средние 50/200</option></select></label></div>
+<div id="explain" class="sub"></div>
+<div class="scroll"><table id="moves"><thead><tr><th>Сигнал</th><th>Бумага</th><th>Покупка</th><th>Ожидание</th><th>Выход</th><th>Результат, ₽</th><th>24 ч</th><th>48 ч</th><th>72 ч</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Показаны покупки при сроке 72 часа. Суммы учитывают весь срок позиции и обе стороны сделки. Изменение суммы одной позиции может повлиять на размер следующей.</p>
+<details><summary>Две части периода и неопределённость</summary><div class="scroll"><table id="intervals"><thead><tr><th>Срок</th><th>Авг–сен</th><th>Окт–дек</th><th>Годовая разница с 24 ч</th><th>Нижняя граница</th><th>С удержанием</th><th>Нижняя граница</th></tr></thead><tbody></tbody></table></div>
+<p>Разности и границы в процентных пунктах за год. Порог для обеих нижних границ выше 2 п. п. при просадке не больше базы. Односторонняя граница 95%, 10 000 парных выборок круговых блоков по 20 изменений с поправкой на {{report.tests}} сравнений. В истории лишь шесть полных блоков, независимость не установлена. Для 24 часов сравнение с собой опущено.</p></details>
+<details><summary>Условия М4 и ограничения</summary><p>Срок отсчитывается от 00:00 МСК после дневного сигнала. На решение заложено 15 минут. Вход при первом основном открытии в 10:00, если срок ещё действует. Защита на 4% ниже закрытия сигнала с округлением вниз до шага. Выход заменяет ожидающий вход. Вне 10:00–18:39 защита не исполняется.</p>
+<p>Комиссия 0,05% на сторону и два шага цены, в дорогом варианте оба значения удвоены. Учебный предел 10% объёма 09:49. Позиция до 20% капитала, риск до 1% на сделку и 3% суммарно. Шаг 0,01 ₽, лот SBER 1, GAZP условно 10. Без налогов и процентов на деньги. История лотов, ценовых коридоров и выплат неполна. Удержание покупает бумаги поровну без перебалансировки или одну на весь доступный бюджет, риск отличается.</p></details>
+</div></section>
+<section id="stocks" class="panel" hidden>
+<h2>Какие бумаги можно изучать дальше</h2>
+<p>Все семь прошли сверку дневных свечей. Для пяти кандидатов требуется восстановить условия торгов и выплаты. Список выбран сегодня, выбывшие бумаги в нём не представлены.</p>
+<div class="scroll"><table id="assets"><thead><tr><th>Акция</th><th>Роль</th><th>Дней D</th><th>Сверено заново¹</th><th>Лот сейчас</th><th>Шаг, ₽</th><th>Оборот², млн ₽</th><th>Есть 09:49</th><th>Есть 10:00</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">¹ Заменённые локальные D по результатам проверки минут. Дополнительно восстановлены четыре отсутствовавших D на каждую из пяти акций. ² Медиана 20 предыдущих торговых дней перед последней основной сессией. Размер лота и шаг получены при сборе, к прошлым датам не применялись.</p>
+<p class="note">У NVTK на четыре свечи меньше. Торги по этой бумаге не проводились в выходные <a href="https://www.moex.com/n89804">26–27 апреля</a> и <a href="https://www.moex.com/n94157">4–5 октября 2025 года</a>. Эти даты исключены из ожидаемых.</p>
+<div class="outline"><h2 id="assetName"></h2><p id="card"></p>
+<div class="scroll"><table id="annual"><thead><tr><th>Год</th><th>Дней D</th><th>Торговых дней</th><th>Выходные</th><th>09:49</th><th>10:00</th><th>Доступен вход</th><th>Все 520 минут</th><th>Разрывы от 5%</th></tr></thead><tbody></tbody></table></div>
+<details><summary id="eventTitle">Корпоративные события</summary><div class="scroll"><table id="events"><thead><tr><th>Дата</th><th>Основание</th><th>Значение</th><th>Источник</th></tr></thead><tbody></tbody></table></div>
+<p>Список частичный. Для НЛМК отмечены даты объявления. Для дивидендов НОВАТЭКа за год показан остаток после промежуточной выплаты. Расчётную дату без дивиденда и фактическое зачисление не выводим из дня реестра. Несколько выплат могут относиться к одной дате.</p></details>
+</div></section>
+<section id="history" class="panel" hidden>
+<h2>Глубина совместной истории</h2>
+<p>С января 2015 по 26 декабря 2026 года. В счётчик общей даты входят только дни, когда торговались все семь бумаг.</p>
+<div id="totals" class="grid"></div>
+<div class="scroll"><table id="periods"><thead><tr><th>Период</th><th>Общих дней</th><th>Доступно открытие у всех</th><th>В том числе с 520 минутами у всех</th></tr></thead><tbody></tbody></table></div>
+<p class="warn">Отсутствие свечи может означать отсутствие сделок. Восстановить по ней срабатывание защиты нельзя. До 22 июня 2020 года использован сводный код 3 как приближение дня торгов, далее код 1. Выходные с кодом 5 учитываются в D отдельно.</p>
+<p>Для оценки доступности нужны 200 корректных предыдущих D, медиана оборота предыдущих 20 дней от 100 млн ₽, ненулевой объём в 09:49 и открытие в 10:00. После длительной остановки прогрев начинается заново. Сессии с нулём сделок не заменяются свечами.</p>
+<details><summary>Почему не всегда есть объём в 09:49</summary>
+{% set pre = report.history.pre_status %}
+<p>Единица счёта — одна акция за торговый день. Из {{report.history.total.main}} наблюдений {{pre.observed}} содержат нужную минуту. Ещё {{pre.before_start}} приходятся на период до <a href="https://www.moex.com/n38437">начала утренних торгов</a> и {{pre.before_restart}} — на отрезок с 28 февраля 2022 года до <a href="https://www.moex.com/n77166">возобновления 27 января 2025 года</a>.</p>
+<p>Биржа отдельно ограничила {{pre.morning_closed}} утренних сессий для отдельных бумаг <a href="https://www.moex.com/n92068">в июле</a>, <a href="https://www.moex.com/n94157">в октябре 2025 года</a> и <a href="https://www.moex.com/n96731?nt=111">в январе 2026 года</a>. Осталось {{pre.unconfirmed}} случаев без подтверждённой причины.</p>
+</details>
+<div class="outline"><h2>Сколько сигналов дожило до доступного открытия</h2>
+<div class="row filters"><label>Акция<select id="instrument"><option value="all">Все семь</option>{% for s in symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Правило<select id="screenRule"><option value="all">Все правила</option><option value="channel">Канал</option><option value="momentum">Инерция</option><option value="average">Средние</option></select></label></div>
+<div class="scroll"><table id="availability"><thead><tr><th>Срок</th><th>Входов М3</th><th>Доступно</th><th>Истекло</th><th>Нет минуты</th><th>Прогрев / оборот</th><th>Отменено</th><th>Без исхода</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">Считаются переходы правил по исходным ценам до ограничений М4. Повторы одной даты у разных бумаг и правил возможны. Само открытие ещё не означает сделку. Сплошная доходность за 12 лет не рассчитана.</p></div>
+</section>
+<section id="archive" class="panel" hidden>
+<h2>Независимая проверка</h2><p>Граница разработки — 26.12.2026. В отдельном архиве {{progress.days}} календарных дат. Последнее поступление за {{progress.latest or '—'}}. Подтверждено {{progress.instruments}} наблюдений по бумагам.</p>
+<div class="grid">{% for part in progress.parts %}<div class="stat"><span>{{['Первая проверка','Вторая проверка','Закрытый участок М8'][loop.index0]}}</span><b>{{part.count}} / {{part.size}}</b><progress aria-label="Участок {{loop.index}}" max="{{part.size}}" value="{{part.count}}"></progress></div>{% endfor %}</div>
+<div class="warn">Суббота 26 декабря уже изучена и связана с торговым днём 28 декабря. Обе выходные сессии и 28 декабря не увеличивают счётчик. Самое раннее возможное пополнение — после закрытия 29 декабря.</div>
+<p>Считаются общие основные сессии SBER и GAZP. Нужны согласованные D и минуты, метка 09:49, все 520 минут с 10:00 до 18:39 и получение до 10:00 следующего дня. Пять кандидатов сохраняются отдельно от критерия допуска. Поздних и неполных дат — {{progress.excluded}}. Исправлений — {{progress.revisions}}, спорных дат пары — {{progress.conflicts}}.</p>
+<p>Сбор подключён к ночному обновлению в 02:00 МСК на этом ПК. Новые котировки и расчёты скрыты. Достижение планового объёма требует проверки границ и доступности информации. Итоговый участок остаётся закрытым до М8.</p>
+{% if offline %}<p class="sub">Счётчики зафиксированы при выпуске этой ведомости.</p>{% endif %}
+</section>
+<details class="panel"><summary>Ведомости CSV и проверка расчётов</summary>
+<div class="list">{% for file, label in files.items() %}<a download="{{file}}" href="{{'../' if offline else '/m5/export/'}}{{file}}">{{label}}</a>{% endfor %}</div>
+<p>{{report.controls}} контрольных запусков полностью совпали с принятым пилотом. Сверено {{report.balances}} дневных балансов и {{report.verification.fills}} исполнений, из них защитных — {{report.verification.protective}}. Протокол записан {{report.saved[:19]|replace('T',' ')}} МСК. Всего попыток — {{report.attempts}}.</p>
+<p>Отпечаток протокола <code>{{report.protocol}}</code></p><p>Отпечаток отчёта <code>{{proof}}</code></p>
+<div class="outline checks"><strong>Самопроверка при приёмке</strong>
+{% for item in ['Сравнить 24 и 72 часа для канала и инерции','Переключить расходы и состав бумаг','Открыть историю ROSN и события NVTK','Проверить причины пропусков и счётчик новых сессий'] %}
+<label><input type="checkbox"> {{item}}</label>{% endfor %}
+<small>Отметки временные. Они не меняют статус приёмки.</small></div>
+</details>
+<footer>Investor · Историческая учебная проверка. Рабочий срок 24 часа сохранён. Торговые поручения не создаются.</footer>
+</main>
+<script type="application/json" id="data">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body>
+</html>

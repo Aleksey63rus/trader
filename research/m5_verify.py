@@ -1,7 +1,7 @@
 """Повторная проверка опубликованных исполнений по исходным D и 1M без симулятора."""
 from collections import Counter
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal as D, ROUND_CEILING
 import json
 
@@ -12,7 +12,7 @@ from scenario_journal import ledger
 from web.routers.pilot import load_report, render
 
 
-def check_symbol(db, symbol, results):
+def check_symbol(db, symbol, results, *, expiry=False):
     counts = Counter()
     lot = 1 if symbol == "SBER" else 10
     for key,item in results.items():
@@ -52,7 +52,11 @@ def check_symbol(db, symbol, results):
                     raise ValueError(f"Цена или лот {key} {day}")
                 if buy and item["rule"] != "hold":
                     issued = date.fromisoformat(event["source"].split("/")[1])
-                    if date.fromisoformat(day)-issued != timedelta(days=1) or ref<=levels[event["source"]]:
+                    ready = datetime.combine(issued + timedelta(days=1), datetime.min.time())
+                    hours = item["hours"] if expiry else 24
+                    age = datetime.fromisoformat(day + "T" + tag) - ready
+                    if (hours not in (24, 48, 72) or not timedelta(minutes=15) < age < timedelta(hours=hours)
+                            or ref <= levels[event["source"]]):
                         raise ValueError(f"Недоступный вход {key} {day}")
                 fee = (price*lot*D("0.0005")*factor).quantize(D("0.01"),rounding=ROUND_CEILING)
                 if fee*(quantity//lot) != D(event["fee"]):

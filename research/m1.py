@@ -25,9 +25,9 @@ def save(path, data):
         out.write(data)
 
 
-def table(path, rows):
+def csv_bytes(rows):
     if not rows:
-        return
+        return b""
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
     writer.writeheader()
@@ -40,7 +40,12 @@ def table(path, rows):
                 value = "'" + value
             values[k] = value
         writer.writerow(values)
-    save(path, stream.getvalue().encode("utf-8-sig"))
+    return stream.getvalue().encode("utf-8-sig")
+
+
+def table(path, rows):
+    if rows:
+        save(path, csv_bytes(rows))
 
 
 def export(book, report, dest):

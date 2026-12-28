@@ -134,6 +134,22 @@ def refresh_all(*, till: str, slot: str, start_from: str | None = None, symbols:
     return summary
 
 
+def forward_after_night(args) -> None:
+    """Отдельный сбор М5 только на ПК с включённым архивом новых сессий."""
+    if args.slot != "night" or args.symbols or args.start_from or args.till:
+        return
+    folder = ROOT / "data" / "journals" / "m5" / "forward"
+    if not (folder / "enabled.json").is_file():
+        return
+    try:
+        from market_data.m5_forward import collect
+        result = collect(folder)
+        print(json.dumps({"m5_archive": result}, ensure_ascii=False), flush=True)
+    except Exception as exc:
+        # Сбой отдельной выгрузки не меняет статус обновления графиков.
+        print(json.dumps({"m5_archive_error": type(exc).__name__}), flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Забор свечей Мосбиржи")
     parser.add_argument("--slot", choices=sorted(SLOTS), default="manual")
@@ -155,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         summary = refresh_all(till=till, slot=args.slot, start_from=args.start_from, symbols=symbols)
     finally:
         _unlock(handle)
+    forward_after_night(args)
     print(json.dumps(summary, ensure_ascii=False), flush=True)
     return 1 if summary["failed"] else 0
 

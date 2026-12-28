@@ -47,7 +47,7 @@ th,td{padding:9px 10px}
 <header><div class="wrap row">
   <strong>INVESTOR <span> / &nbsp; М5</span></strong>
   {% if offline %}<span>Автономная ведомость</span>{% else %}
-  <nav><a href="/">Главная</a><a href="/portfolio">Портфель М4</a><a href="/portfolio/data">Данные</a><a href="/scan">Стратегии М3</a></nav>{% endif %}
+  <nav><a href="/">Главная</a>{% if extension %}<a href="/m5">Продолжение М5</a>{% endif %}<a href="/portfolio">Портфель М4</a><a href="/portfolio/data">Данные</a><a href="/scan">Стратегии М3</a></nav>{% endif %}
 </div></header>
 <main class="wrap">
   <div class="intro row">

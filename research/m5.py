@@ -94,8 +94,7 @@ def run(output=OUTPUT, book=BOOK):
                       attempts=len(attempts),tests=tests,verified=len(study.days)*len(results)))
 
 
-def exports(dest,report):
-    save(dest / "report.json",encode(report))
+def statements(report):
     daily,actions,summary = [],[],[]
     for key,item in report["results"].items():
         summary.append(dict(trial=key,**item["metrics"],delta=item.get("delta"),
@@ -110,7 +109,12 @@ def exports(dest,report):
                                     stop=move.get("stop"),risk=move.get("risk"),
                                     pnl=D(move["pnl"]) if move.get("pnl") else None,
                                     settles=move.get("settles")))
-    for name,rows in (("summary",summary),("daily",daily),("events",actions)):
+    return {"summary": summary, "daily": daily, "events": actions}
+
+
+def exports(dest,report):
+    save(dest / "report.json",encode(report))
+    for name,rows in statements(report).items():
         table(dest / (name+".csv"),rows)
 
 
