@@ -61,9 +61,9 @@ details{margin-top:14px}
 <header><div class="wrap row">
 <strong>INVESTOR <span> / &nbsp; М5</span></strong>
 {% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}
-<nav><a href="/">Главная</a><a href="/m5">Срок входа</a><a href="/m5#archive">Новые сессии</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
+<nav><a href="/">Главная</a><a href="/multi">М6–М8</a><a href="/m5">Срок входа</a><a href="/m5#archive">Новые сессии</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
 </div></header>
-<main class="wrap">
+<main class="wrap">{% if not offline %}<p class="note">М5 принят 28.12.2026. В этой версии вход фиксирован в 10:00. <a href="/multi#hours">Изменения расписания и расширенная проверка защиты</a></p>{% endif %}
 <div class="intro row"><div><h1>Семь акций и портфель</h1><p>Мосбиржа · изученная история до 26 декабря 2026 года · 100 000 ₽ на каждый счёт</p></div>
 <span class="pill">Учебный расчёт · без допуска</span></div>
 <div class="tabs" role="group" aria-label="Разделы проверки">

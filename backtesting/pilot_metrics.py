@@ -48,11 +48,16 @@ def drawdown(curve):
 def outcomes(curve):
     completed, partial = [], {}
     for row in curve:
+        # Один выход может исполниться частями в разные минуты одного дня.
+        # Дневной остаток известен только после последней части.
+        sold = {}
         for e in row["events"]:
             if e["kind"] != "sell":
                 continue
             symbol = e["symbol"]
             partial[symbol] = partial.get(symbol,D(0)) + e["pnl"]
+            sold[symbol] = None
+        for symbol in sold:
             if symbol not in row["shares"]:
                 completed.append(partial.pop(symbol))
     return completed

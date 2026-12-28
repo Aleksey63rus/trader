@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Стратегии и общий портфель</title>
+<style>{{css|safe}}
+header a{text-decoration:none;font-size:15px}
+header a:hover{text-decoration:underline}
+.tabs{flex-wrap:wrap;gap:0 24px}
+.tabs button{padding:10px 0}
+.panel{margin-top:14px}
+th,td{white-space:nowrap;text-align:right}
+td:first-child,th:first-child{text-align:left}
+tr.focus{background:#eaf6f3;font-weight:600}
+td:first-child{position:sticky;left:0;background:white}
+.focus td:first-child{background:#eaf6f3}
+.grid{gap:8px}
+.stat{padding:10px 14px;border-left:3px solid var(--edge)}
+.stat b{font-size:clamp(18px,2vw,24px);display:block}
+#chart{width:100%;height:264px;display:block;touch-action:pan-y}
+#values{font-size:14px;justify-content:flex-start;gap:6px 22px;min-height:28px}
+#when{padding:0;margin:6px 0;width:100%;cursor:pointer}
+#sections{margin:0 0 10px}
+.timeline{display:grid;grid-template-columns:114px 1fr auto;gap:8px 15px;align-items:baseline;padding:11px 0;border-top:1px solid var(--edge)}
+.timeline a,.links a{color:var(--sea)}
+.timeline time{font-weight:600}
+.links{display:flex;gap:14px 24px;flex-wrap:wrap;margin-top:16px}
+details{padding:10px 0}
+code{overflow-wrap:anywhere}
+.eyebrow{color:var(--sea);font-size:14px;font-weight:600;letter-spacing:.5px;margin:0 0 8px}
+@media(max-width:700px){.timeline{grid-template-columns:1fr auto}.timeline span{grid-row:2;grid-column:1/3}.panel{padding:14px 12px}.tabs{gap:0 18px}.tabs button{font-size:15px}.stat{padding:5px 8px}#chart{height:211px}.intro{margin:20px 0 8px}#values{gap:5px 12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><strong>INVESTOR <span> / &nbsp; М6–М8</span></strong>
+{% if offline %}<span>Автономный отчёт · 28.12.2026</span>{% else %}<nav><a href="/">Главная</a><a href="/m5/seven">Принятый М5</a><a href="/portfolio">Риск М4</a><a href="/scan">Правила М3</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><div class="eyebrow">СЕМЬ АКЦИЙ МОСБИРЖИ · ИССЛЕДОВАНИЕ</div>
+<h1>Стратегии и общий портфель</h1>
+<p>Старт каждого счёта 100 000 ₽ · Изученные даты по 26 декабря 2026 года</p></div>
+<label id="pick">Период расчёта<select id="period"><option value="B">Февраль 2023 — декабрь 2026</option><option value="A">Февраль 2017 — декабрь 2021</option><option value="shift">После 14 сентября 2026</option></select></label></div>
+<nav class="tabs" id="sections" aria-label="Разделы исследования">
+<button data-id="ideas">М6 · Стратегии</button><button data-id="portfolio">М7 · Портфель</button>
+<button data-id="market">М8 · Контекст</button><button data-id="hours">Время торгов</button><button data-id="audit">Сверка и CSV</button>
+</nav>
+<section class="panel" id="summary">
+<div class="row"><h2 id="heading"></h2><span class="sub" id="span"></span></div>
+<div class="grid" id="indicators"></div>
+<canvas id="chart" aria-label="График стоимости портфелей в рублях. Выбор даты доступен ползунком."></canvas>
+<input id="when" type="range" aria-label="Дата оценки" min="0" step="1">
+<div class="row" id="values"></div>
+<p class="note" id="conclusion"></p>
+<p class="sub">Накопленная доходность после расходов с дивидендными правами до налогов. Пунктир показывает исходные 100 000 ₽. Периоды пересекаются.</p>
+</section>
+<section id="ideas" class="panel">
+<h2>Пять правил по отдельности</h2>
+<div class="scroll"><table id="individual"></table></div>
+<p>Возврат к среднему требует выхода вниз и возврата в диапазон. Относительная сила выбирает тройку по полной доходности за 63 изменения дневной цены. Окна и условия зафиксированы до расчёта.</p>
+<h3>Как менялся результат по годам</h3><div class="scroll"><table id="years"></table></div>
+<p class="sub">Здесь каждый год начинается с чистого счёта. 2017 и 2023 годы начинаются в феврале. В 2022 году денежные расчёты исключены. 2026 год заканчивается 26 декабря.</p>
+<h3>Ежемесячный отбор</h3><p id="rankNote"></p><div id="monthly"><label>Дата отбора<select id="month"></select></label><p id="picked"></p></div>
+<p class="sub">Диагностика сравнивает равные доли трёх лидеров и всей доступной группы до следующего отбора, без затрат. В денежных расчётах выше действуют лимиты и расходы М4.</p>
+</section>
+<section id="portfolio" class="panel" hidden>
+<h2>Что меняет объединение</h2><div class="scroll"><table id="blend"></table></div>
+<p id="owners" class="note"></p>
+<h3>Связь стратегий</h3><div class="scroll"><table id="pairs"></table></div>
+<p class="sub">Корреляция дневных изменений счёта после затрат. Общие убытки показаны в днях. Стресс — падение равновзвешенной корзины минимум на 2%.</p>
+<h3>Проверка решения по SBER</h3>
+<p>Три трендовых правила запрашивают по 10 лотов. Общий предел 8 лотов. Один сигнал продублирован.</p>
+<div class="scroll"><table id="checks"></table></div>
+<p>Учебный пример расчёта разницы. В историческом портфеле сохраняется запрет М4 на докупку. Оборот новых покупок ограничен 30% капитала в день.</p>
+<h3>Ограничения и устойчивость</h3><div class="scroll"><table id="limits"></table></div>
+<p class="sub">Изменяем по одному условию в общем портфеле. При просадке от 10% и закрытии всех позиций счёт может остаться в деньгах до конца участка.</p>
+</section>
+<section id="market" class="panel" hidden>
+<h2>Режим рынка и риск новых позиций</h2>
+<div class="scroll"><table id="filters"></table></div>
+<p id="regime"></p>
+<label>День оценки IMOEX2<select id="date"></select></label><p class="note" id="state"></p>
+<p>Если IMOEX2 ниже средней за 60 дней или дневная волатильность за 20 изменений достигла 2%, бюджет новой позиции сокращается вдвое. Для неизвестного контекста сохраняется исходное правило. Проверка не влияет на рабочие сигналы.</p>
+<h3>МС-5 · Волны Эллиотта</h3>
+<p class="warn">Оценка недоступна. К границе исследуемого периода было сохранено {{report.te}} фактических карт. Более поздние реконструкции исключены. Волны не меняют размер и допуск позиции.</p>
+</section>
+<section id="hours" class="panel" hidden>
+<h2>Когда менялись торги акциями</h2>
+<p>Московское время · Основные изменения режима Т+ для акций. Тип дня по данным ISS важнее календарного дня недели.</p>
+<p class="note">С 14 сентября 2026 года отметка 09:49 в обычный торговый день уже относится к основной сессии. В принятом М5 вход в 10:00 остался фиксированным.</p>
+<h3>Вход в 10:00 и в 09:00</h3><p>Отдельный старт 14.09.2026 с 100 000 ₽. До 26.12.2026 у каждого варианта собственный счёт.</p>
+<div class="scroll"><table id="clock"></table></div>
+<p id="hoursNote"></p>
+<p class="sub">В варианте 09:00 удержание купило только шесть из семи бумаг. При более раннем входе меняются цена и доступный лимит по 20 прошлым минутам 09:00. Эти результаты не обосновывают постоянный перенос входа.</p>
+<h3>Хронология и сообщения Мосбиржи</h3>
+{% for day,line,ref in report.changes %}<div class="timeline"><time>{{day[8:]}}.{{day[5:7]}}.{{day[:4]}}</time><span>{{line}}</span><a target="_blank" rel="noopener" href="{{ref if ref.startswith('https://') else 'https://www.moex.com/'+ref}}">Источник ↗</a></div>{% endfor %}
+<p class="sub">У отдельных бумаг возможны ограничения. Дата 07.11.2024 относится к разовому сбою. Торги выходного дня учитываются при оценке дневных данных, заявки там не исполняются.</p>
+</section>
+<section id="audit" class="panel" hidden>
+<h2>Как проверить расчёт</h2>
+<div class="grid" id="counts"></div>
+<p>Проверены все исполнения по исходным минутам. {{report.above}} превысили 10% фактического объёма своей минуты, в том числе повторы между вариантами. Исполнений больше всего объёма минуты — {{report.impossible}}. Плановый лимит использует только прошлые данные.</p>
+<p>В журнале {{report.attempts}} попыток. Исправлены передача начислений в журнал и подсчёт частичных продаж одной позиции. Повторный прогон сверяет все дневные остатки и вклад каждой модели.</p>
+<h3>Порог преимущества</h3>
+<p>Для каждого длинного периода нужна нижняя граница прироста больше 2 п. п. в год при просадке не выше ориентира. Использовано 10 000 парных повторов блоками по 20 изменений и поправка на {{report.tests}} сравнений. Оценка крайнего хвоста приблизительна.</p>
+<div class="scroll"><table id="paired"></table></div>
+<p class="warn">Ни одно добавление не прошло порог на обоих участках. Независимая выборка не открывалась. Реальные операции отключены.</p>
+<h3>Восемь таблиц</h3><div class="links">{% for file,label in files.items() %}<a download="{{file}}" href="{{'../' if offline else '/multi/files/'}}{{file}}">{{label}}</a>{% endfor %}</div>
+<details><summary>Условия и контрольные суммы</summary>
+<p>Вход в 10:00 МСК, срок 24 часа с полуночи после сигнала. Стоп на 4% ниже закрытия. Комиссия 0,05% и два шага цены на сторону. В группе до 30% капитала, до трёх позиций, до 1% риска на сделку и 3% всего. Дивидендные права не реинвестируются. Список семи бумаг современный. Реальные поступления и полнота корпоративных событий подтверждены частично.</p>
+<p>Регистрация <code>{{report.registration}}</code></p><p>Выпуск <code>{{proof}}</code></p></details>
+</section>
+<footer>М5 принят 28.12.2026 · Исследовательские расчёты на ранее изученных данных · Допуска к торговле нет</footer>
+</main>
+<script type="application/json" id="lab">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body></html>

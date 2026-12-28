@@ -146,9 +146,15 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.multi %}
+      <div class="section">
+        <a href="/multi">Стратегии и общий портфель · М6–М8</a>
+        <p class="muted">Возврат к среднему, относительная сила, общий риск и состояние рынка. <a href="/multi#hours">Расписание Мосбиржи по датам</a>.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.seven %}
       <div class="section">
-        <a href="/m5/seven">Семь акций и портфель · М5</a>
+        <a href="/m5/seven">Семь акций и портфель · М5 принят</a>
         <p class="muted">Проверка стратегий на двух длинных участках, доступный объём и дивидендные права.</p>
       </div>
       {% endif %}

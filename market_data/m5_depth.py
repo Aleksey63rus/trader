@@ -15,14 +15,14 @@ ACCEPTED = "ac0657808ecc14e42fe9c6912e83e9947682b2634731ac4a2a83bbea15dbefdf"
 SCALE = 10000
 
 
-def primary_tape(day, records):
+def primary_tape(day, records, *, start="10:00", end="18:40"):
     """Для любого фиксированного стопа первое касание бывает только при новом минимуме."""
     grid = lot = count = 0
     lows, openings = [], {}
     last, floor = None, None
     for stamp, op, hi, lo, cl, volume, value in records:
         tag = stamp[11:16]
-        if stamp[:10] != day or not "10:00" <= tag <= "18:39" or stamp[16:] != ":00" or (last and tag <= last):
+        if stamp[:10] != day or not start <= tag < end or stamp[16:] != ":00" or (last and tag <= last):
             raise ValueError(f"Нарушен порядок минут {day}")
         if not (0 < lo <= min(op,cl) <= max(op,cl) <= hi and volume > 0 and int(volume) == volume and value > 0):
             raise ValueError(f"Не подтверждена минута {stamp}")
@@ -32,7 +32,7 @@ def primary_tape(day, records):
         count += 1
         grid = gcd(grid, *values)
         lot = gcd(lot, int(volume))
-        if tag in ("10:00","10:15"):
+        if tag in (start,"10:00","10:15"):
             openings[tag] = [values[0], int(volume)]
         if floor is None or lo < floor:
             floor = lo

@@ -56,7 +56,7 @@ code{overflow-wrap:anywhere}
 {% if offline %}<span>Автономная ведомость · 28.12.2026</span>{% else %}
 <nav><a href="/">Главная</a>{% if seven %}<a href="/m5/seven">Семь акций и портфель</a>{% endif %}<a href="/pilot">Принятый пилот</a><a href="/scan">Стратегии М3</a><a href="/portfolio">Портфель М4</a></nav>{% endif %}
 </div></header>
-<main class="wrap">
+<main class="wrap">{% if not offline %}<p class="note">М5 принят 28.12.2026. Независимая проверка пока не завершена. <a href="/multi#hours">Изменения расписания и М6–М8</a></p>{% endif %}
 <div class="intro row"><div><h1>Срок входа и история семи акций</h1>
 <p>Мосбиржа · TQBR · изученные данные по 26 декабря 2026 года</p></div>
 <span class="pill">Учебная проверка · без допуска</span></div>
