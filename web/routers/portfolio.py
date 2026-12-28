@@ -109,7 +109,7 @@ def samples() -> dict:
 def render(data, *, offline=False):
     static = Path(__file__).resolve().parents[1] / "static"
     return templates.get_template("portfolio.html").render(
-        data=data, offline=offline, coverage=not offline,
+        data=data, offline=offline, coverage=not offline, pilot=not offline,
         css=(static / "portfolio.css").read_text(encoding="utf8") if offline else "",
         js=(static / "portfolio.js").read_text(encoding="utf8") if offline else "")
 

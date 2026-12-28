@@ -56,6 +56,7 @@ from web.routers.m1 import router as market_data_router
 from web.routers.journal import router as journal_router
 from web.routers.trends import router as trend_router
 from web.routers.portfolio import router as portfolio_router
+from web.routers.pilot import router as pilot_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -155,6 +156,8 @@ app.include_router(trend_router)
 app.state.trends = True
 app.include_router(portfolio_router)
 app.state.portfolio_lab = True
+app.include_router(pilot_router)
+app.state.pilot = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

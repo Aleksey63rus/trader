@@ -395,6 +395,10 @@ class SessionEngine:
             for p in self.a.positions.values():
                 p.stale = True
             self.log("skip", "—", "Сессия за пределами учебного режима")
+        return self.finish()
+
+    def finish(self) -> Day:
+        """Проверка баланса и неизменяемая копия результата на закрытие."""
         a = self.a
         summary = totals(a, a.due(), self.policy)
         a.peak = max(a.peak, summary["equity"])

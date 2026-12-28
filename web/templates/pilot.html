@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Сравнение стратегий М5</title>
+<style>{{ css|safe }}
+.filters{justify-content:flex-start;gap:18px}
+.filters label{flex:1;min-width:190px}
+.filters button{align-self:end}
+.info{font-size:14px}
+.num{text-align:right}
+td b{font-weight:650}
+td.selected{font-weight:650;border-left:4px solid var(--sea)}
+tr.chosen{background:#edf8f6}
+td{white-space:nowrap}
+table{font-size:14px}
+th,td{padding:9px 10px}
+#legend{display:flex;gap:6px 20px;flex-wrap:wrap;margin:12px 0 0}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#plot{width:100%;display:block;touch-action:pan-y}
+#cursor{width:100%;padding:0}
+#plot text{fill:var(--dim);font-family:inherit}
+#readout{min-height:24px;gap:8px 20px;justify-content:flex-start}
+#more{font-size:15px}
+#statement td:nth-child(3){white-space:normal;min-width:160px}
+#reviewList label{display:block;margin:12px 0}
+#reviewList select{width:auto;display:inline-block;margin-right:10px}
+#memo{width:100%;display:block;margin:10px 0}
+.identifier{overflow-wrap:anywhere;font-size:13px}
+#explain{margin-top:10px}
+.summary{font-weight:600}
+.step{margin-top:12px}
+@media(max-width:620px){
+  .filters{gap:8px}
+  .filters label{min-width:100%}
+  .filters button{width:100%}
+  #legend{font-size:13px;gap:4px 12px}
+  #readout{font-size:14px}
+  .panel{padding:13px}
+  .filters select{padding:10px 5px}
+  nav{font-size:13px;gap:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+  <strong>INVESTOR <span> / &nbsp; М5</span></strong>
+  {% if offline %}<span>Автономная ведомость</span>{% else %}
+  <nav><a href="/">Главная</a><a href="/portfolio">Портфель М4</a><a href="/portfolio/data">Данные</a><a href="/scan">Стратегии М3</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+  <div class="intro row">
+    <div><h1>Сравнение стратегий</h1>
+      <p>7 августа — 26 декабря 2026 · 134 даты · 100 основных сессий · Счёт 100 000 ₽</p></div>
+    <span class="pill">Учебный пилот</span>
+  </div>
+  <div class="warn"><b>Период уже изучен в М3.</b> Пилот проверяет механику на исторических ценах. Сделок мало, условия исполнения частично восстановлены. Преимущество стратегий не доказано.</div>
+  <div class="row filters">
+    <label>Состав<select id="universe"><option value="SBER+GAZP">SBER + GAZP</option><option>SBER</option><option>GAZP</option></select></label>
+    <label>Вариант<select id="profile">
+      <option value="base">Базовый · 10:00</option><option value="cost">Двойные расходы</option>
+      <option value="late">Исполнение в 10:15</option><option value="lag">Перенос на сессию</option>
+      <option value="short">Меньшие окна</option><option value="long">Большие окна</option>
+    </select></label>
+    <label>Подробно по стратегии<select id="rule">
+      <option value="channel">Канал Дончиана</option><option value="momentum">Инерция цены</option>
+      <option value="average">Скользящие средние</option></select></label>
+    <button id="export">Скачать данные</button>
+  </div>
+  <section class="panel">
+    <h2>Результаты за период</h2>
+    <div id="scores"></div>
+    <div id="explain" class="info"></div>
+    <p class="info">Издержки уже учтены. «В акциях» — средняя доля акций в стоимости счёта на закрытиях. Удержание покупает на весь доступный бюджет с учётом лотов и объёма. У активных правил есть лимиты риска.</p>
+    <div id="finding" class="note"></div>
+  </section>
+  <section class="panel">
+    <div class="row"><h2>Изменение стоимости счёта</h2><span class="sub">От начальной суммы, %</span></div>
+    <div id="legend"></div>
+    <svg id="plot" role="img" aria-label="Изменение стоимости пяти портфелей по датам"></svg>
+    <input type="range" min="0" max="133" value="133" id="cursor" aria-label="Дата оценки">
+    <div id="readout" class="row"></div>
+  </section>
+  <section class="panel">
+    <div class="row"><h2 id="detail"></h2><span id="outcome" class="pill"></span></div>
+    <div class="grid" id="numbers"></div>
+    <div id="statement"></div>
+    <p class="info" id="closing"></p>
+    <details id="extended"><summary>Подробные показатели и неопределённость</summary><div id="more"></div></details>
+  </section>
+  <section class="panel">
+    <h2>Проверка устойчивости</h2>
+    <p class="info">Меняется одно условие за раз. Таблица относится к выбранному составу портфеля.</p>
+    <div id="stress"></div>
+    <p class="info">Перенос на следующую сессию не продлевает срок действия сигнала. Соседние окна инерции — 113 и 139, средних — 45 и 55 против 200, канала — 18/9 и 22/11.</p>
+  </section>
+  <details class="panel" id="rules"><summary>Условия пилота и ограничения данных</summary>
+    <p>Правила М3 проверены по одному. Первый день служит начальной оценкой. «Держать» не создаёт покупки. Сигнал доступен после полуночи МСК с задержкой 15 минут и действует до следующей полуночи. Срок обязательного выхода не ограничен.</p>
+    <p>В базовом варианте используется открытие минуты 10:00 основной сессии. Защита на 4% ниже закрытия дня сигнала с округлением вниз до шага. Касания проверяются до 18:39 включительно. Если минута открылась ниже защиты, берётся цена открытия. Вне этого периода исполнения нет. Переоценка по закрытиям D, включая выходные.</p>
+    <p>Риск на сделку 1%, на портфель 3%. Лимиты по эмитенту 20%, отрасли 40%, группе 30%. Две бумаги отнесены к разным группам. Порог просадки 10%. Тариф 0,05% за сторону с округлением вверх до копейки за лот. Половина спреда и проскальзывание по одному шагу на сторону.</p>
+    <p><b>Учебные допущения.</b> Лоты SBER и GAZP — 1 и 10 акций. Шаг 0,01 ₽. Исторические значения частично неизвестны. Исторические ценовые коридоры и очередь заявок не восстановлены. Предел объёма за сессию — 10% объёма минуты 09:49. Средства после продажи доступны со следующей общей основной сессии. Налоги и процент на деньги не учтены. На этом участке нет зарегистрированных в М1 выплат и дроблений, история корпоративных действий неполная.</p>
+    <p>Доходность в таблице относится ко всему периоду. Пассивные позиции оценены без условной продажи в конце. Для профилей с изменёнными расходами или временем исполнения применяется соответствующая пассивная база. Шарп рассчитан при ставке 0%. Годовое приведение используется только в диагностике.</p>
+    <p>{{ report.attempts }} записей о попытках М2 · {{ report.verified }} проверенных дневных балансов · {{ report.tests }} сравнений. Новые и закрытые периоды в пилот не включались.</p>
+    <p class="identifier">Снимок М1 · {{ report.evidence.snapshot }}<br>Регистрация · {{ report.protocol }}<br>Ведомость · {{ proof }}</p>
+  </details>
+  <details class="panel"><summary>Лист проверки пилота</summary>
+    <p>Отметки можно выгрузить в JSON до закрытия страницы. Они не меняют статус стратегии.</p>
+    <div id="reviewList"></div>
+    <textarea id="memo" rows="3" placeholder="Комментарий" aria-label="Комментарий"></textarea>
+    <button id="save">Скачать отметки</button>
+  </details>
+  <footer>Investor · М5 · Расчёт на исторических ценах без связи с брокером</footer>
+</main>
+<script type="application/json" id="source">{{ report|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body>
+</html>

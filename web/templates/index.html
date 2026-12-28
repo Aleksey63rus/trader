@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.pilot %}
+      <div class="section">
+        <a href="/pilot">Сравнение стратегий · М5</a>
+        <p class="muted">Учебный пилот SBER и GAZP. Сделки, расходы и просадки на ранее изученных датах.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.portfolio_lab %}
       <div class="section">
         <a href="/portfolio">Риск и учебный портфель · М4</a>
