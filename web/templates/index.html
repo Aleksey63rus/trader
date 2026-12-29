@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.price_action %}
+      <div class="section">
+        <a href="/price-action">Price Action · окончание движения</a>
+        <p class="muted">Распознавание свечей <a href="/waves/SBER?tf=D&amp;tab=pa">на карте волн</a>, проверка на семи акциях и пошаговый разбор примеров.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.short_lab %}
       <div class="section">
         <a href="/short-lab">Шорт после отскока · М6–М8</a>

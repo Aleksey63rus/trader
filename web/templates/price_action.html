@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price Action · Investor</title>
+<style>
+:root{--ink:#142d40;--muted:#506577;--teal:#02655e;--line:#d7e1e5;--soft:#f2f6f7;--amber:#8d4505}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1190px,94%);margin:auto}
+header{background:#102d3e;color:white}
+header>div,nav,.row,.fields,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header>div,.row{justify-content:space-between}
+header>div{padding:14px 0}
+header b,.kicker{letter-spacing:1.5px;font-size:13px;font-weight:700}
+nav{gap:20px}
+a{color:var(--teal);text-underline-offset:4px}
+header a{color:#e2f6f5}
+header span{color:#bee5e2}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-size:clamp(27px,3vw,38px);line-height:1.15;letter-spacing:-.8px;margin:7px 0 13px}
+h2{font-size:23px;line-height:1.2}
+h3{font-size:18px}
+p:last-child{margin-bottom:0}
+.kicker{color:var(--teal)}
+.intro{padding:25px 0 15px}
+.intro p{max-width:920px;color:var(--muted)}
+.metrics,.split{display:grid;gap:14px}
+.metrics{grid-template-columns:repeat(3,1fr)}
+.metrics article,section{border-radius:12px;background:white;border:1px solid var(--line);padding:20px}
+.metrics article{padding:14px 19px}
+.metrics strong{display:block;font-size:28px;letter-spacing:-.5px}
+.metrics article:first-child strong,.teal{color:var(--teal)}
+small,.muted,label,summary{font-size:14px;color:var(--muted)}
+section{margin-top:16px;scroll-margin-top:10px}
+.fields{align-items:end;margin:8px 0 15px;gap:9px}
+.fields label{display:grid;gap:4px;min-width:0}
+select,button{border:1px solid #b9cdd5;border-radius:7px;font:inherit;color:var(--ink);background:white;padding:8px 11px;cursor:pointer;max-width:100%;min-width:0}
+button:hover,select:hover{border-color:var(--teal)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #127584;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#reveal{background:var(--teal);color:white;border-color:var(--teal)}
+.split{grid-template-columns:minmax(0,2.3fr) minmax(255px,1fr);align-items:stretch}
+.figure{border:1px solid var(--line);border-radius:9px;min-width:0;overflow:hidden}
+.figure .row{padding:11px 13px 0}
+canvas{display:block;width:100%;height:280px;touch-action:pan-y}
+#readout{padding:0 14px 9px;display:block}
+aside{background:#eef6f4;border-radius:9px;padding:16px;font-size:15px}
+aside hr{height:1px;border:none;background:#c4dcd9;margin:13px 0}
+.actions{margin-top:13px;gap:8px}
+.actions button{font-size:14px}
+.warn{color:var(--amber)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 13px 9px 0}
+th{font-weight:500;color:var(--muted)}
+td:first-child{font-weight:600}
+td:last-child{padding-right:0}
+.note{border-left:3px solid #d3934c;padding:1px 12px;margin:15px 0;color:#754513}
+details{margin-top:13px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+summary+*{margin-top:10px}
+.rule{display:grid;grid-template-columns:190px 1fr;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.rule small{display:block}
+footer{padding:14px 0 32px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:800px){.split{grid-template-columns:1fr}.metrics{gap:7px}.metrics article{padding:12px}.metrics strong{font-size:22px}section{padding:14px}nav{gap:12px}}
+@media(max-width:580px){
+body{font-size:15px}.metrics{grid-template-columns:1fr}.metrics article{padding:9px 12px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.metrics small{grid-column:1/3;font-size:13px}.metrics strong{font-size:20px}
+header>div,nav{font-size:14px}.fields{display:grid;grid-template-columns:1fr 1.5fr}.actions{gap:6px}.actions button{font-size:13px;padding:8px}
+.rule{grid-template-columns:1fr;gap:3px}.rule small{display:inline;margin-left:10px}canvas{height:232px}.intro{padding:17px 0 11px}
+}
+</style>
+</head>
+<body>
+{% set stats=r.stats %}{% set first=stats.groups[0] %}{% set eq=stats.groups[1] %}
+{% macro num(n) -%}{{ ("%.2f"|format(n))|replace(".", ",") if n is not none else "—" }}{%- endmacro %}
+{% macro diff(n) -%}{{ "+" if n and n>0 else "" }}{{num(n)}}{%- endmacro %}
+{% macro rate(g) -%}{{g.hit}} / {{g.n}} · {{num(g.pct)}}%{%- endmacro %}
+{% macro grid(groups) %}
+<div class="scroll"><table><thead><tr><th>Условие</th><th>С признаком</th><th>Без него</th><th>Разница, п. п.</th></tr></thead><tbody>
+{% for g in groups %}<tr><td>{{g.label}}</td><td>{{rate(g.yes)}}</td><td>{{rate(g.no)}}</td><td>{{diff(g.delta)}}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+<header><div><b>INVESTOR &nbsp; / &nbsp; <span>PRICE ACTION</span></b>
+<nav>{% if not offline %}<a href="/">Главная</a><a href="/waves/SBER?tf=D&amp;tab=pa&amp;as_of=2026-12-25">Карта волн</a>{% endif %}<a href="#test">Проверка</a><a href="#rules">10 моделей</a><a href="#files">CSV</a></nav></div></header>
+<main>
+<div class="intro">
+<div class="kicker">PA-1 &nbsp; · &nbsp; 7 АКЦИЙ &nbsp; · &nbsp; 01.02.2017 — 26.12.2026</div>
+<h1>Где движение могло закончиться</h1>
+<p>Свечи помогают заметить возможный откат. По ним нельзя установить, какая волна Эллиотта завершилась. На известных датах преимущество сильно зависело от способа измерения.</p>
+</div>
+<div class="metrics">
+<article>Отход от экстремума<strong>{{diff(first.delta)}} п. п.</strong><small>{{num(first.yes.pct)}}% с PA против {{num(first.no.pct)}}% без PA</small></article>
+<article>При равных расстояниях<strong>{{diff(eq.delta)}} п. п.</strong><small>Разброс включает ноль · эффект неустойчив</small></article>
+<article>Ранние совпадения с опорами<strong>{{r.summary.all.alerts}} из {{r.summary.all.anchors}}</strong><small>SBER и GAZP · медиана опережения {{r.summary.all.lead|int}} свечей</small></article>
+</div>
+<section id="replay">
+<div class="row"><h2>Разбор по свечам</h2><small id="counter"></small></div>
+<div class="fields">
+<label>Акция<select id="ticker">{% for ticker in r.results %}<option>{{ticker}}</option>{% endfor %}</select></label>
+<label>Условие<select id="signal"><option value="all">Все случаи</option><option value="pa">С предупреждением</option><option value="early">PA без выхода за край</option><option value="none">Без предупреждения</option></select></label>
+<label>Выборка<select id="sample"><option value="all">Все окна</option><option value="primary">Основная</option></select></label>
+<label>Свеча решения<select id="date"></select></label>
+<button id="prev" aria-label="Предыдущий случай">← Раньше</button><button id="next" aria-label="Следующий случай">Позже →</button>
+</div>
+<div class="split">
+<div class="figure"><div class="row"><b id="headline"></b><small id="shown" aria-live="polite"></small></div>
+<canvas id="plot" aria-label="Закрытые дневные свечи, экстремум и уровень для проверки отката"></canvas>
+<small id="readout"></small></div>
+<aside id="signals" aria-live="polite"></aside>
+</div>
+<div class="actions"><button id="reveal">Открыть следующие 20 свечей</button><button id="step">+1 свеча</button>
+<button id="reset">Скрыть будущее</button>
+<label><input id="equal" type="checkbox"> Равные расстояния</label></div>
+<small>E — свеча экстремума, t — момент проверки после закрытия следующей свечи. Зелёная линия показывает ориентир, рыжая — границу отмены.</small>
+<div class="actions"><small>Примеры SBER</small>
+<button data-when="2026-11-06">6 ноября</button><button data-when="2026-08-25">25 августа</button><button data-when="2026-07-21">21 июля</button><button data-when="2022-02-25">Пауза 2022</button></div>
+</section>
+<section id="test">
+<h2>Проверка на {{stats.primary}} непересекающихся окнах</h2>
+<p>Цена обновила максимум или минимум за 10 свечей и удержала его на следующей свече. От её закрытия отсчитываем 20 торговых свечей. В таблице показано, как часто цена успевала отойти ещё на один средний истинный диапазон за 14 свечей до обновления экстремума.</p>
+{{grid(stats.groups[:3])}}
+<p class="note">В первой строке интервал разности от {{diff(stats.interval[0][0])}} до {{diff(stats.interval[0][1])}} п. п. Во второй обе границы равноудалены от закрытия. Интервал от {{diff(stats.interval[1][0])}} до {{diff(stats.interval[1][1])}} п. п. Условие устойчивости не пройдено.</p>
+<p class="muted">В третьей строке признак — закрытие за противоположным краем свечи экстремума. В первых двух — предупреждение PA. Интервалы получены по 10 000 повторных выборок блоков из 60 общих торговых дат. Это частоты в истории. Доходность здесь не измерялась.</p>
+<details><summary>Исходы, 2022 год, периоды и отдельные акции</summary>
+<p>Из {{first.yes.n}} предупреждений в основной выборке ориентир достигнут первым {{first.yes.hit}} раз, новый экстремум появился раньше {{first.yes.failed}} раз. В {{first.yes.ambiguous}} случае обе границы пересечены одной свечой, ещё в {{first.yes.expired}} случае срок истёк. В полной ленте {{r.observations|length-stats.full}} неполных окон исключено из сравнения.</p>
+{{grid(stats.groups[3:])}}
+<p class="muted">Реальные выходные сохранены. Между 25 февраля и 24 марта 2022 года пропуск торгов сохранён. Через него проходят {{extra.halt.n}} полных окон. Исключение известных отсечек применяется только при дополнительной проверке.</p></details>
+</section>
+<section>
+<h2>В чём может быть польза свечей</h2>
+<p>На момент проверки медианное расстояние от экстремума составляло {{num(extra.distance[0])}} диапазона с PA и {{num(extra.distance[1])}} без него. При одинаковом составе групп по этому расстоянию разница исторических частот снижается до {{diff(extra.adjusted)}} п. п.</p>
+<p><b>Гипотеза после просмотра результатов.</b> Стоит отдельно наблюдать за фигурами до выхода цены за противоположный край свечи экстремума. Ниже обе границы равноудалены.</p>
+{{grid([extra.groups[0].equal,extra.groups[1].equal])}}
+<details><summary>Проверить зависимость от периода и бумаги</summary>
+{{grid(extra.parts)}}
+<p>Общий результат без выхода за край зависит от второй части истории. Для практического правила нужна независимая проверка.</p>
+<h3>Расстояние до экстремума на закрытии, в диапазонах</h3>{{grid(extra.bins)}}
+<p class="muted">Для каждого интервала сравнили обычные исходы с PA и без него. Вес интервала равен его доле во всей выборке. Границы групп выбраны после основного теста.</p></details>
+</section>
+<section id="wave"><h2>Сверка с волнами Эллиотта</h2>
+<p>В 56 срезах guide7 нашли {{r.summary.all.mentions}} последних опор с повторами. Совпадение считается только при предупреждении в сторону отката на следующей свече. Опоры выбраны задним числом. Полностью подтверждённых разметок в этой проверке нет.</p>
+<div class="scroll"><table><thead><tr><th>Выборка</th><th>Уникальные опоры</th><th>Условия экстремума</th><th>Предупреждения</th></tr></thead><tbody>
+{% for key,label in [('SBER','SBER'),('GAZP','GAZP'),('all','Обе акции'),('complete','Из них у завершённых форм')] %}{% set item=r.summary[key] %}<tr><td>{{label}}</td><td>{{item.anchors}}</td><td>{{item.eligible}}</td><td>{{item.alerts}}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">В отдельной полной ленте семи акций {{stats.both}} из {{stats.signals}} предупреждений совпали на следующей свече с фракталом Вильямса. Ещё {{stats.fractals-stats.both}} фрактала появились без предупреждения. Совпадение локальной точки не устанавливает разворот тренда.</p>
+<details><summary>Помогает ли PA, если дождаться фрактала</summary>
+<p>Дополнительный разбор после основного теста. В обеих группах фрактал уже подтверждён. Отсчёт 20 новых свечей начинается только после подтверждения. Сравниваем случаи с более ранним предупреждением и без него.</p>
+{{grid(extra.later.groups)}}
+<p>Оба интервала разности включают ноль. Оснований требовать обязательного совпадения двух признаков пока нет.</p></details>
+{% if not offline %}<div class="actions"><a href="/waves/SBER?tf=D&amp;tab=pa&amp;as_of=2026-12-25">SBER · карта на 25 декабря</a><a href="/waves/GAZP?tf=D&amp;tab=pa&amp;as_of=2026-12-25">GAZP · карта на 25 декабря</a></div>{% endif %}
+</section>
+<section id="rules"><h2>Как читать десять моделей</h2>
+<p>За основу взята <a href="{{guide}}" target="_blank" rel="noopener noreferrer">методичка Trader Evolution</a>. Эти формулировки и числовые допуски принадлежат Investor. Счётчик показывает все появления фигуры на семи акциях, включая пересечения.</p>
+{% for code,explanation in [
+('pin','Тело средней свечи в крайней трети. Проверяем обе соседние свечи и закрытие последней за коротким краем средней. Звёздочка указывает на выход правой тени за середину.'),
+('outside','Свеча расширяет диапазон в обе стороны. Направление определяем по её телу.'),
+('inside','Свеча целиком внутри диапазона предыдущей. Направление остаётся открытым.'),
+('double','Последовательное сужение трёх диапазонов. Ждём разрешения сжатия.'),
+('ppr','После двух однонаправленных тел с новым экстремумом третья свеча удержала его и закрылась за противоположной границей второй.'),
+('cppr','Внутри первой свечи поместились как минимум две другие, следующая закрылась за первой.'),
+('rails','Две длинные встречные свечи с близкими краями. Для сравнения взяты тела от двух третей диапазона и погрешность до 10%.'),
+('cover','Второе тело расширяет границы первого хотя бы с одной стороны и охватывает его целиком. Ориентируемся по второму.'),
+('archer','Внутренняя свеча сразу после PPR. Противоречие означает ожидание.'),
+('force','У растущей свечи нет верхней тени или у падающей нет нижней. Отдельный признак силы движения.')] %}
+<div class="rule"><b>{{r.names[code]}}<small>{{r.models.get(code,0)}} раз</small></b>
+<div>{{explanation}}{% if code in stats.counts_by_pattern %}{% set a=stats.counts_by_pattern[code] %}<br><small>В основной выборке ориентир раньше отмены · {{a.hit}} из {{a.n}}</small>{% endif %}</div></div>
+{% endfor %}
+<p class="note">Фигуры на двух свечах не суммируются. Направленное предупреждение отменяется при конфликте или «Лучнике». Сдвигающийся уровень из пособия оставлен для отдельной проверки.</p>
+</section>
+<section id="files"><h2>Материалы проверки</h2>
+<nav>{% for file,name in files.items() %}<a href="{{'../' if offline else '/price-action/files/'}}{{file}}" download="{{file}}">{{name}}</a>{% endfor %}</nav>
+</section>
+<footer><small>PA-1 · Исследование на ранее изученных датах. Допуска к сделкам нет. Выпуск {{proof}}</small></footer>
+</main>
+<script id="study" type="application/json">{{ {"events":r.observations,"prices":r.results}|tojson }}</script>
+<script>{{script|safe}}</script>
+</body>
+</html>

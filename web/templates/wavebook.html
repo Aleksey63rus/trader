@@ -151,6 +151,7 @@ footer{font-size:13px;color:var(--soft);overflow-wrap:anywhere;margin-top:14px}
    <section id="detail" class="panel">
     <nav id="tabs" class="buttons">
      <button data-tab="model">Разметка</button>
+     {% if not initial.books %}<button data-tab="pa">Price Action</button>{% endif %}
      <button data-tab="relations">Вложенность</button>
      <button data-tab="paths">Сценарии</button>
      <button data-tab="journal">Журнал</button>
@@ -204,7 +205,8 @@ for(const n of [1,2,3,4,5]){
  rules['w'+n+'_motive_extreme']='экстремум движущей волны '+n;
 }
 const tfFromUrl=query.get('tf');
-let tf=frames.includes(tfFromUrl)?tfFromUrl:'D', book=null, index=0, scale='model',tab='model',generation=0;
+let tf=frames.includes(tfFromUrl)?tfFromUrl:'D', book=null, index=0, scale='model',tab=!offline&&query.get('tab')==='pa'?'pa':'model',generation=0;
+let paLayer=null,paTurn=0;
 let mode=query.has('as_of')?'replay':'map', pointer=null, controller;
 const instrument=()=>$('ticker').value;
 const series=()=>books.filter(b=>b.symbol===instrument());
@@ -279,7 +281,7 @@ function route(){
  $('fullChart').href='/chart/'+symbol+'/view?tf='+tf+'&period=all'+at;
  $('fullChart').hidden=mode==='archive';
  $('history').hidden=mode==='archive'||!!(book.day?.length>10);
- if(!offline)history.replaceState(null,'','/waves/'+symbol+'?tf='+tf+at+(mode==='archive'?'&seq='+book.seq:''));
+ if(!offline)history.replaceState(null,'','/waves/'+symbol+'?tf='+tf+at+(mode==='archive'?'&seq='+book.seq:'')+(tab==='pa'?'&tab=pa':''));
 }
 function draw(){
  if(!book)return;
@@ -363,6 +365,13 @@ function drawChart(){
  }
  ctx.save();ctx.beginPath();ctx.rect(3,0,width+14,h-25);ctx.clip();
  if(m){if(scale==='history')links.forEach(link=>plot(link.points,true));plot(m.points,false)}
+ if(tab==='pa'&&paLayer?.fingerprint===book.fingerprint&&paLayer.tf===tf){
+  for(const a of paLayer.recent||[]){
+   if(a.index<left)continue;
+   const bar=rows[a.index-left],up=a.side===1;
+   text(up?'▲':'▼',x(a.index),y(up?bar[3]:bar[2])+(up?14:-5),up?'#89e7ff':'#f9aada');
+  }
+ }
  ctx.restore();
  const k=pointer==null?n-1:Math.max(0,Math.min(n-1,Math.floor((pointer-10)/step)));
  if(pointer!==null)line(x(k+left),6,x(k+left),h-31,'#b1c4d9');
@@ -456,9 +465,52 @@ function qualityView(l){
  '<details><summary>Причины исключения</summary><p>'+esc(s.summary)+'</p>'+s.rejected.map(x=>'<p>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</p>').join('')+'</details>'+
  '<details><summary>Идентификаторы данных и расчёта</summary><code>'+esc(l.slice)+'<br>'+esc(l.analysis)+'</code></details>';
 }
+function paView(data,m){
+ const link='<p><a href="/price-action">Проверка на семи акциях и правила метода ↗</a></p>';
+ if(data.reason)return '<p class="warn">'+esc(data.reason)+'</p>'+link;
+ const note=a=>a.pa?'Возможен откат '+(a.side===1?'вверх':'вниз'):a.wait?'После PPR возник внутренний бар. Ждём выхода.':a.conflict?'Есть фигура в обратную сторону.':'Направленного предупреждения нет.';
+ const marks=a=>[...a.marks,...a.following].map(esc).join(' · ')||'Без фигуры';
+ const anchor=m&&data.anchors[m.id], p=m?.points.at(-1);
+ const latest=data.latest;
+ return '<h2>Возможный конец движения</h2><div class="cards"><div class="box"><h3>Последняя закрытая свеча · '+date(layer().last)+'</h3>'+
+  '<p>'+(data.marks.map(esc).join(' · ')||'Среди десяти фигур совпадений нет.')+'</p>'+
+  (latest?'<p class="flag">'+note(latest)+' Экстремум '+fmt(latest.extreme)+' от '+date(latest.pivot)+'.</p><small>На экстремуме · '+(latest.marks.map(esc).join(' · ')||'без фигуры')+'. '+(latest.simple?'Закрытие вышло за противоположный край.':'Закрытие пока не вышло за противоположный край.')+'</small>':'<p>На этой свече нового предупреждения PA-1 нет.</p>')+
+  (data.forming?'<p>Новый '+(data.forming===1?'минимум':'максимум')+' за десять свечей. Для оценки нужна ещё одна закрытая свеча.</p>':'')+
+  '</div><div class="box"><h3>Последняя опора выбранной разметки</h3>'+
+  (anchor?'<p>'+date(p.time)+' · '+fmt(p.price)+'</p>'+(anchor.reason?'<p>'+esc(anchor.reason)+'</p>':
+   '<p>'+marks(anchor)+'</p><p>'+date(anchor.time)+' · '+note(anchor)+'</p>')+
+   '<small>Подтверждающая свеча TE · '+date(p.confirmedBar)+'. Опора доступна с '+exact(p.available)+' МСК.</small>':'<p>Опора пока не определена.</p>')+
+  '</div></div>'+legView(m&&data.legs[m.id],marks,note)+
+  '<p>Треугольники на графике отмечают свечу предупреждения. Они не подтверждают завершение волны. '+(tf==='D'?'':'На этом интервале точность не проверялась.')+'</p>'+
+  (data.recent.length?table(['Свеча решения','Экстремум','Откат','На экстремуме и после него','Выход за край'],data.recent.slice(0,8).map(a=>[date(a.time),fmt(a.extreme),a.side===1?'Вверх':'Вниз',marks(a),a.simple?'Есть':'Нет'])):'<p>В последних свечах предупреждений нет.</p>')+
+  '<small>Последние 8 предупреждений за 100 свечей. Метки соответствуют началу свечей, оценка доступна после закрытия. Звёздочка у пин-бара означает нарушение желательного условия. PA-1 рассчитан сейчас по сохранённым свечам этой карты ('+data.size+'). Порядок разметок и архив сохранены.</small>'+link;
+}
+function legView(leg,marks,note){
+ if(!leg)return '';
+ const title='<h3>Движение после опоры</h3>';
+ if(leg.reason)return title+'<p>'+esc(leg.reason)+'</p>';
+ const state=leg.state;
+ const detail=!leg.candidate?'Нет одностороннего экстремума за 10 свечей.':
+  !state?'Нужна следующая закрытая свеча.':
+  date(state.time)+' · '+marks(state)+'. '+note(state)+(leg.known?'':' В этот момент опора ещё не была подтверждена.');
+ return title+'<p class="flag">'+(leg.side===1?'Минимум':'Максимум')+' после опоры · '+fmt(leg.extreme)+' от '+date(leg.date)+'. Прошло свечей · '+leg.age+'. '+detail+'</p>'+
+  '<small>Это ретроспективная проверка крайней цены участка. Номер волны и момент появления всей разметки по ней установить нельзя.</small>';
+}
+async function showPa(l,m,turn){
+ $('content').textContent='Сверяем свечи сохранённой карты…';
+ try{
+  const api='/price-action/waves/'+encodeURIComponent(book.symbol)+'/'+book.seq+'/'+tf+'?fingerprint='+book.fingerprint;
+  const [,data]=await request(api);
+  if(turn!==paTurn||!book||tab!=='pa'||layer()!==l)return;
+  if(data.symbol!==book.symbol||data.seq!==book.seq||data.tf!==tf||data.fingerprint!==book.fingerprint||data.source!==l.slice)throw new Error('Не совпал срез карты.');
+  paLayer=data;$('content').innerHTML=paView(data,m);drawChart();
+ }catch(e){if(turn===paTurn)$('content').textContent=e.message}
+}
 function details(){
+ ++paTurn;
  buttons('tab',tab);
  const l=layer(), m=selected();
+ if(tab==='pa'&&l.bars){showPa(l,m,paTurn);return}
  $('content').innerHTML=!l.bars&&tab!=='relations'?'<p>Нет закрытых свечей на этом интервале.</p>':
   ({model:modelView,relations:relationsView,paths:scenarios,journal:journalView,quality:qualityView})[tab](l,m);
 }
@@ -490,7 +542,7 @@ document.addEventListener('click',e=>{
  if(d.mode){mode=d.mode;load();return}
  if(d.day){setDate(d.day);load();return}
  if(!book)return;
- if(d.tab){tab=d.tab;details()}
+ if(d.tab){tab=d.tab;route();drawChart();details()}
  if(d.scale){scale=d.scale;pointer=null;draw()}
  if(d.tf||d.jump){switchFrame(d.tf||d.jump);if('choice' in d)pick(Number(d.choice))}
  if(d.prior)previous(Number(d.prior));
