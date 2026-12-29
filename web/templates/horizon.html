@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Несколько интервалов</title><style>{{style|safe}}</style></head>
+<body>
+<header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; М6–М8</a>
+<nav>{% if not offline %}<a href="/pa-moex">Price Action</a>{% endif %}<a href="#models">Стратегии</a>
+<a href="#strength">Сила акций</a><a href="#study">Тридцатка</a><a href="#files">CSV</a>
+{% if not offline %}<a class="go" href="/horizon/blind">Слепая лаборатория ↗</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Мосбиржа · 01.02.2017 — 26.12.2026 · исследование H1</small>
+<h1>Вход на нескольких интервалах</h1>
+<p>Сравните правила на общем счёте семи акций. Доходность учитывает лоты, объём, комиссии, стоимость займа и дивидендные права. В отдельной проверке ниже состав тридцатки меняется каждый месяц.</p></div>
+<section id="balance">
+<div class="filters">
+<label>Правило входа<select id="variant">{% for k,v in report.labels %}<option value="{{k}}" {% if k=='chain' %}selected{% endif %}>{{v}}</option>{% endfor %}</select></label>
+<label>Модель БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Старт счёта<select id="period"><option value="all">Весь период</option><option value="A">2017 — 2021</option><option value="B">2022 — 2026</option><option value="2022">Только 2022</option><option value="index">С августа 2020</option></select></label>
+<label>Направление<select id="side"><option value="both">Обе стороны</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label>
+</div>
+<div class="stats" id="metrics" aria-live="polite"></div>
+<div class="row"><div class="key"><strong id="line"></strong><span id="baseline"></span></div><div id="read"></div></div>
+<div class="box"><svg role="img" id="curve" aria-label="Изменение капитала выбранного варианта и соответствующего контроля в рублях"></svg></div>
+<p class="note" id="comparison"></p><p id="costs"></p>
+<p class="muted">График показывает каждую пятую дату и последнюю точку. Для просадки учтены все даты. База для разных интервалов — дневной PA, для остальных вариантов — М6–М8. Отдельные направления доступны за весь период.</p>
+</section>
+<section id="models">
+<div class="row"><h2>24 правила на одних и тех же датах</h2><span class="muted">Выберите название для сравнения на графике</span></div>
+<div class="scroll"><table><thead><tr><th>Правило</th><th>За период</th><th>К базе, п. п.</th><th>Просадка</th><th>Покупки</th><th>Шорты</th><th>Обслуживание</th></tr></thead>
+<tbody id="rules"></tbody></table></div>
+<p class="muted">Для строк без входов показатель не оценён. Доходность дана до налогов. Заём 14% годовых — допущение модели БКС от 01.12.2026. Историческая доступность шортов для конкретного счёта неизвестна.</p>
+</section>
+<div class="grid">
+<section><small>Основной опыт</small><h2>От дневной идеи до входа</h2>
+<p>Дневной PA задаёт направление. Закрытые 8Ч и 4Ч подтверждают сторону. На следующей основной сессии после резервирования средств ждём 2Ч и отдельную следующую 1Ч. Исполнение возможно только после их закрытия.</p>
+<p class="note" id="timing"></p><p class="muted">Общий критерий устойчивости {{'выполнен' if report.passed else 'не выполнен'}}. Уменьшение просадки при малом числе сделок может объясняться редкими входами.</p></section>
+<section><small>Дополнение после просмотра</small><h2>Покупка VCP на свободное место</h2>
+<p>Сначала обрабатываются исходные сигналы М6–М8 и Price Action в кластере Фибоначчи. При отсутствии идеи по бумаге рассматривается покупка на пробое после сжатия волатильности.</p>
+<p class="note" id="extra"></p><p class="muted">Отдельное сравнение с портфелем, где уже включён PA в зоне. Вторая сторона сделки по VCP в этом опыте отключена.</p></section>
+</div>
+<section id="strength">
+<div class="row"><div><small>Архивная дата · цены без поправки на дивиденды</small><h2>Сила акций относительно IMOEX2</h2></div>
+<label>Показать данные на дату<input type="date" id="date"></label></div>
+<p id="asof"></p>
+<p class="muted">Для шести дат с противоречивым открытием IMOEX2 использованы только цены закрытия, совпавшие в трёх источниках ISS. Внизу доступны прежний расчёт и сверка.</p>
+<p class="muted">Разница доходностей за 20, 60 и 120 сессий усреднена в процентных пунктах. В лидерах верхняя пятая часть с положительной разницей, в отстающих нижняя с отрицательной. Столбец режима показывает совпадение с направлением индекса.</p>
+<div class="scroll"><table><thead><tr><th>Место</th><th>Акция</th><th>Закрытие, ₽</th><th>Сила, п. п.</th><th>Группа</th><th>Режим</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p class="note" id="spread"></p>
+</section>
+<section id="study">
+<div class="row"><h2>Историческая тридцатка IMOEX</h2><label>Год сигнала<select id="year"><option value="all">Весь период</option><option value="A">До 2022</option><option value="B">С 2022</option>{% for y in range(2017,2027) %}<option>{{y}}</option>{% endfor %}</select></label></div>
+<p>{{report.months|length}} составов по 30 бумаг. В разные месяцы в выборку входили {{report.coverage|length}} тикера. Проверены {{report.info.eligible}} наблюдения. Пропуски цен — {{report.info.missing}}, короткая история — {{report.info.warmup}}, низкий оборот — {{report.info.thin}}.</p>
+<p>Среднее изменение от открытия следующей сессии до закрытия пятой. Для шорта знак обратный. В таблице завершённые окна и все сигналы. Окна могут пересекаться. Комиссии, дивиденды, доступность займа и исполнение здесь не учитываются.</p>
+<div class="scroll"><table><thead><tr><th>Модель</th><th>Покупки</th><th>Среднее</th><th>Шорты</th><th>Среднее</th></tr></thead><tbody id="observations"></tbody></table></div>
+<p class="muted">VCP ищет три сужающихся диапазона и пробой с ростом объёма. AVWAP использует оборот и количество акций от прежнего экстремума. Повторный тест требует возврата после подтверждённого пробоя. PA учитывается в пределах четырёх последних свечей.</p>
+</section>
+<section id="files"><h2>Таблицы для проверки</h2>
+<nav>{% for file,name in files.items() %}<a href="{{'../' if offline else '/horizon/files/'}}{{file}}" download="{{file}}">{{name}} · {{report.sizes[file]}}</a>{% endfor %}</nav>
+<p class="muted">Цифра у ссылки — число строк. В портфельных таблицах есть повторения по тарифам и периодам. Журнал личных решений хранится отдельно.</p></section>
+<footer>Исследовательский выпуск H1 · Рабочие правила сохранены · Заявки не отправляются<br>Сумма выпуска {{proof}}</footer></main>
+<script id="data" type="application/json">{{report|tojson}}</script><script>{{script|safe}}</script></body></html>

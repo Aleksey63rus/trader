@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.horizon %}
+      <div class="section">
+        <a href="/horizon">Стратегии на нескольких интервалах</a>
+        <p class="muted">Портфели, историческая тридцатка IMOEX, <a href="/horizon#strength">сила акций</a> и <a href="/horizon/blind">слепой разбор графиков</a>.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.pa_moex %}
       <div class="section">
         <a href="/pa-moex">Price Action · проверка на Мосбирже</a>

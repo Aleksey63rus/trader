@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Слепая лаборатория · Investor</title><style>{{style|safe}}</style></head>
+<body>
+<header><div><a href="/" class="brand">INVESTOR &nbsp; / &nbsp; ПРАКТИКА</a>
+<nav><a href="/horizon">К исследованию</a><a id="export" hidden href="/horizon/blind/history.csv">Мои решения CSV</a></nav></div></header>
+<main>
+<div class="lead"><small>Дневной график · исторические примеры</small><h1>Слепая лаборатория</h1>
+<p>Оцените следующие пять сессий по 60 закрытым свечам. Название акции, дата и выбор алгоритма откроются после вашего решения. Каждый ответ сохраняется на этом компьютере и не меняется.</p></div>
+<section>
+<div class="row"><h2 id="title">Подготовка графика…</h2><span id="counter" class="muted"></span></div>
+<progress id="progress" value="0" max="120" aria-label="Завершённые задания"></progress>
+<div id="board" hidden>
+<div class="row"><p class="muted" id="legend">Последнее известное закрытие = 100. Внизу относительный объём.</p><div id="read" class="muted"></div></div>
+<svg id="candles" role="img" aria-label="Обезличенные дневные свечи и относительные объёмы"></svg>
+<div class="actions" id="controls">
+<button id="buy" class="primary" data-choice="1">Купить</button><button id="skip" data-choice="0">Пропустить</button><button id="sell" data-choice="-1">Шорт</button>
+</div>
+<div id="answer" hidden aria-live="polite">
+<h3 id="result"></h3><p id="explain"></p><button id="next" class="primary">Следующее задание →</button>
+</div>
+</div>
+<p role="alert" id="error" class="bad"></p><button id="retry" hidden>Обновить состояние</button>
+</section>
+<section>
+<h2>Сравнение с алгоритмом</h2><div class="stats" id="score"></div>
+<p>От открытия следующей сессии до закрытия пятой. Шорт меняет знак движения, пропуск даёт ноль. В среднее включены пропуски. Затраты и доступность займа здесь не проверяются.</p>
+<p>В каждом квартале отобраны примеры с сигналами и без них. Алгоритм выбирает согласованное направление VCP, AVWAP и повторного теста. При отсутствии сигнала или конфликте он пропускает задание. Реальных сделок нет.</p>
+</section>
+</main><script>{{script|safe}}</script></body></html>
