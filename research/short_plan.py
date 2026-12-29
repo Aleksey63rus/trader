@@ -109,22 +109,22 @@ def register(home=HOME,book=BOOK):
     return key,records
 
 
-def attempt(stream,t,stats=None,error=None,*,book=BOOK):
+def attempt(stream,t,stats=None,error=None,*,book=BOOK,code=VERSION,fields=METRICS):
     h=ledger.history(book,stream)
-    values={k:stats[k] for k in METRICS} if stats else {}
+    values={k:stats[k] for k in fields} if stats else {}
     for e in h["events"][1:]:
         x=e["body"]
         if x["status"]=="finished" and x["parameters"]["trial"]==t.key:
             if x["metrics"]!=values:
                 raise ValueError("Повтор отличается "+t.key)
             return
-    body=dict(kind="attempt",code=VERSION,status="failed" if error else "finished",
+    body=dict(kind="attempt",code=code,status="failed" if error else "finished",
               parameters=dict(trial=t.key),metrics=values,note=error or "Только историческая симуляция")
     head=h["summary"]["head"]
     ledger.submit(book,Command(job="short-"+digest([body,head]),previous=head,body=body))
 
 
-def audit(records,results,book=BOOK):
+def audit(records,results,book=BOOK,*,fields=METRICS):
     failed=[]
     done=set()
     for stream in records.values():
@@ -134,7 +134,7 @@ def audit(records,results,book=BOOK):
             if event["status"]=="failed":
                 failed.append([name,event["note"]])
             else:
-                if name in done or event["metrics"]!={k:results[name][k] for k in METRICS}:
+                if name in done or event["metrics"]!={k:results[name][k] for k in fields}:
                     raise ValueError(name)
                 done.add(name)
     if done!=set(results):

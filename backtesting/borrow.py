@@ -10,9 +10,8 @@ from market_data.m5_terms import conditions
 from research.short_plan import COSTS,MODELS
 from risk.blend import signals,weights,modifier
 from risk.recovery import Recovery
-from risk.shorts import Holding,allowed,borrow,limits,policy
+from risk.shorts import FAMILY,Holding,allowed,borrow,limits,policy
 from risk.sizing import ZERO,grid,money,charge
-from risk.targets import FAMILY
 from trend_models.short_signals import prepare
 
 
@@ -220,7 +219,7 @@ class Account:
         self.events.append(dict(part,kind="entry" if entry else "exit",symbol=s,model=p.model,
                                 source=p.source,side=side,reason=why,stop=p.stop,held=p.quantity))
 
-    def execute(self,d,s,task):
+    def execute(self,d,s,task,*,cover_from=None):
         if task:
             p,info=task
             left=info["qty"]
@@ -229,12 +228,15 @@ class Account:
             left=0
         short=p.side<0
         why=self.exit.get(s)
-        if not task and not why:
+        if not task and not why and cover_from is None:
             day=self.v.rows[s][d]
             if (short and D(str(day["high"]))<p.stop) or (not short and D(str(day["low"]))>p.stop):
                 return
         for bar in self.tape.rows(s,d):
             tag=bar[0]
+            if short and p.quantity and not why and cover_from is not None and tag>=cover_from:
+                why=self.exit[s]="Срок"
+                left=0
             if p.quantity and why and (why!="Сигнал" or tag>="10:00"):
                 part=slice_order(bar,p.quantity,p.lot,p.tick,policy(self.t.tariff,short),short,
                                  D("100000000000") if short else None)

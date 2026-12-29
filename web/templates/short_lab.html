@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · Шорт после отскока</title>
+<style>{{css|safe}}
+:root{--mix:#007369;--long:#345eac;--short:#b46216}
+header nav{font-size:15px}
+header a:hover{text-decoration-thickness:2px}
+.intro{margin:24px 0 14px}
+.eyebrow{display:block;margin-bottom:6px;font-weight:700;letter-spacing:.06em;color:var(--mix);font-size:13px}
+.tabs{flex-wrap:wrap;gap:0 24px;margin-bottom:14px}
+.tabs button{padding:10px 0}
+.filter{display:flex;align-items:end;gap:10px 14px;flex-wrap:wrap}
+.filter label{flex:1 1 auto;min-width:115px;max-width:100%}
+.filter select{font-size:15px;padding:8px 10px}
+.panel{border-radius:12px;margin:14px 0}
+.subtle{font-size:14px;line-height:1.5}
+#summary{background:var(--ink);color:white;padding:17px 24px}
+#summary .grid{margin:0}
+#summary small,#summary span{color:#d4e3ec}
+#summary b{color:white;font-size:clamp(22px,2.4vw,30px);margin:4px 0}
+#summary .positive{color:#7de4c0}
+#summary .negative{color:#ffba9f}
+#summary .stat:last-child{padding-left:20px;border-left:1px solid #456275}
+#summary .caption{margin-top:10px;padding-top:10px;border-top:1px solid #3d596c}
+td:first-child{font-weight:600}
+tr.here{background:#e7f5f1}
+tr:hover td{background:#ecf4f9}
+.link{background:transparent;color:var(--sea);padding:0;border:0;text-decoration:underline;text-underline-offset:3px}
+.link:hover{background:none!important;text-decoration-thickness:2px}
+#equity{width:100%;height:240px;display:block;touch-action:pan-y}
+#equity text{font-size:12px;fill:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--dim)}
+.legend span{white-space:nowrap}
+.legend i{display:inline-block;width:17px;height:3px;vertical-align:middle;margin-right:6px}
+.readout{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;min-height:30px;padding-top:8px;border-top:1px solid var(--edge);font-size:14px}
+.readout span{white-space:nowrap}
+#month{width:100%;margin:0;padding:0}
+#files .fields{gap:12px}
+#files a[download]{display:block;color:var(--sea);font-weight:600;padding:10px 0;border-bottom:1px solid var(--edge)}
+#files a small{display:block;font-weight:400;margin-top:3px}
+#files code,footer{overflow-wrap:anywhere}
+#trades tbody tr{font-size:14px}
+#trades td{padding:9px 8px}
+#trades details{margin:0}
+#trades summary{white-space:nowrap}
+#trades details small{min-width:180px;white-space:normal;font-weight:400}
+footer{font-size:14px;padding:8px 0 26px}
+.controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.controls label{min-width:130px}
+.controls label select{font-size:15px}
+#opinion{margin:12px 0 4px}
+#opinion a{font-weight:600}
+@media(max-width:800px){
+ #summary .stat:last-child{padding:0;border:none}
+ #summary{padding:14px 16px}
+ .tabs{gap:0 16px}
+ .tabs button{font-size:15px;padding:9px 0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filter{gap:8px 10px}
+ .filter label{flex-basis:calc(50% - 6px)}
+ .filter select{font-size:14px;padding:7px 5px}
+ .intro{margin-top:18px}
+ #equity{height:195px}
+ .legend{gap:4px 9px}
+ header nav{gap:10px 14px;font-size:14px}
+ .controls label{flex:auto}
+ .readout{font-size:13px}
+}
+@media(max-width:420px){.tabs{gap:0 12px}.tabs button{font-size:14px}td,th{padding:8px}#summary b{font-size:21px}#summary span{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<strong>INVESTOR</strong>
+{% if offline %}<span>Автономный отчёт · 29.12.2026</span>{% else %}
+<nav><a href="/">Главная</a><a href="/shorts">Зеркальные шорты</a><a href="/blend">Объединение стратегий</a><a href="/continuity">Календарь М5</a></nav>{% endif %}
+</div></header>
+<main class="wrap">
+<div class="intro">
+<span class="eyebrow">МОСБИРЖА · 7 АКЦИЙ · М6–М8</span>
+<div class="row"><h1>Шорт после отскока</h1><a href="#checks" class="pill">Устойчивость не подтверждена</a></div>
+<p>Покупки по средним и каналу, отдельный шорт и обе стороны на одном счёте. Начальный капитал 100 000 ₽. Доходность за выбранный период после расходов, до налогов.</p>
+</div>
+<nav class="tabs" aria-label="Разделы отчёта">
+<button data-tab="compare">Портфель</button><button data-tab="term">Срок и фильтры</button>
+<button data-tab="pause">Паузы</button><button data-tab="deals">Сделки</button>
+<button data-tab="years">По годам</button><button data-tab="checks">Устойчивость</button><button data-tab="files">Скачать CSV</button>
+</nav>
+<div class="filter" id="settings">
+<label>Тариф БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Период<select id="period"></select></label>
+<label>Условие входа<select id="gate"></select></label>
+<label>Плановый выкуп<select id="termChoice"></select></label>
+<label>После просадки<select id="guard"></select></label>
+<label>Лимит шортов<select id="lev"><option value="1">1× капитала</option><option value="2">2× капитала</option></select></label>
+</div>
+<p class="subtle" id="caption"></p>
+<div id="summary" class="panel" aria-live="polite"></div>
+<section id="compare"></section><section id="term" hidden></section><section id="pause" hidden></section>
+<section id="deals" hidden>
+<div class="panel">
+<div class="controls">
+<label>Счёт<select id="account"><option value="both">Вместе с покупками</option><option value="short">Только шорты</option></select></label>
+<label>Бумага<select id="stock"><option value="">Все акции</option>{% for s in report.symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Закрытие<select id="outcome"><option value="">Все сделки</option><option value="late">Позднее срока</option><option value="Срок">По сроку</option><option value="Защита">По защите</option><option value="Сигнал">По сигналу</option><option value="Открыта">Ещё открыта</option></select></label>
+<button id="save" class="main">Скачать выбранные сделки</button>
+</div><div id="money"></div></div>
+<div class="panel" id="trades"></div>
+</section>
+<section id="years" hidden></section><section id="checks" hidden></section>
+<section id="files" hidden>
+<div class="panel"><h2>Выгрузки для сверки</h2>
+<p>Столбец run связывает результаты, позиции, операции и дневные остатки. В signals.csv условия связаны по бумаге и дате сигнала. Окончание ключа block22 отмечает 72 дополнительных проверки после просмотра основных результатов. Данные в рублях, время московское. Повторяющиеся сделки разных расчётов складывать нельзя.</p>
+<div class="fields">{% for file,label in files.items() %}<a href="{{'../' if offline else '/short-lab/files/'}}{{file}}" download="{{file}}">{{label}}<small>{{file}} · {{report.counts[file]}} строк</small></a>{% endfor %}</div>
+<details><summary>Контрольные суммы SHA-256</summary>{% for file,value in report.files.items() %}<p>{{file}}<br><code>{{value}}</code></p>{% endfor %}</details>
+</div>
+<div class="panel"><h2>Правила и ограничения</h2>
+<p>Сравнение охватывает SBER, GAZP, LKOH, ROSN, NVTK, MGNT и NLMK. Для сигнала нужны завершённые сессии. После отскока акция закрывается ниже минимума предыдущего дня, сегодняшнего открытия и средней за 20 сессий. Дата перехода права на дивиденд пропускается. Вход с 10:01 до 10:15 МСК, размер ограничен риском и минутным объёмом. Допустимо до трёх позиций на обе стороны вместе. При конфликте покупкам отдан приоритет.</p>
+<p>Защита шорта на 4% выше закрытия сигнала, исполнение со следующей доступной минуты. При закрытии на уровне максимума дня сигнала или выше назначается выкуп в очередную основную сессию. Плановый выкуп начинается за 15 минут до конца основного торгового периода. Остатки переходят дальше с начислением займа.</p>
+<p>БКС «Инвестор» — покупка 0%, продажа 0,30%. «Трейдер» — по 0,06% в каждую сторону и 299 ₽ в месяц со сделками. На всю историю распространены условия 01.12.2026. Заём 14% годовых по календарным дням, перенос через остановки учтён. Компенсация дивидендов полная. Индивидуальные ставки, доступность займа и фактические условия обеспечения не восстановлены.</p>
+<p>Новые шорты заблокированы с 11:00 МСК 24 февраля до 1 июня 2022 года. История во время остановки сохранена без фиктивных цен. Полный период уже изучался. Для допуска к торгам требуются независимые данные.</p>
+<p><a href="https://shared.storage.bcs.ru/static/broker/f/reg/attachment-11/tarif-261201.pdf">Условия БКС</a> · <a href="https://www.cbr.ru/press/event/?id=12712">Запрет коротких продаж</a> · <a href="https://www.cbr.ru/press/event/?id=12892">Снятие запрета</a> · <a href="https://www.moex.com/n45532">Возобновление торгов</a></p></div>
+</section>
+<noscript>Для сравнения нужен JavaScript. Выгрузка результатов хранится в summary.csv рядом с автономным выпуском.</noscript>
+<footer>Investor · Срез на 26.12.2026 · Выпуск {{proof[:12]}} · 2 474 расчёта и 72 дополнительные проверки</footer>
+</main>
+<script id="report" type="application/json">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body></html>

@@ -8,7 +8,10 @@ from functools import lru_cache
 from risk.sizing import ZERO,grid,money,price_for,charge,lots_within,capacity
 from research.short_plan import COSTS
 from research.m5_seven_protocol import POLICY
-from risk.targets import FAMILY
+from risk.targets import FAMILY as STANDARD
+
+# У нового шорта тот же бюджет тренда, рабочий перечень стратегий не расширяется.
+FAMILY = {**STANDARD, "pullback":"trend"}
 
 
 def allowed(day,time,case="base"):

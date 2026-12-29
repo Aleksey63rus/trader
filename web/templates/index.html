@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.short_lab %}
+      <div class="section">
+        <a href="/short-lab">Шорт после отскока · М6–М8</a>
+        <p class="muted">Условия IMOEX2, <a href="/short-lab#term">срок выкупа</a>, <a href="/short-lab#pause">возобновление торговли</a> и вклад сделок в портфель.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.shorts %}
       <div class="section">
         <a href="/shorts">Покупки и шорты · БКС</a>
