@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.exits %}
+      <div class="section">
+        <a href="/exits">Управление позицией и стоп-лосс</a>
+        <p class="muted">Ход цены по каждой сделке, выходы, смена режима рынка, VCP на исторической тридцатке и новые наблюдения.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.horizon %}
       <div class="section">
         <a href="/horizon">Стратегии на нескольких интервалах</a>

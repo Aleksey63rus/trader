@@ -30,7 +30,7 @@ def check_span(first,last):
                 for i in range((b-a).days)),ZERO)
 
 
-def verify(venue,tape,t,curve,*,entry_check=None):
+def verify(venue,tape,t,curve,*,entry_check=None,terms_at=conditions):
     # Потоки по знаку бумаги. Заёмная выручка идёт в пассив, без повторного расхода.
     positions,opened,marks={},{},{}
     longs,shorts=ZERO,ZERO
@@ -98,7 +98,7 @@ def verify(venue,tape,t,curve,*,entry_check=None):
             buy=entry==(side>0)
             price,qty,stamp=event["price"],event["quantity"],event["time"]
             bar=next(b for b in tape.rows(s,day) if b[0]==stamp)
-            lot,tick=conditions(s,day)
+            lot,tick=terms_at(s,day)
             used[s,stamp]+=qty
             pol=policy(t.tariff,buy)
             if (qty<=0 or qty%lot or used[s,stamp]*10>bar[4] or price!=price_for(D(str(bar[1])),tick,pol,buy=buy)

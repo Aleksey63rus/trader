@@ -148,6 +148,14 @@ def forward_after_night(args) -> None:
     except Exception as exc:
         # Сбой отдельной выгрузки не меняет статус обновления графиков.
         print(json.dumps({"m5_archive_error": type(exc).__name__}), flush=True)
+        return
+    if (ROOT / "data/journals/m678/exit_forward/active.json").is_file():
+        try:
+            from research.exit_forward import collect as collect_h2
+            record = collect_h2()
+            print(json.dumps({"h2_through": record["latest"], "h2_proof": record["proof"]}), flush=True)
+        except Exception as exc:
+            print(json.dumps({"h2_error": type(exc).__name__}), flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:

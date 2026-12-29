@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Стопы и выходы</title>
+<style>{{style|safe}}
+#scale{height:150px}#curve{height:185px}
+#trade .stats b{font-size:clamp(18px,2.1vw,25px)}
+#trade h2{font-size:23px}.gain{color:var(--teal)}.loss{color:var(--red)}
+#trades{max-height:335px}#models .scroll{max-height:none}
+#fixed strong,#risk strong{color:var(--text)}.em{font-weight:650;color:var(--text)}
+.compact{gap:8px}.compact label{flex:1 0 115px}.compact select{max-width:200px}
+#files nav a{white-space:normal}
+@media(max-width:600px){ #scale{height:170px}#trade h2{font-size:19px}#curve{height:165px}.compact label{min-width:110px}#trade .stats b{font-size:18px}}
+</style></head>
+<body><header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; H2</a>
+<nav><a href="#trade">Сделки</a><a href="#models">Стопы</a><a href="#wide">Тридцатка</a>
+<a href="#forward">Наблюдения</a><a href="#files">CSV</a>
+{% if not offline %}<a href="/horizon" class="go">Открыть H1</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Мосбиржа · 01.02.2017 — 26.12.2026 · старт 100 000 ₽</small>
+<h1>Сколько движения мы удержали</h1>
+<p>Сравните лучшую цену во время позиции с ценой выхода. Для покупки ориентиром служит максимум, для шорта — минимум. Экстремум виден только после сделки.</p>
+<div class="actions"><a class="action" href="?trade=SBER/2017-08-30#trade">Пример SBER</a><a class="action" href="?trade=SBER/2026-02-18#trade">Пример переноса</a><a class="action" href="?rule=even#accounts">Счёт с переносом 1R</a></div></div>
+<section id="accounts">
+<div class="filters">
+<label>Правило<select id="model">{% for k,label in report.labels %}<option value="{{k}}">{{label}}</option>{% endfor %}
+<option value="vcp">VCP · историческая тридцатка</option></select></label>
+<label>Модель БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Старт счёта<select id="period"><option value="all">Весь период</option><option value="A">2017 — 2021</option>
+<option value="B">2022 — 2026</option><option value="2022">Только 2022</option><option value="index">С августа 2020</option></select></label>
+<label>Портфель<select id="side"><option value="both">Обе стороны</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<p id="readout" class="note"></p>
+<p class="muted">Доля по всем закрытым позициям равна сумме результатов по цене с учётом убытков, делённой на сумму благоприятных движений в рублях. Доходность счёта включает расходы и права до налогов.</p>
+</section>
+<section id="trade">
+<div class="row"><div><small>Разбор позиции</small><h2 id="name">Сделка</h2></div>
+<div class="row compact">
+<label>Бумага<select id="ticker"></select></label>
+<label>Показать<select id="sort"><option value="back">По разнице</option><option value="time">По дате</option><option value="lost">Ход и убыток</option><option value="stops">Только стопы</option><option value="partial">Выход частями</option></select></label>
+</div></div>
+<div id="card">
+<svg id="scale" role="img" aria-label="Цены входа, выхода, максимума и минимума"></svg>
+<div class="stats" id="move"></div><p id="dates"></p><p class="note" id="money"></p><p class="em" id="whatif"></p></div>
+<div class="scroll" id="trades"><table><thead><tr><th>Выбрать сделку</th><th>Вход</th><th>Лучшая</th><th>Выход</th><th>Макс. ход</th><th>Взято</th><th>Доля</th><th>Итог, ₽</th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="muted">Фильтры над карточкой меняют только список сделок. Для частей позиции использован метод FIFO. Лучший ход учитывает объём каждой части. Убыточный выход может дать отрицательную долю. При нулевом ходе доля не определяется.</p>
+<p class="muted" id="scope"></p>
+</section>
+<section id="models">
+<div class="row"><h2>Как меняется счёт при другом выходе</h2><small>Семь акций М5</small></div>
+<p>1R — расстояние от средней цены входа до исходного стопа. После прохождения 1R стоп переносится к цене входа. Защита проверяется со следующей минуты. Разрыв цены и расходы могут привести к убытку.</p>
+<div class="key"><strong>━ Стоп к входу при 1R</strong><span>┄ Контроль с PA в зоне</span><span id="periodName"></span></div>
+<svg id="curve" role="img" aria-label="Капитал с переносом и без переноса стопа"></svg>
+<div class="scroll"><table><thead><tr><th>Правило</th><th>За срок</th><th>Просадка</th><th>К контролю, п. п.</th><th>Закрыто</th><th>Доля хода</th><th>Стопы</th></tr></thead><tbody id="rules"></tbody></table></div>
+<p class="muted">Нажмите на название для разбора сделок. В отдельном периоде доступен общий счёт. Итог за весь срок можно посмотреть отдельно для покупок и шортов. На графике каждая пятая дата и последняя точка.</p>
+</section>
+<div class="grid">
+<section id="fixed"><small>Без изменения входов и объёмов</small><h2>Что дал сам перенос</h2><p id="effect"></p><p>В этом сравнении все исходные входы сохранены. Освободившиеся деньги не реинвестируются. Новые сделки не добавляются. Ежемесячная плата за обслуживание зафиксирована.</p></section>
+<section id="risk"><small>Проверка устойчивости</small><h2>Влияние одной бумаги</h2><p id="sensitivity"></p><p>Фильтр режима разрешает покупки при росте IMOEX2 и шорты при падении. В боковике оставляет PA в зоне либо запрещает входы. При нехватке истории действует контроль.</p></section>
+</div>
+<section id="wide"><div class="row"><h2>VCP на исторической тридцатке</h2><small>119 составов · 53 тикера</small></div>
+<p>Условная модель на месячных составах IMOEX. Пробой после сжатия волатильности. Для дополнительных бумаг размер лота и шаг реконструированы по минутам до сигнала. Доступность займа, полнота выплат и личные условия брокера не подтверждены.</p>
+<div class="scroll"><table><thead><tr><th>Счёт</th><th>За срок</th><th>Просадка</th><th>Покупки</th><th>Шорты</th><th>Доля хода</th></tr></thead><tbody id="wideRows"></tbody></table></div>
+<p id="coverage" class="muted"></p></section>
+<section id="forward"><small>Вне исторической выборки</small><h2>Новые наблюдения</h2>
+<p id="live"></p><div id="new"></div>
+<p class="muted">Ночная запись по Москве до 09:00 следующего дня. Оценка через пять основных сессий по ценам без расходов. Задержки учитываются отдельно. Здесь проверяются дневные сигналы VCP, PA в зоне и отбор по режиму. Будущая доходность счёта с переносом стопа пока неизвестна.</p></section>
+<section id="files"><h2>Данные для проверки</h2>
+<nav>{% for file,name in files.items() %}<a href="{{'../' if offline else '/exits/files/'}}{{file}}" download="{{file}}">{{name}} · {{report.sizes[file]}}</a>{% endfor %}</nav>
+<p>Модель БКС от 01.12.2026, заём 14% годовых, суммарный лимит шортов 1×. В таблицах есть повторы по периодам и тарифам. Реальные поручения не отправляются.</p></section>
+<footer>Исследование H2 · {{proof}}</footer>
+</main><script id="input" type="application/json">{{report|tojson}}</script>
+<script>{{script|safe}}</script></body></html>
