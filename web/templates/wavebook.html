@@ -465,8 +465,12 @@ function qualityView(l){
  '<details><summary>Причины исключения</summary><p>'+esc(s.summary)+'</p>'+s.rejected.map(x=>'<p>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</p>').join('')+'</details>'+
  '<details><summary>Идентификаторы данных и расчёта</summary><code>'+esc(l.slice)+'<br>'+esc(l.analysis)+'</code></details>';
 }
+function paZone(a){
+ if(!a.has_history)return 'До экстремума меньше 120 свечей';
+ return a.zone?fmt(a.zone.low)+' – '+fmt(a.zone.high)+' · опорных пар '+a.zone.pairs.length:'Вне зон';
+}
 function paView(data,m){
- const link='<p><a href="/price-action">Проверка на семи акциях и правила метода ↗</a></p>';
+ const link='<p><a href="/price-action">Правила метода ↗</a> · <a href="/pa-moex">Кластеры и результаты на Мосбирже ↗</a></p>';
  if(data.reason)return '<p class="warn">'+esc(data.reason)+'</p>'+link;
  const note=a=>a.pa?'Возможен откат '+(a.side===1?'вверх':'вниз'):a.wait?'После PPR возник внутренний бар. Ждём выхода.':a.conflict?'Есть фигура в обратную сторону.':'Направленного предупреждения нет.';
  const marks=a=>[...a.marks,...a.following].map(esc).join(' · ')||'Без фигуры';
@@ -475,14 +479,15 @@ function paView(data,m){
  return '<h2>Возможный конец движения</h2><div class="cards"><div class="box"><h3>Последняя закрытая свеча · '+date(layer().last)+'</h3>'+
   '<p>'+(data.marks.map(esc).join(' · ')||'Среди десяти фигур совпадений нет.')+'</p>'+
   (latest?'<p class="flag">'+note(latest)+' Экстремум '+fmt(latest.extreme)+' от '+date(latest.pivot)+'.</p><small>На экстремуме · '+(latest.marks.map(esc).join(' · ')||'без фигуры')+'. '+(latest.simple?'Закрытие вышло за противоположный край.':'Закрытие пока не вышло за противоположный край.')+'</small>':'<p>На этой свече нового предупреждения PA-1 нет.</p>')+
+  (latest?'<p>Кластер Фибоначчи · '+paZone(latest)+'</p>':'')+
   (data.forming?'<p>Новый '+(data.forming===1?'минимум':'максимум')+' за десять свечей. Для оценки нужна ещё одна закрытая свеча.</p>':'')+
   '</div><div class="box"><h3>Последняя опора выбранной разметки</h3>'+
   (anchor?'<p>'+date(p.time)+' · '+fmt(p.price)+'</p>'+(anchor.reason?'<p>'+esc(anchor.reason)+'</p>':
-   '<p>'+marks(anchor)+'</p><p>'+date(anchor.time)+' · '+note(anchor)+'</p>')+
+   '<p>'+marks(anchor)+'</p><p>'+date(anchor.time)+' · '+note(anchor)+'</p><p>Кластер Фибоначчи · '+paZone(anchor)+'</p>')+
    '<small>Подтверждающая свеча TE · '+date(p.confirmedBar)+'. Опора доступна с '+exact(p.available)+' МСК.</small>':'<p>Опора пока не определена.</p>')+
   '</div></div>'+legView(m&&data.legs[m.id],marks,note)+
-  '<p>Треугольники на графике отмечают свечу предупреждения. Они не подтверждают завершение волны. '+(tf==='D'?'':'На этом интервале точность не проверялась.')+'</p>'+
-  (data.recent.length?table(['Свеча решения','Экстремум','Откат','На экстремуме и после него','Выход за край'],data.recent.slice(0,8).map(a=>[date(a.time),fmt(a.extreme),a.side===1?'Вверх':'Вниз',marks(a),a.simple?'Есть':'Нет'])):'<p>В последних свечах предупреждений нет.</p>')+
+  '<p>Треугольники отмечают предупреждение, которое само по себе не подтверждает конец волны. Кластеры построены по диапазонам 20, 60 и 120 свечей до экстремума. '+(tf==='D'?'':'Финансовая проверка кластеров проведена только на дневных свечах.')+'</p>'+
+  (data.recent.length?table(['Свеча решения','Экстремум','Откат','Кластер Фибоначчи','На экстремуме и после него','Выход за край'],data.recent.slice(0,8).map(a=>[date(a.time),fmt(a.extreme),a.side===1?'Вверх':'Вниз',paZone(a),marks(a),a.simple?'Есть':'Нет'])):'<p>В последних свечах предупреждений нет.</p>')+
   '<small>Последние 8 предупреждений за 100 свечей. Метки соответствуют началу свечей, оценка доступна после закрытия. Звёздочка у пин-бара означает нарушение желательного условия. PA-1 рассчитан сейчас по сохранённым свечам этой карты ('+data.size+'). Порядок разметок и архив сохранены.</small>'+link;
 }
 function legView(leg,marks,note){
@@ -492,7 +497,7 @@ function legView(leg,marks,note){
  const state=leg.state;
  const detail=!leg.candidate?'Нет одностороннего экстремума за 10 свечей.':
   !state?'Нужна следующая закрытая свеча.':
-  date(state.time)+' · '+marks(state)+'. '+note(state)+(leg.known?'':' В этот момент опора ещё не была подтверждена.');
+  date(state.time)+' · '+marks(state)+'. '+note(state)+' Кластер Фибоначчи · '+paZone(state)+'.'+(leg.known?'':' В этот момент опора ещё не была подтверждена.');
  return title+'<p class="flag">'+(leg.side===1?'Минимум':'Максимум')+' после опоры · '+fmt(leg.extreme)+' от '+date(leg.date)+'. Прошло свечей · '+leg.age+'. '+detail+'</p>'+
   '<small>Это ретроспективная проверка крайней цены участка. Номер волны и момент появления всей разметки по ней установить нельзя.</small>';
 }

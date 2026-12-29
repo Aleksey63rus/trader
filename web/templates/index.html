@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.pa_moex %}
+      <div class="section">
+        <a href="/pa-moex">Price Action · проверка на Мосбирже</a>
+        <p class="muted">Кластеры Фибоначчи, сдвигающиеся входы и выходы на 2Ч, 4Ч, 8Ч. Сравнение капитала и просадки на двух тарифах БКС.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.price_action %}
       <div class="section">
         <a href="/price-action">Price Action · окончание движения</a>

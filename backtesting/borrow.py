@@ -219,7 +219,7 @@ class Account:
         self.events.append(dict(part,kind="entry" if entry else "exit",symbol=s,model=p.model,
                                 source=p.source,side=side,reason=why,stop=p.stop,held=p.quantity))
 
-    def execute(self,d,s,task,*,cover_from=None):
+    def execute(self,d,s,task,*,cover_from=None,early_at=None,entry_window=("10:01","10:15")):
         if task:
             p,info=task
             left=info["qty"]
@@ -228,12 +228,15 @@ class Account:
             left=0
         short=p.side<0
         why=self.exit.get(s)
-        if not task and not why and cover_from is None:
+        if not task and not why and cover_from is None and early_at is None:
             day=self.v.rows[s][d]
             if (short and D(str(day["high"]))<p.stop) or (not short and D(str(day["low"]))>p.stop):
                 return
         for bar in self.tape.rows(s,d):
             tag=bar[0]
+            if p.quantity and not why and early_at and tag>=early_at:
+                why=self.exit[s]="PA"
+                left=0
             if short and p.quantity and not why and cover_from is not None and tag>=cover_from:
                 why=self.exit[s]="Срок"
                 left=0
@@ -245,7 +248,7 @@ class Account:
                     if not p.quantity:
                         return
                 continue
-            if left and "10:01"<=tag<="10:15":
+            if left and entry_window[0]<=tag<=entry_window[1]:
                 if (D(str(bar[1]))-p.stop)*p.side<=0 or short and not allowed(d,tag,self.t.case):
                     left=0
                 else:
@@ -258,7 +261,7 @@ class Account:
                 why="Защита"
                 self.exit[s]=why
                 left=0
-            if tag>="10:15" and not p.quantity:
+            if tag>=entry_window[1] and not p.quantity:
                 break
 
     def tick(self,d,closes,session):

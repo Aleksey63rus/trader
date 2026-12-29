@@ -12,6 +12,7 @@ from market_data.snapshots import ROOT, checksum, digest, readonly
 from research.price_action import HOME, FILES, PROTOCOL, SOURCE, NAMES
 from research.price_action_check import breakdown
 from trend_models.price_action import VERSION, GUIDE, WARMUP, candles, edge, features, patterns, titles
+from trend_models.pa_levels import match
 from web.routers.m1 import templates
 from web.routers.multi import ERRORS, read_edition
 from web.routers.wavebook import db
@@ -95,6 +96,7 @@ def inspect(layer):
         if not note:
             return None
         return dict(time=bars[t].time, pivot=bars[t-1].time, index=left+t, extreme=float(note["extreme"]),
+                    has_history=t>=121, zone=match(bars,t-1,note["side"]),
                     side=note["side"], pa=note["pa"], simple=note["simple"], conflict=bool(note["oppose"]),
                     wait=note["wait"], marks=titles(patterns(bars, t-1)), following=titles(patterns(bars, t)))
 

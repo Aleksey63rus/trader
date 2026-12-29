@@ -11,7 +11,7 @@ from research.m5_seven_protocol import POLICY
 from risk.targets import FAMILY as STANDARD
 
 # У нового шорта тот же бюджет тренда, рабочий перечень стратегий не расширяется.
-FAMILY = {**STANDARD, "pullback":"trend"}
+FAMILY = {**STANDARD, "pullback":"trend", "pa_turn":"trend"}
 
 
 def allowed(day,time,case="base"):

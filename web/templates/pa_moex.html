@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Action на Мосбирже · Investor</title>
+<style>
+:root{color-scheme:light;--ink:#142c39;--green:#006e61;--line:#d7e2e5;--sub:#4e6570;--bg:#f1f5f5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1160px,94%);margin:auto}
+header{background:#102d3a;color:white}
+nav,header>div,.line{display:flex;align-items:center;gap:12px 21px;flex-wrap:wrap}
+header>div,.line{justify-content:space-between}
+header>div{padding:17px 0}
+header a{color:#d0f2ed}
+a{color:var(--green);text-underline-offset:4px}
+b.brand,small{letter-spacing:.08em;font-size:12px;text-transform:uppercase}
+small{font-weight:700;color:var(--green)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.14;letter-spacing:-.035em;margin:8px 0 14px}
+h2{font-size:21px;line-height:1.3;letter-spacing:-.02em}
+.intro{padding:32px 0 22px}
+.intro p{max-width:90ch}
+section{padding:22px 24px;background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1.4fr 1.6fr;gap:12px}
+label{font-weight:600;font-size:13px;display:grid;gap:5px;min-width:0}
+select{min-width:0;width:100%;background:white;color:var(--ink);border:1px solid #afc1c7;border-radius:6px;padding:9px 7px;font:inherit;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 10px}
+.stats div{border-left:3px solid var(--line);padding-left:14px;color:var(--sub);font-size:13px}
+.stats div:first-child{border-color:var(--green)}
+.stats strong{display:block;color:var(--ink);font-size:clamp(22px,2.4vw,31px);font-weight:650}
+svg{display:block;width:100%;height:267px;margin:8px 0}
+svg text{fill:var(--sub);font-size:12px}
+#legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px}
+#legend b{color:var(--green)}
+#legend span{color:#576b95}
+.muted,p,footer{color:var(--sub)}
+p{margin-top:9px}
+.muted,footer{font-size:13px}
+.scroll{overflow:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+td,th{padding:10px;border-bottom:1px solid #e5eeee}
+th{font-size:13px;color:var(--sub);font-weight:600}
+td:first-child,th:first-child{text-align:left;padding-left:6px}
+tr.active{background:#ddf4ee}
+button{padding:2px 0;text-align:left;cursor:pointer;color:var(--green);font:inherit;background:none;border:0;border-bottom:1px dotted}
+:focus-visible{outline:3px solid #b17713;outline-offset:2px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.columns section{min-width:0}
+#files nav{margin:14px 0}
+#files nav a{background:#eff7f6;border-radius:6px;padding:8px 12px;text-decoration:none}
+footer{padding:5px 0 25px;overflow-wrap:anywhere}
+@media(max-width:840px){.filters,.stats{grid-template-columns:1fr 1fr}.columns{display:block}section{padding:17px 14px}svg{height:224px}}
+@media(max-width:520px){.filters{grid-template-columns:1fr}.stats div{padding-left:7px}nav{gap:9px 13px;font-size:14px}.intro{padding-top:20px}.stats strong{font-size:21px}h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div><b class="brand">Investor &nbsp; / &nbsp; PA-RU-1</b>
+<nav>{% if not offline %}<a href="/">Главная</a><a href="/price-action">Свечи</a><a href="/waves/SBER?tf=D&amp;tab=pa&amp;as_of=2026-12-25">Карта волн</a>{% endif %}<a href="#table">Результаты</a><a href="#fib">Кластеры</a><a href="#files">CSV</a></nav></div></header>
+<main>
+<div class="intro">
+<small>Историческая проверка · 7 акций · 01.02.2017 – 26.12.2026</small>
+<h1>Price Action на Мосбирже</h1>
+<p>Проверяем, как изменился бы портфель при другом входе или досрочном выходе. Основная гипотеза о выходе в кластере {{'выдержала' if report.passed else 'не выдержала'}} проверку устойчивости. Действующие правила сохранены.</p>
+</div>
+<section>
+<div class="filters">
+<label>Вариант<select id="model">{% for k,v in report.labels %}<option value="{{k}}" {% if k=='add' %}selected{% endif %}>{{v}}</option>{% endfor %}</select></label>
+<label>Модель БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Отдельный старт<select id="period"><option value="all">Весь период</option><option value="A">2017 – 2021</option><option value="B">2022 – 2026</option><option value="2022">Только 2022</option><option value="index">С августа 2020</option></select></label>
+<label>Позиции и лимит шортов<select id="side"><option value="both/1">Обе стороны · 1×</option><option value="long/1">Только покупки</option><option value="short/1">Только шорты · 1×</option><option value="short/2">Только шорты · 2×</option><option value="both/2">Обе стороны · 2×</option></select></label>
+</div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="line"><div id="legend"><b id="label"></b><span>┄ Контроль М6–М8</span></div><span class="muted">Капитал в рублях · старт 100 000 ₽</span></div>
+<svg id="curve" role="img" aria-label="Капитал выбранного варианта и контрольного счёта по датам"></svg>
+<p id="detail"></p><p id="cost" class="muted"></p>
+<p id="hold"></p>
+<p class="muted">Дополнительный расчёт после основной проверки. Семь равных бюджетов на первом утре, целые лоты, остаток деньгами. Удержание без ограничений активной стратегии, без реинвестирования дивидендов и продажи в конце.</p>
+<p class="muted">Линии построены по каждой пятой дате и последней точке. Просадка учитывает все даты. Для коротких периодов доступен совместный счёт 1×.</p>
+</section>
+<section id="table">
+<h2>Что изменилось по сравнению с М6–М8</h2>
+<p>Выберите строку, чтобы увидеть график. Изменение в процентных пунктах считается от контрольного счёта с теми же условиями.</p>
+<div class="scroll"><table>
+<thead><tr><th>Правило</th><th>За период</th><th>К базе, п. п.</th><th>Годовых¹</th><th>Макс. просадка</th><th>Покупки</th><th>Шорты</th><th>Ранние выходы</th></tr></thead>
+<tbody id="list"></tbody></table></div>
+<p class="muted">¹ Среднегодовой сложный темп за выбранный период. Ранние выходы учитывают только позиции, закрывавшиеся по встречному PA. Варианты с отдельными входами имеют своё правило удержания до пяти сессий.</p>
+</section>
+<div class="columns">
+<section id="fib"><h2>Цена в кластере Фибоначчи</h2>
+<p>745 дневных окон без пересечения внутри бумаги. До экстремума строим сетки за 20, 60 и 120 свечей. В кластере сходятся как минимум две разные пары опор.</p>
+<div class="scroll"><table><thead><tr><th>Наблюдение</th><th>Окон</th><th>Цель раньше</th><th>При ±1 ATR</th></tr></thead>
+<tbody>{% for c in report.matrix %}<tr><td>{{'PA' if c.pa else 'Без PA'}} · {{'в зоне' if c.zone else 'вне'}}</td><td>{{c.normal.n}}</td><td>{{c.normal.pct|string|replace('.',',')}}%</td><td>{{c.equal.pct|string|replace('.',',')}}%</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Цель отстоит на один средний диапазон ATR14. В первой проверке отмена происходит за экстремумом, во второй расстояния равны. Частота достижения цели за 20 свечей не показывает доходность сделки.</p>
+</section>
+<section><h2>Когда виден сигнал</h2>
+<p>Встречный сигнал на двух полных свечах может закрыть переносимую позицию. Для исполнения нужна доступная минута основной сессии после закрытия свечи.</p>
+<div class="scroll"><table><thead><tr><th>Интервал</th><th>За весь период</th><th>В основной сессии</th></tr></thead><tbody>
+{% for tf in ['2H','4H','8H'] %}<tr><td>{{tf[0]}}Ч</td><td>{{report.bars[tf].seen}}</td><td>{{report.bars[tf].eligible}}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">На 8Ч все предупреждения возникли после основной сессии. В первом расчёте 10.04.2025 сохранён в счёте без сигналов внутри дня.</p></section>
+</div>
+<section id="morning">
+<small>Отдельный опыт после основной проверки</small>
+<h2>Что даёт сигнал 8Ч на следующее утро</h2>
+<p id="overnight"></p>
+<p class="muted">Вечернее предупреждение может закрыть имеющуюся позицию со следующего основного утра, начиная с 10:00 МСК. Повторная проверка 10.04.2025 показала совпадение всех семи дневных свечей с часовыми до 19:00. Восстановление этой даты не изменило ни один из 30 исходных счетов с выходами по 2Ч, 4Ч и 8Ч на двух тарифах.</p>
+</section>
+<section><h2>Цена проверки на знакомых датах</h2>
+<p>Вход и выход учитывают лоты, объём, проскальзывание и комиссии. Применена модель БКС от 01.12.2026 со ставкой займа 14% годовых за весь период. Историческая доступность займа клиенту неизвестна. Шорты условны. Налоги и доход от размещения свободных средств не включены.</p>
+<p>Для проверки выхода в кластере требовался прирост без ухудшения просадки на двух частях истории, обоих тарифах и при исключении каждой акции. Доверительный интервал рассчитан по парным блокам в 60 дат. Другие сравнения поисковые. Новых независимых данных в выпуске нет.</p>
+</section>
+<section id="files"><h2>Таблицы для сверки</h2>
+<nav>{% for file,name in files.items() %}<a href="{{'../' if offline else '/pa-moex/files/'}}{{file}}" download="{{file}}">{{name}}</a>{% endfor %}</nav>
+<p class="muted">Сводка включает 360 вариантов, в том числе стресс-проверки. Подробные сделки, исполнения досрочных выходов, условия и дневные счета относятся к 252 основным вариантам. Перечень сигналов включает прогрев с 2016 года. Удержание и дополнительные 40 расчётов по часам выгружаются отдельно. Файлы не зависят от настроек экрана.</p></section>
+<footer>Исследование Investor · без отправки заявок<br>Контрольная сумма выпуска · {{proof}}</footer>
+</main>
+<script id="data" type="application/json">{{report|tojson}}</script>
+<script>{{script|safe}}</script>
+</body></html>

@@ -101,7 +101,7 @@ class Experiment(Account):
         if not p.quantity:
             self.due.pop(p.symbol,None)
 
-    def execute(self, d, s, task):
+    def execute(self, d, s, task, **execution):
         pos = task[0] if task else self.book[s]
         deadline = None
         if pos.model == "pullback":
@@ -109,7 +109,7 @@ class Experiment(Account):
             due = now + self.t.horizon if task else self.due[s]
             if now >= due:
                 deadline = cover_time(d) if now == due else "00:00"
-        super().execute(d,s,task,cover_from=deadline)
+        super().execute(d,s,task,cover_from=deadline,**execution)
         if deadline and s in self.book:
             # Даже при полном отсутствии минут после планового времени выкуп остаётся обязательным.
             self.exit.setdefault(s,"Срок")

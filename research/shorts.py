@@ -30,7 +30,7 @@ def check_span(first,last):
                 for i in range((b-a).days)),ZERO)
 
 
-def verify(venue,tape,t,curve):
+def verify(venue,tape,t,curve,*,entry_check=None):
     # Потоки по знаку бумаги. Заёмная выручка идёт в пассив, без повторного расхода.
     positions,opened,marks={},{},{}
     longs,shorts=ZERO,ZERO
@@ -112,7 +112,8 @@ def verify(venue,tape,t,curve):
             slip+=money(abs(D(str(bar[1]))-price)*qty)
             if entry:
                 order=plans[s]
-                if (not "10:01"<=stamp<="10:15" or order["side"]!=side or
+                legal = entry_check(day,order,stamp) if entry_check else "10:01"<=stamp<="10:15"
+                if (not legal or order["side"]!=side or
                     not order["low"]<=price<=order["high"] or (side<0 and not allowed(day,stamp,t.case))
                     or abs(positions.get(s,0))+qty>order["qty"]):
                     raise ArithmeticError("Вход вне разрешённых условий")
