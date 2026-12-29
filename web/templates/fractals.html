@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Фрактальные стопы</title>
+<style>{{style|safe}}
+header{border-bottom:4px solid #69c5af}
+#pattern{height:222px}#picture{padding:14px;background:#f5f8fa;border-radius:10px}
+#picture .row{gap:6px}#picture label{max-width:100%}#picture select{max-width:280px}
+#explain{align-self:center;padding:8px 10px}#eventText{min-height:46px}
+#explain strong{color:var(--text)}.positive{color:var(--teal)}.negative{color:var(--red)}
+#detail .stats b{font-size:clamp(19px,2vw,25px)}
+#decision{border-left:3px solid var(--teal);padding-left:12px;margin-top:14px}
+#accounts .filters{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(min-width:851px){ #detail .filters{grid-template-columns:1.8fr .94fr .78fr 1.35fr}}
+#what{margin-top:12px}#reference .scroll{max-height:320px}
+#files nav a{white-space:normal}
+#chartnote{font-size:12px}#pattern text{font-family:inherit}
+#all .scroll{max-height:none}.lead{max-width:1060px}
+#forward .note{margin-top:14px}#eventList{margin-top:12px}
+summary{cursor:pointer;font-weight:620;color:var(--teal);padding-top:12px}
+@media(max-width:850px){
+#accounts .filters{grid-template-columns:1fr 1fr}
+#picture{padding:10px}#explain{padding:10px 0}#pattern{height:210px}
+#detail .stats b{font-size:19px}#picture select{width:100%}#detail .stats{margin:15px 0}
+}
+</style>
+</head>
+<body><header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; H3</a>
+<nav><a href="#detail">Разбор сделки</a><a href="#all">Сравнение</a>
+<a href="#reference">Одинаковые входы</a><a href="#forward">Виртуальные счета</a><a href="#files">CSV</a>
+{% if not offline %}<a class="go" href="/exits">Открыть H2</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Мосбиржа · 01.02.2017 — 26.12.2026 · историческая симуляция</small>
+<h1>Дневной вход и стоп по фракталам</h1>
+<p>Сравните, как меняется выход при сопровождении на 4Ч и 8Ч. Для покупки берём меньший из двух последних подтверждённых минимумов, для шорта — больший максимум. Стоп ставим на один шаг цены дальше и двигаем только в сторону сокращения риска.</p>
+<div class="actions">{% if not offline %}<a class="action primary" href="/fractals/sber">Сделки SBER и Excel</a>{% endif %}<a class="action" href="?model=eight&amp;trade=ROSN/2023-02-16#detail">Ранний выход ROSN · 8Ч</a>
+<a class="action" href="?model=four&amp;trade=ROSN/2023-02-16#detail">Та же дата · 4Ч</a>
+<a class="action" href="?model=eight&amp;trade=SBER/2017-07-10#detail">Длинный рост SBER</a></div></div>
+<section id="detail"><div class="filters">
+<label>Сопровождение<select id="model">{% for k,label in report.labels %}<option value="{{k}}">{{label}}</option>{% endfor %}</select></label>
+<label>Модель БКС<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Акция<select id="ticker"><option value="">Все семь</option>{% for s in report.symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Сделка по дате входа<select id="trade"></select></label></div>
+<p id="dates" class="muted"></p>
+<div class="stats" id="move" aria-live="polite"></div>
+<div class="grid" id="walk"><div id="picture">
+<div class="row"><h3 id="patternTitle">Пять свечей</h3><label>Момент переноса, МСК<select id="event"></select></label></div>
+<svg id="pattern" role="img" aria-label="Пять свечей, подтвердивших экстремум"></svg>
+<p id="chartnote"></p></div>
+<div id="explain"><small id="why">Как изменился стоп</small><p id="eventText"></p>
+<p id="decision"></p><p id="fixedTrade" class="note"></p></div></div>
+<details id="eventList"><summary>Все изменения по сделке</summary><div class="scroll" id="events"></div></details>
+<p class="muted">Здесь показаны закрытые сделки общего минутного счёта за весь срок. Ход и доля движения рассчитаны до расходов по фактическому времени владения. При частичном исполнении каждая часть учитывается отдельно. Лучший экстремум известен задним числом.</p>
+</section>
+<section id="accounts"><h2>Что происходит со счётом</h2><p>Старт 100 000 ₽. Доходность за выбранный срок, до налогов. Просадка по закрытиям дня.</p>
+<div class="filters" id="what">
+<label>Состав и исполнение<select id="scope"><option value="seven">Семь · минуты</option><option value="wide">Тридцатка · часы</option></select></label>
+<label>Период<select id="period"><option value="all">Весь срок</option><option value="A">2017 — 2021</option><option value="B">2022 — 2026</option><option value="2022">Только 2022</option><option value="index">С августа 2020</option></select></label>
+<label>Направление<select id="side"><option value="both">Вместе</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label>
+<label>Тариф БКС<select id="tariff"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label></div>
+<div id="all"><div id="comparison" class="scroll"></div></div>
+<p id="warning" class="note"></p>
+<p class="muted">Разница с дневным контролем в процентных пунктах. Шорты ограничены 1× совокупно, заём условно 14% годовых. Комиссии и проскальзывание включены. R — расстояние от средней цены входа до исходной защиты. Перенос к входу не покрывает затраты и ценовые разрывы.</p>
+<details><summary>Проверки устойчивости</summary><div class="scroll" id="stress"></div>
+<p class="muted">Весь срок, оба направления. Отключение выплат и расчёт по лучше подтверждённым суммам относятся только к тридцатке. Ни один новый вариант не прошёл весь критерий на семи бумагах.</p></details>
+</section>
+<section id="reference"><h2>Что дал сам выход</h2>
+<p>Сохраняем даты, цены входа и количество акций каждой закрытой позиции контроля. Возвращённые деньги не вкладываем повторно. Изменения считаем в рублях с расходами и выплатами, без перерасчёта месячной платы.</p>
+<div id="direct" class="scroll"></div><p class="note" id="impact"></p>
+<details><summary>Сделки с наибольшим изменением результата</summary><div class="scroll" id="outliers"></div></details>
+</section>
+<section id="forward"><h2>Шесть виртуальных счетов</h2><p id="status" aria-live="polite"></p><div id="paper" class="scroll"></div>
+<div id="fills" class="scroll" hidden></div>
+<p class="note">Расчёт по закрытым дням на семи акциях. Новые входы разрешены только по решениям, записанным до 09:00 МСК следующего дня. Счета учитывают условные расходы на сделки и заём. Новые дивиденды и фактическая доступность займа не подтверждены. Брокерские поручения не создаются.</p>
+</section>
+<section id="files"><h2>Таблицы для проверки</h2>
+<nav>{% for file,name in files.items() %}<a href="{{'../' if offline else '/fractals/files/'}}{{file}}" download="{{file}}">{{name}} · {{report.sizes[file]}}</a>{% endfor %}</nav>
+<p class="muted">Сделки семи акций включают повторы в разных сценариях. Изменения стопов семи акций и позиции тридцатки показаны по общим счетам за весь срок. Котировки и таблицы остаются на этом компьютере.</p>
+</section>
+<footer>H3 · {{proof}}<br>Описание метода в <a href="https://www.metatrader5.com/ru/terminal/help/indicators/bw_indicators/fractals">MetaTrader</a> и <a href="https://www.tradingview.com/support/solutions/43000591663-williams-fractal-indicator/">TradingView</a>. История уже использована при разработке.</footer>
+</main>
+<script id="payload" type="application/json">{{report|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

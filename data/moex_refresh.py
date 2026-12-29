@@ -156,6 +156,14 @@ def forward_after_night(args) -> None:
             print(json.dumps({"h2_through": record["latest"], "h2_proof": record["proof"]}), flush=True)
         except Exception as exc:
             print(json.dumps({"h2_error": type(exc).__name__}), flush=True)
+            return
+        if (ROOT / "data/journals/m678/fractal_paper/active.json").is_file():
+            try:
+                from research.fractal_paper import collect as collect_h3
+                paper = collect_h3()
+                print(json.dumps({"h3_through": paper["through"], "h3_proof": paper["proof"]}), flush=True)
+            except Exception as exc:
+                print(json.dumps({"h3_error": type(exc).__name__}), flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:

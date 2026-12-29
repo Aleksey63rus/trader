@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Проверка SBER</title>
+<style>{{style|safe}}
+.grid section{padding:18px}.lead{padding-bottom:18px}
+#filters{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px}
+#filters button{padding:9px 16px}
+.grid h2{font-size:25px;margin:6px 0}
+.line{margin-top:12px;border-bottom:1px solid var(--edge);padding-bottom:12px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--teal);font-weight:630}
+details .scroll{max-height:270px}details th,details td{padding:7px}
+p strong{color:var(--text)}#picked{margin:4px 0;font-size:17px;overflow-wrap:anywhere}
+@media(max-width:600px){ #filters{grid-template-columns:1fr}.actions a{font-size:13px}.grid section{padding:14px}}
+</style></head>
+{% macro num(x) %}{{("{:,.4f}".format(x).rstrip("0").rstrip(".")).replace(","," ").replace(".",",")}}{% endmacro %}
+{% macro money(x) %}{{("{:,.2f}".format(x)).replace(","," ").replace(".",",")}} ₽{% endmacro %}
+{% macro stamp(x) %}{{ x[8:10] }}.{{ x[5:7] }}.{{ x[:4] }}{{ x[10:] }}{% endmacro %}
+{% macro detail(x,label) -%}
+{% if selected.family=="H3" %}<a href="/fractals?model={{selected.rule}}&amp;trade={{x.source}}#detail">{{label}}</a>
+{% elif selected.family=="H2" %}<a href="/exits?rule={{selected.rule}}&amp;trade={{x.source}}#trade">{{label}}</a>
+{% else %}{{label}}{% endif %}
+{%- endmacro %}
+<body><header><div><a class="brand" href="/">INVESTOR &nbsp; / &nbsp; SBER</a>
+<nav><a href="/fractals">Фракталы H3</a><a href="#positions">Все сделки варианта</a>
+{% if excel %}<a class="go" href="/fractals/sber/files/Investor_SBER.xlsx">Скачать Excel</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Дневной сигнал · исполнение по Москве · историческая симуляция</small>
+<h1>Как открывали и закрывали SBER</h1>
+<p>Здесь собраны случайные примеры с прибылью и убытком после расходов. Стоп-лосс может зафиксировать прибыль, если его перенесли вслед за ценой. На итог влияют также выплаты и частичные выходы. Фиксированной цели для всей позиции нет.</p></div>
+<section>
+<form id="filters" method="get">
+<label>Стратегия или вариант счёта<select name="code">{% for g in groups %}
+<option value="{{g.id}}" {% if selected.id==g.id %}selected{% endif %}>{{g.id}} · {{g.family}} · {{g.label}}</option>{% endfor %}</select></label>
+<button class="primary" type="submit">Показать</button></form>
+<h2 id="picked">{{selected.family}} · {{selected.label}}</h2>
+<p>На основном счёте прибыльных сделок {{selected.counts[0]}}, убыточных {{selected.counts[1]}}. Тариф {{selected.cost}}, интервал исполнения {{selected.resolution}}. Число для повторения выборки {{seed}}.</p>
+<div class="actions"><a class="action" href="?code=T001">Средние 50 и 200</a>
+<a class="action" href="?code=T021">Шорт на срыве отскока</a><a class="action" href="?code=T097">Фракталы 4Ч</a><a class="action" href="?code=T098">Фракталы 8Ч</a></div></section>
+<div class="grid">
+{% for id in selected.sample %}{% set x=examples.get(id) %}
+<section><small>{{"Прибыльная" if loop.first else "Убыточная"}} сделка</small>
+{% if x %}
+<h2 class="{{'good' if x.net>0 else 'bad'}}">{{money(x.net)}}</h2>
+<p>{{"Покупка" if x.side>0 else "Шорт"}} · {{x.qty}} шт. · {{x.id}}</p>
+{% if x.extra %}<p class="note">Дополнительный счёт со стартом в 2022 году{% if "capacity" in x.extra %}, размер по доступному объёму{% endif %}. На основном счёте такого результата нет.</p>{% endif %}
+<p class="line">Сигнал от {{stamp(x.signal)}} при закрытии {{num(x.triggerPrice)}} ₽. {{x.entryWhy}}</p>
+<p><strong>Open {{num(x.open)}} ₽</strong> &nbsp; {{stamp(x.entry)}}</p>
+<p><strong>Close {{num(x.close)}} ₽</strong> &nbsp; {{stamp(x.exit)}}</p>
+<p><strong>{{"Стоп-лосс" if x.code=="SL" else x.code}}.</strong> {{x.why}}</p>
+{% if x.touch %}<p>Касание {{stamp(x.touch)}} при SL {{num(x.lastSL)}} ₽.</p>{% endif %}
+<p class="muted">По цене {{money(x.gross)}}, комиссии {{money(x.fees)}}, заём {{money(x.borrow)}}, выплаты {{money(x.income)}}.</p>
+{% if selected.family in ("H2","H3") %}<p>{{detail(x,"Сравнить лучший ход цены с результатом сделки")}}</p>{% endif %}
+<details open><summary>Стопы по времени · {{x.stops|length}}</summary><div class="scroll"><table>
+<thead><tr><th>SL</th><th>Время</th><th>Цена, ₽</th><th>Основание</th></tr></thead><tbody>
+{% for st in x.stops %}<tr><td>SL{{loop.index}}</td><td>{{stamp(st.at)}}</td><td>{{num(st.price)}}</td>
+<td>{{st.trigger}}{% if st.center %}<br><small>{{stamp(st.center)}}</small>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></details>
+<details><summary>Исполнения по частям</summary><div class="scroll"><table>
+<thead><tr><th>Время</th><th>Действие</th><th>Цена, ₽</th><th>Штук</th></tr></thead><tbody>
+{% for f in x.fills %}<tr><td>{{stamp(f.time)}}</td><td>{{f.action}}</td><td>{{num(f.price)}}</td><td>{{f.quantity}}</td></tr>{% endfor %}
+</tbody></table></div></details>
+{% else %}<p>{% if selected.id=="T008" %}У зеркального импульса 126 нет прибыльной закрытой позиции SBER.
+{% elif selected.id=="T050" %}Сигнал 21 мая 2021 года истёк за выходные. Для сигнала 29 июля 2024 года сработал лимит оборота.
+{% else %}По SBER не совпали необходимые условия входа.{% endif %}</p>{% endif %}
+</section>{% endfor %}</div>
+<section id="positions"><h2>Закрытые сделки выбранного варианта</h2>
+<p>Open и Close — средневзвешенные цены исполнения. Для шорта это продажа и последующий выкуп. Все уровни с датами и биржевые свечи доступны в книге.</p>
+<div class="scroll"><table><thead><tr><th>Вход</th><th>Сторона</th><th>Open, ₽</th><th>Выход</th><th>Close, ₽</th><th>SL1</th><th>SL2</th><th>SL3</th><th>Последний SL</th><th>Причина</th><th>Итог, ₽</th></tr></thead><tbody>
+{% for x in trades %}<tr {% if x.id in examples %}class="active"{% endif %}>
+<td>{{detail(x,stamp(x.entry))}}{{" *" if x.extra else ""}}</td><td>{{"Лонг" if x.side>0 else "Шорт"}}</td><td>{{num(x.open)}}</td>
+<td>{{stamp(x.exit)}}</td><td>{{num(x.close)}}</td>
+{% for i in range(3) %}<td>{{num(x.stops[i].price) if x.stops|length>i else "—"}}</td>{% endfor %}
+<td>{{num(x.lastSL)}}</td><td>{{"Стоп-лосс" if x.code=="SL" else x.code}}</td><td class="{{'good' if x.net>0 else 'bad'}}">{{money(x.net)}}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="muted">Цветом выделены примеры выше. Звёздочка отмечает отдельный старт в 2022 году. У разных вариантов могут совпадать входы. Их результаты нельзя складывать.</p>
+<div class="actions">{% if excel %}<a class="action primary" href="/fractals/sber/files/Investor_SBER.xlsx">Excel со всеми примерами</a>{% endif %}
+<a class="action" href="/fractals/sber/files/sber.csv">SBER · CSV</a><a class="action" href="/fractals/sber/files/stops.csv">Стопы · CSV</a>
+<a class="action" href="/fractals/sber/files/seven.csv">Все семь бумаг · CSV</a></div></section>
+<footer>Журнал Investor · {{version}}</footer>
+</main></body></html>

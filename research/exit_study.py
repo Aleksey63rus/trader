@@ -104,8 +104,8 @@ def prepare(data):
     return v
 
 
-def evaluate(v,tape,t,prior):
-    account=Managed(v,tape,t)
+def evaluate(v,tape,t,prior,*,account_type=Managed):
+    account=account_type(v,tape,t)
     days=[account.tick(*a) for a in v.schedule(t)]
     counts,deals=shorts.verify(v,tape,t,days,entry_check=account.entry_check)
     score=shorts.score(t,days,counts,deals)

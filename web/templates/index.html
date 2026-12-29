@@ -146,6 +146,16 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.fractals %}
+      <div class="section">
+        <a href="/fractals/sber">Проверка сделок SBER</a>
+        <p class="muted">Примеры по каждой стратегии, цены входа и выхода, все переносы стопа и книга Excel.</p>
+      </div>
+      <div class="section">
+        <a href="/fractals">Фрактальные стопы на 4Ч и 8Ч</a>
+        <p class="muted">Дневные входы, защита позиции, сравнение при одинаковом объёме и шесть виртуальных счетов.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.exits %}
       <div class="section">
         <a href="/exits">Управление позицией и стоп-лосс</a>

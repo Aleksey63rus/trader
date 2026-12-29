@@ -25,7 +25,7 @@ def load():
     return report
 
 
-def stop_at_one(tape,main,item,events,tariff):
+def stop_at_one(tape,main,item,events,tariff,*,levels=None,stepped=False,even=True):
     entries=[(d,e) for d,e in events if e["kind"]=="entry"]
     exits=[(d,e) for d,e in events if e["kind"]=="exit"]
     s=item["symbol"]
@@ -35,6 +35,8 @@ def stop_at_one(tape,main,item,events,tariff):
     quantity=item["quantity"]
     entry=sum(D(e["price"])*e["quantity"] for _,e in entries)/quantity
     original=D(entries[0][1]["stop"])
+    active=original
+    risk=(entry-original)*side
     result=dict(tariff=tariff,source=item["source"],symbol=s,side=side,start=item["start"],end=item["end"],
         qty=quantity,net=item["net"],changed=item["net"],delta=0,armed=None,touched=None,early=None,
         before=item["exit"],after=item["exit"])
@@ -48,6 +50,8 @@ def stop_at_one(tape,main,item,events,tariff):
         if not start[:10]<=d<=item["end"][:10]:
             continue
         lot,tick=conditions(s,d)
+        changes=iter(levels.get((d,side),()) if levels else ())
+        change=next(changes,None)
         for stamp,o,h,l,v in tape.rows(s,d):
             dt=d+" "+stamp
             if dt<=start:
@@ -75,14 +79,24 @@ def stop_at_one(tape,main,item,events,tariff):
                                   after=float(cost/quantity))
                     return result
                 continue
+            while change and change[0]<=stamp:
+                pivot=change[1]
+                newer=pivot.stop(tick,True)
+                if pivot.known>start and newer and newer>0 and (newer-active)*side>0:
+                    active=newer
+                    result["armed"]=result["armed"] or dt
+                change=next(changes,None)
             touch=D(str(l if side>0 else h))
-            if result["armed"]:
-                if (touch-grid(entry,tick,up=side<0))*side<=0:
-                    result["touched"]=dt
-            elif (touch-original)*side<=0:
-                return result
-            elif (D(str(h if side>0 else l))-entry)*side>=(entry-original)*side:
-                result["armed"]=dt
+            if (touch-grid(active,tick,up=side<0))*side<=0:
+                if not result["armed"]:
+                    return result
+                result["touched"]=dt
+            elif even and (stepped or (active-entry)*side<0):
+                n=int(((D(str(h if side>0 else l))-entry)*side)//risk)
+                newer=entry+side*(n-1 if stepped else 0)*risk
+                if n>=1 and (newer-active)*side>0:
+                    active=newer
+                    result["armed"]=result["armed"] or dt
     if left!=quantity:
         raise ValueError("Недостаточная глубина проверки")
     return result

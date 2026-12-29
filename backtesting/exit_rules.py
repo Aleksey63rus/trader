@@ -76,11 +76,20 @@ class Tracker:
 
 
 class Managed(Account):
+    entry_start,entry_end="10:01","10:15"
+
+    def cover(self,d):
+        return cover_time(d)
+
     def __init__(self,v,tape,t):
         super().__init__(v,tape,replace(t,version="base" if t.version=="base" else "add"))
         self.rule=t.version
         self.track={}
         self.log=[]
+
+    @property
+    def dynamic(self):
+        return self.rule in MOVING
 
     def decide(self,d,closes):
         super().decide(d,closes)
@@ -97,28 +106,43 @@ class Managed(Account):
 
     def fill(self,d,p,part,entry,why):
         super().fill(d,p,part,entry,why)
-        if self.rule not in MOVING:
+        if not self.dynamic:
             return
         if entry:
             self.track.setdefault(p.symbol,Tracker()).add(p,part)
         elif not p.quantity:
             self.track.pop(p.symbol,None)
 
+    def scheduled(self,d,p):
+        return ()
+
+    def rows(self,s,d):
+        return self.tape.rows(s,d)
+
+    def advance(self,p,tracker,bar,atr):
+        return tracker.advance(p,self.rule,bar,atr)
+
     def execute(self,d,s,task):
-        if self.rule not in MOVING and self.rule!="hour":
+        if not self.dynamic and self.rule!="hour":
             return super().execute(d,s,task)
         p=task[0] if task else self.book[s]
         short=p.side<0
         why=self.exit.get(s)
         due=None
         if p.model=="pullback" and not task and self.v.number[d]>=self.due[s]:
-            due=cover_time(d) if self.v.number[d]==self.due[s] else "00:00"
+            due=self.cover(d) if self.v.number[d]==self.due[s] else "00:00"
         # Не применять утренний сигнал к позиции, которой ещё не было.
         early=self.v.two.get((s,d,-p.side),()) if self.rule=="hour" and not task else ()
         count=task[1]["qty"] if task else 0
         atr=self.v.atr.get((s,d))
-        for bar in self.tape.rows(s,d):
+        changes=iter(self.scheduled(d,p))
+        change=next(changes,None)
+        for bar in self.rows(s,d):
             tag=bar[0]
+            while change and change[0]<=tag:
+                if p.quantity and not why and self.apply_change(d,p,tag,change[1]):
+                    count=0
+                change=next(changes,None)
             if p.quantity and not why:
                 if due and tag>=due:
                     why="Срок"
@@ -133,7 +157,7 @@ class Managed(Account):
                     return
                 continue
             entered=False
-            if count and "10:01"<=tag<="10:15":
+            if count and self.entry_start<=tag<=self.entry_end:
                 info=task[1]
                 if (D(str(bar[1]))-p.stop)*p.side<=0 or short and not allowed(d,tag,self.t.case):
                     count=0
@@ -144,7 +168,7 @@ class Managed(Account):
                         count=part["remaining"]
                         entered=True
             if not p.quantity:
-                if tag>="10:15":
+                if tag>=self.entry_end:
                     return
                 continue
             tracker=self.track.get(s)
@@ -154,7 +178,7 @@ class Managed(Account):
                 why=self.exit[s]="Защита"
                 count=0
                 continue
-            if tracker and not why and not entered and tracker.advance(p,self.rule,bar,atr):
+            if tracker and not why and not entered and self.advance(p,tracker,bar,atr):
                 self.log.append(dict(kind="move",source=p.source,day=d,symbol=s,time=tag,
                                      stop=str(p.stop),best=str(tracker.best),entry=str(tracker.price)))
                 count=0
