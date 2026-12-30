@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · H6 · Сопровождение позиции</title><link rel="icon" href="data:,">
+<style>{{style|safe}}</style></head>
+<body>
+<header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; H6</a>
+<nav><a href="#portfolio">Счёт</a><a href="#replay">Сделка</a><a href="#research">Проверка</a><a href="#paper">Новые дни</a>
+{% if not offline %}<a class="go" href="/adaptive">H5-A</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Исследование · Московская биржа · 2017–2026</small>
+<h1>Как сопровождать открытую позицию</h1>
+<p>У всех вариантов первый стоп 4% от исполнения. Сравните выходы по индексу, относительной силе и ходу цены. Ни один вариант не выполнил все условия для изменения рабочих правил.</p></div>
+
+<section id="portfolio">
+<div class="row"><h2>Счёт с повторным вложением</h2><span class="tag">Старт 100 000 ₽</span></div>
+<div class="filters">
+<label>Сопровождение<select id="method"></select></label>
+<label>Новый старт<select id="window"><option value="C">2024–2026</option><option value="all">2017–2026</option><option value="A">2017–2020</option><option value="B">2021–2023</option><option value="2022">Только 2022</option></select></label>
+<label>Расходы<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Сделки<select id="direction"><option value="both">Все</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label></div>
+<div id="accountStats" class="stats"></div><div class="key"><strong id="lineName"></strong><span>Перенос к входу при 1R</span></div>
+<svg id="plot" role="img" aria-label="Капитал счёта с дневной переоценкой в рублях"></svg>
+<input type="range" id="day" min="0" step="1" aria-label="Сессия на графике капитала"><div id="navRead" class="read"></div>
+<p class="note" id="verdict"></p>
+<details><summary>Как работают счёт и варианты выхода</summary>
+<p>До трёх позиций, одна на эмитента. На вход до 20% капитала и 1% ценового риска. Шорт резервирует полную стоимость. После выхода деньги доступны после расчётов. У разных правил меняются состав сделок и размер входов. Для отдельных направлений доступны весь период и 2024–2026.</p>
+<p>Вариант IMOEX закрывает позицию после встречного движения индекса по 20 закрытиям с порогом 0,03 в логарифмах. Версия с относительной силой (RS) требует ещё и отставания бумаги от индекса в сторону сделки минимум на 0,01 от дня сигнала. Для шорта направление обращено.</p>
+<p>В модели «Инвестор» продажа стоит 0,30%, в модели «Трейдер» каждая сторона 0,06% и 299 ₽ в активный месяц. Заём 14% годовых. Условия расчётные. Включены валовые права на выплаты без реинвестирования положительных прав. Налоги, фактическое наличие займа и требования брокера не проверены. У части бумаг лоты и шаги оценены.</p></details>
+<div id="portfolioRows" class="scroll"></div>
+</section>
+
+<section id="replay">
+<small>592 одинаковых входа · основной срез 2024–2026</small>
+<h2>Когда менялась защита</h2>
+<p>Посмотрите сделку по сессиям. Объём фиксирован для всех выходов. Эти сделки измеряют эффект сопровождения отдельно от ограничений счёта выше.</p>
+<div class="filters">
+<label>Сигнал и стратегия<select id="trade"></select></label>
+<label>Бумага<select id="ticker"></select></label>
+<label>Сторона<select id="side"><option value="0">Все</option><option value="1">Покупки</option><option value="-1">Шорты</option></select></label>
+<label>Что показать<select id="mode"><option value="combo">Ступени и рынок</option><option value="switch">Ступени</option><option value="guard">IMOEX и RS</option><option value="regime">IMOEX</option><option value="even">Контроль</option></select></label>
+</div>
+<p id="empty" hidden>Нет входов для этой комбинации. Смените бумагу или сторону.</p>
+<div id="case">
+<div class="stats" id="tradeStats"></div>
+<div class="row"><h3 id="tradeTitle"></h3><span id="session" class="tag"></span></div>
+<svg id="path" role="img" aria-label="Дневной результат выбранной позиции и контроля в рублях"></svg>
+<div class="seek"><button id="prev" type="button" aria-label="Предыдущая сессия">←</button><input aria-label="Сессия сделки" type="range" min="0" step="1" id="step">
+<button id="next" type="button" aria-label="Следующая сессия">→</button><button id="last" type="button">Итог</button></div>
+<div id="outcome" class="read" aria-live="polite"></div><div id="events" class="scroll"></div>
+<p class="muted">Зелёная линия показывает выбранное правило, пунктир — контроль. После выхода итог остаётся неизменным. Время МСК, указан час начала свечи. Решения по итогам дня действуют со следующей сессии. Фактические изменения защиты отмечены строкой «Новый стоп действует». Индекс и сила показаны в направлении позиции по последнему закрытию.</p>
+<details id="compare"><summary>Раскрыть исходы всех 12 вариантов на этом входе</summary><div class="scroll" id="alternatives"></div></details>
+</div></section>
+
+<section id="research"><small>Историческая проверка · модель «Инвестор»</small>
+<h2>Помогает ли смена правила</h2>
+<p>Начальный риск R равен расстоянию от цены исполнения до стопа, умноженному на количество акций. Проверено на 592 одинаковых входах. Интервал показывает изменение среднего R относительно переноса при 1R.</p>
+<div id="comparison" class="scroll"></div>
+<p class="note">Преимущество сочетания ступеней и рынка исчезает после исключения пяти самых удачных разниц. У выхода по одному IMOEX поправку на перебор не прошла полезность с повышенным штрафом за убыток. Эта история знакома по H5-A.</p>
+<h3>Как часто движение продолжалось ещё на 1R</h3>
+<p>Состояние известно при первом достижении ступени на пути контроля. Исключены случаи, где следующая цель уже достигнута в тот же час. В каждой ячейке показаны успехи и число наблюдений.</p>
+<div id="progress" class="scroll"></div>
+<p class="muted">Обозначения описывают гипотезу о ходе цены. При малом числе наблюдений частоты особенно неустойчивы. Отдельные ступени одной позиции зависимы.</p>
+<h3>Если исключить одно условие</h3><div id="sensitivity" class="scroll"></div></section>
+
+<section id="paper"><small>Семь бумаг М5 · только наблюдение</small>
+<h2>Новые сессии после регистрации H6</h2>
+<p id="status"></p><div class="scroll" id="paperTable"></div>
+<p class="muted">Принимаются только своевременные сигналы из первого закрытого снимка. Текущий день до ночной сверки не учитывается. Состав из семи акций отличается от исторического топ-30. Новые корпоративные события и изменения расписания требуют проверки.</p>
+{% if not offline %}<a href="/management/forward">Проверить журнал в JSON</a>{% else %}<p>Автономный файл содержит снимок журнала на момент выгрузки.</p>{% endif %}
+</section>
+{% if not offline %}<section id="files"><h2>Таблицы для сверки</h2><p>Подробные проводки, позиции и очередь входов относятся к совмещённым счетам за весь срок и за 2024–2026 годы. Ряды капитала доступны для всех 204 счетов.</p>
+<nav>{% for name,title in files.items() %}<a download="{{name}}" href="/management/files/{{name}}?version={{proof}}">{{title}} · {{data.sizes[name]}}</a>{% endfor %}</nav></section>{% endif %}
+<footer>H6 · 30.12.2026 · {{proof}}</footer></main>
+<script id="data" type="application/json">{{data|tojson}}</script>
+<script id="paperData" type="application/json">{{forward|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

@@ -27,6 +27,20 @@ class PositionClose:
 
 
 @dataclass(frozen=True)
+class PositionHour:
+    """Состояние после проверки прежнего стопа на завершённом часе."""
+    stamp: str
+    sessions: int
+    side: int
+    entry: float
+    risk: float
+    stop: float
+    best: float
+    adverse: float
+    pivots: tuple
+
+
+@dataclass(frozen=True)
 class Adjustment:
     """Решение со следующего интервала. Пустое решение сохраняет текущие уровни."""
     stop: float | None = None
@@ -34,12 +48,12 @@ class Adjustment:
     exit: bool = False
 
 
-def prepare_path(case,days,stream):
+def prepare_path(case,days,stream,*,tariff="investor"):
     index=days.index(case["start"])
     side,lot=case["side"],case["lot"]
     tick=D(str(case["tick"]))
     buy=side<0
-    terms=policy("investor",buy)
+    terms=policy(tariff,buy)
     path=[]
     for i,d in enumerate(days[index:index+41]):
         day=stream.get(d)
@@ -80,8 +94,8 @@ def dynamic(case,price,side,risk,day,multiplier):
     return value if value>0 else None
 
 
-def evaluate(c,path,stop_name,mode,*,on_close=None):
-    """on_close(PositionClose) -> Adjustment дополняет встроенную политику."""
+def evaluate(c,path,stop_name,mode,*,on_close=None,on_hour=None,journal=None):
+    """После проверки действующей защиты правила могут подтянуть её на следующий интервал."""
     p,side,qty,tick,lot=c["px"],c["side"],c["quantity"],c["tick"],c["lot"]
     l,x=c["levels"],c["x"]
     stop=initial(stop_name,p,qty,side,tick,x,l)
@@ -120,6 +134,8 @@ def evaluate(c,path,stop_name,mode,*,on_close=None):
     af=.02
     did_trail=False
     last_atr=l["atr"]
+    if journal is not None:
+        journal.update(fills=prices,protection=[],marks=marks)
     for i,d in enumerate(path):
         date=d["date"]
         if d.get("paused"):
@@ -136,12 +152,18 @@ def evaluate(c,path,stop_name,mode,*,on_close=None):
         for tag,hi,lo,op,px,capacity,per_fee,moves in d["bars"]:
             stamp=date+" "+tag
             opening=not i and tag=="11:00"
+            if journal is not None:
+                changes=journal["protection"]
+                if not changes or changes[-1][1]!=stop:
+                    changes.append([stamp,stop])
             if not opening:
                 if relay and arm or mode=="parts":
                     for known,sl in moves:
                         if known>(arm if relay else c["start"]+" 11:00") and (sl-stop)*side>1e-8:
                             stop=sl
                             did_trail=True
+                    if journal is not None and changes[-1][1]!=stop:
+                        changes.append([stamp,stop])
                 if c["owner"]=="pullback" and (i>3 or i==3 and int(tag[:2])>=d["cover"]):
                     if not pending or pending[0]=="Часть":
                         pending=("Срок",live)
@@ -193,6 +215,17 @@ def evaluate(c,path,stop_name,mode,*,on_close=None):
                 n=2 if change>=2*risk-1e-8 else 1
                 pending=("Часть",(pending[1] if pending else 0)+(n-tranches)*portions)
                 tranches=n
+            if on_hour is not None:
+                candidate=on_hour(PositionHour(stamp,i+1,side,p,risk,stop,best,worst,tuple(moves)))
+                if candidate is not None:
+                    if not isfinite(candidate) or candidate<=0 or (candidate-p)*side>best+1e-8:
+                        raise ValueError("Невозможная защита по закрытому часу")
+                    candidate=align(candidate,tick,side)
+                    if candidate<=0:
+                        raise ValueError("Нулевой часовой стоп")
+                    if side*(candidate-stop)>1e-8:
+                        stop=candidate
+                        did_trail=True
             if not new:
                 continue
             gap=None
@@ -286,4 +319,7 @@ def evaluate(c,path,stop_name,mode,*,on_close=None):
             if (sl-stop)*side>1e-8:
                 stop=sl
                 did_trail=True
+    if journal is not None:
+        journal.update(open_qty=live,stop=stop,pending=pending,borrow=carry,fee=fee,rights=rights,
+                       best=best,adverse=worst)
     return None

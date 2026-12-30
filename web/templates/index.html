@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.management %}
+      <div class="section">
+        <a href="/management">Сопровождение открытой позиции</a>
+        <p class="muted">H6 · Стоп 4%, ступени движения, выход по IMOEX, повторное вложение капитала и журнал новых дней.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.adaptive %}
       <div class="section">
         <a href="/adaptive">Выбор стопа до входа в сделку</a>
