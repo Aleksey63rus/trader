@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Адаптивный выход</title><link rel="icon" href="data:,"><style>
+{{style|safe}}
+#candidates,#cards{margin-top:17px}#equity{height:240px}.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#chosen{padding:15px;background:#edf6f4;border-radius:8px}#chosen h3{margin-top:4px}
+#reveal{margin-top:18px}#blind p{margin:10px 0}#results{max-height:510px}
+#method{max-width:410px}#tableRow{margin-top:12px}#curves{margin-bottom:10px}
+#ranking th:first-child,#ranking td:first-child,#results th:first-child,#results td:first-child{white-space:normal;min-width:210px;max-width:340px}
+@media(max-width:770px){.split{grid-template-columns:1fr;gap:10px}#ranking th:first-child,#ranking td:first-child,#results th:first-child,#results td:first-child{min-width:135px;max-width:142px}#method{width:100%}}
+</style></head><body>
+<header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; H5-A</a>
+<nav><a href="#blind">Решение до входа</a><a href="#models">Модели</a><a href="#library">69 вариантов</a><a href="#factors">Условия</a>
+{% if not offline %}<a href="#files">CSV</a><a class="go" href="/protect">Портфели H5</a>{% endif %}</nav></div></header>
+<main><div class="lead"><small>Adaptive Stop &amp; Exit Engine · топ-30 по весу IMOEX · исследование</small>
+<h1>Как выбрать выход до сделки</h1>
+<p>Отложенная проверка 2024–2026 годов. Один набор входов для всех методов. Модель при выборе видит только закрытые данные на дату сигнала. Торгового допуска нет.</p></div>
+<section id="blind"><h2>Проверьте выбор защиты</h2>
+<div class="filters" id="candidates">
+<label>Сигнал · дата и стратегия<select id="candidate"></select></label>
+<label>Бумага<select id="ticker"></select></label><label>Сторона<select id="side"><option value="0">Лонги и шорты</option><option value="1">Лонги</option><option value="-1">Шорты</option></select></label></div>
+<div id="decision"><div class="stats" id="cards"></div>
+<div class="split"><div><small>К закрытию сигнала</small><p id="state"></p><p id="reference"></p></div>
+<div id="chosen"><small>Выбор гибрида</small><h3 id="name"></h3><p id="setup"></p><p id="reason"></p></div></div>
+<p class="muted">Оценка по соседним сделкам не прошла проверку калибровки. Плановый размер учитывает лимит 1&nbsp;000 ₽ и 20% капитала. В эксперименте объём одинаков для всех вариантов и ограничен по самому широкому стопу.</p>
+<button id="reveal" class="primary" aria-expanded="false" aria-controls="answerBox">Показать результат и все выходы</button>
+<div id="answerBox" hidden><div class="stats" id="outcome"></div><p id="why" class="note"></p>
+<p>Выделен заранее выбранный способ. Остальные исходы рассчитаны после сделки и доступны только для проверки.</p>
+<div class="scroll" id="results"></div></div></div><p id="none" hidden>Нет сигналов для этой стороны. Измените фильтр.</p>
+</section>
+<section id="models"><small>592 сигнала · 38 бумаг · 300 покупок и 292 шорта</small>
+<h2>Гибрид уступил простому переносу к входу</h2>
+<p>Средний результат в R учитывает все входы. Для счёта с начальным капиталом 100&nbsp;000 ₽ отобрана 51 позиция по единому календарю. Резерв держится до конца 40 сессий, не более трёх позиций сразу.</p>
+<div id="variants" class="scroll"></div>
+<div class="row" id="tableRow"><h3>Стоимость счёта, ₽</h3><label id="method">Сопоставить с контролем<select id="model"></select></label></div>
+<div class="key" id="curves"><strong id="line"></strong><span id="base">4% и перенос после 1R</span></div>
+<svg id="equity" role="img" aria-label="Стоимость счёта во времени"></svg><div id="read"></div>
+<h3>Роль первого стопа и сопровождения</h3><div id="parts" class="scroll"></div>
+<p>Проверка двух решений выполнена дополнительно после основного расчёта. При фиксированной защите 4% замена только сопровождения не дала статистически подтверждённой прибавки.</p>
+</section>
+<section id="library"><h2>Библиотека выходов</h2><p>Оценка на отложенных входах. Рейтинг описывает прошлые сделки. В нём есть методы, которые не участвовали в автоматическом выборе.</p>
+<div class="row options"><label>Сравнить<select id="family"><option value="all">Все 69 сочетаний</option><option value="init">Первые стопы · общий выход</option><option value="trail">Сопровождение · стоп 4%</option><option value="learn">24 сочетания для модели</option></select></label>
+<label>Упорядочить<select id="sort"><option value="mean_r">По среднему R</option><option value="profit_factor">По фактору прибыли</option><option value="dd">По минимальной просадке</option><option value="total">По прибыли счёта</option><option value="capture">По доле движения</option></select></label></div>
+<div id="ranking" class="scroll"></div>
+<p class="muted">R — начальный риск по цене до издержек. Интервал относится к разнице с контролем. Поправка Холма учитывает сравнение 74 альтернатив с контролем. Включение в библиотеку не означает рекомендацию.</p></section>
+<section id="factors"><h2>Что известно о движении до входа</h2>
+<p>Группы пересекаются. Значения — средние R внутри группы. Самые малочисленные группы особенно чувствительны к одной сделке.</p>
+<div id="conditions" class="scroll"></div>
+<h3>Проверка с отключением групп признаков</h3><div id="effect" class="scroll"></div>
+<p class="muted">Вклад — результат полной модели полезности за вычетом результата модели без данной группы. Отрицательное значение означает ухудшение в этой проверке.</p>
+<h3>Ежегодное переобучение</h3><div id="walk" class="scroll"></div>
+<p>Показаны сделки, чей полный горизонт укладывается в календарный год. В объединённом тесте 2024–2026 дополнительно учитываются переходы между годами. На нём обучение зафиксировано в конце 2023 года.</p></section>
+<section><h2>Границы эксперимента</h2>
+<p>Обучение 2017–2020, валидация 2021–2023, затем 869 завершённых примеров для проверки 2024–2026. Эту историю уже изучали в Investor. Нужны новые наблюдения.</p>
+<p>Сигналы 1Д, исполнение на полных часах основной сессии с ограничением объёма. Модель «Инвестор», продажа 0,30%, заём 14% годовых. Приняты права на выплаты H3. Доступность займа и исторические условия подтверждены не по каждой бумаге. Налоги не включены. Шаг и лот вне семи основных бумаг оценены.</p>
+<p>В общей библиотеке минимальная дистанция 1,5%, максимальная 8% с округлением. Ограничение по цене не гарантирует денежный результат. В модели нет исполнения на том же баре после касания. При конкуренции цели и стопа приоритет у защиты.</p></section>
+{% if not offline %}<section id="files"><h2>Проверка и воспроизведение</h2><nav>{% for name,title in files.items() %}<a download="{{name}}" href="/adaptive/files/{{name}}?version={{proof}}">{{title}} · {{meta.sizes[name]}}</a>{% endfor %}</nav></section>{% endif %}
+<footer>H5-A · Московская биржа · {{proof}}</footer></main>
+<script type="application/json" id="meta">{{meta|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

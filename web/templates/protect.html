@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · Защита прибыли</title><link rel="icon" href="data:,"><style>{{style|safe}}</style></head>
+<body>
+<header><div><a class="brand" href="{{'#' if embedded else '/'}}">INVESTOR &nbsp; / &nbsp; H5</a>
+<nav><a href="#compare">Сравнение</a><a href="#position">Сделки</a><a href="#same">Один вход</a><a href="#audit">Проверки</a>
+{% if not embedded %}<a href="#files">CSV</a><a href="/targets">Графики H4</a><a class="go" href="/adaptive">Адаптивный выход</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Мосбиржа · историческая симуляция · 01.02.2017 — 26.12.2026</small>
+<h1>Защита прибыли</h1>
+<p>Сравните выходы и повторные покупки на трёх выборках. Стартовый капитал каждого счёта — 100&nbsp;000&nbsp;₽.</p>
+</div>
+<section id="overview">
+<div class="filters">
+<label>Правило<select id="rule"></select></label>
+<label>Расходы<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Выборка<select id="mode"><option value="minute">7 акций · минуты</option><option value="bridge">7 акций · часы</option><option value="wide">Топ-30 · часы</option></select></label>
+</div>
+<div class="stats" id="totals"></div>
+<div class="key"><strong id="line"></strong><span id="base"></span><span>Капитал, ₽ · весь срок</span></div>
+<svg id="curve" role="img" aria-label="Дневная стоимость двух портфелей"></svg>
+<div id="read" aria-live="polite"></div>
+<p class="note" id="method"></p>
+<p class="muted" id="result"></p><p id="status" role="alert"></p>
+</section>
+<section id="compare"><div class="row"><h2>Сравнение 18 правил</h2><label>Сортировка<select id="sort"><option value="">По методу</option><option value="net_pct">По доходности</option><option value="drawdown_pct">По просадке</option></select></label></div>
+<p>Нажмите на название правила для перехода к его графику. Периоды рассчитаны с новым стартовым капиталом. Просадка по закрытиям дня.</p>
+<div class="row options"><label>Период<select id="period"></select></label>
+<label>Сторона<select id="side"></select></label><label>Допущения<select id="scenario"></select></label></div>
+<div class="scroll" id="matrix"></div>
+<p id="matrixNote" class="muted"></p></section>
+<section id="position">
+<small id="scope"></small><h2>Проверка сделки</h2>
+<div class="actions" id="examples">
+<button data-m="relay" data-s="SBER/2017-07-10">SBER · пара 8Ч</button>
+<button data-m="profit" data-s="SBER/2017-07-10">Тот же вход · TP</button>
+<button data-m="give30" data-s="SBER/2017-07-10">Тот же вход · отдача 30%</button>
+<button data-m="both" data-s="SBER/2025-10-30">Повтор с PA и 8Ч</button>
+</div>
+<div class="filters trade">
+<label>Бумага<select id="ticker"></select></label>
+<label>Результат<select id="outcome"><option value="all">Любой</option><option value="plus">Прибыль</option><option value="minus">Убыток</option><option value="open">Остаток</option><option value="buy">Покупки</option><option value="short">Шорты</option><option value="retry">Повторы</option></select></label>
+<label>Дата входа · результат<select id="trade"></select></label>
+</div>
+<p id="empty" hidden>Нет позиций для этих фильтров.</p>
+<div id="card" hidden>
+<div class="stats" id="tradeStats"></div><p id="why"></p>
+<div id="links" class="actions"></div>
+<div id="chartBox"><div class="key"><strong>Свечи 1Д</strong><span class="sl">Стоп</span><span class="tp">Цель</span><span>● Исполнения</span></div>
+<svg id="price" role="img" aria-label="Дневные свечи, уровни защиты, цель и исполнения"></svg><div id="quote"></div>
+<p class="muted">На графике показан последний уровень дня. Пересмотр цели по закрытию действует со следующей сессии. Точное время указано ниже. Дневные свечи включают дополнительные сессии.</p></div>
+<div class="scroll" id="events"></div><p class="muted" id="fees"></p></div>
+</section>
+<section id="same"><small>Два способа проверить выход</small><h2>Что дал один и тот же вход SBER</h2>
+<p>11 июля 2017 года в 10:01 по Москве. Покупка 120 акций по 155,95 ₽ в модели «Инвестор». Ниже четыре варианта с совпадающим исполнением. Максимум считается до собственного выхода каждого варианта.</p>
+<div class="scroll" id="sample"></div><h3>Все исходные сделки семи акций</h3>
+<p id="sameNote"></p><div class="scroll" id="direct"></div></section>
+<section id="audit"><h2>Устойчивость и проверка выплат</h2>
+<p id="verdict"></p><div class="scroll" id="checks"></div>
+<p class="muted">Для каждой модели расходов проверены два периода, до и с 2022 года. «Интервал» показывает, сколько раз нижняя граница парной оценки была выше нуля. Дополнительные испытания включают исключение каждой бумаги или проверку выплат на тридцатке.</p>
+<h3>Подтверждённые выплаты на топ-30</h3>
+<p>В этом сценарии H3 фильтр не распознавал латинскую M в названии источника М5. H5 учитывает и эти выплаты. Основной расчёт со всеми выплатами остался прежним.</p>
+<div class="scroll" id="correction"></div>
+<h3>Исторический состав топ-30</h3>
+<div class="row"><label>Месяц<select id="month"></select></label><span id="anchor"></span></div><div id="members"></div>
+<details open><summary>Данные и ограничения</summary>
+<p>Модель «Инвестор» учитывает 0,30% за продажу. «Трейдер» учитывает 0,06% за сторону и 299 ₽ за месяц с исполнениями. Заём условный, 14% годовых. Лимит 1× на все короткие позиции. Налоги и личный тариф не учтены. Историческая доступность займа не подтверждена для каждого дня.</p>
+<p>Сигнал на 1Д. В минутной модели вход с 10:01 до 10:15. В часовой модели H3 резерв в 10:00 и вход в 11:00. Использованы полные часы основной сессии. Вне семи бумаг лот и шаг оценены по предыдущим часам. Часовая модель также меняет доступность и порядок исполнения. Одна повторная покупка возможна после закрытия выше максимума дня стопа в течение пяти следующих сессий. Данные 2022 года учтены.</p>
+<p>Защита и цель проверяются по уже известным ценам. При одновременном касании действует стоп. Исполнение со следующего доступного интервала может отличаться от уровня. При переносе к входу расходы не покрываются автоматически. Результаты относятся к ранее изученной истории. Рабочие правила не менялись.</p></details></section>
+{% if not embedded %}<section id="files"><h2>Данные для сверки</h2><nav>
+{% for file,name in files.items() %}<a download="{{file}}" href="/protect/files/{{file}}?edition={{proof}}">{{name}} · {{meta.sizes[file]}}</a>{% endfor %}</nav></section>{% endif %}
+<footer data-proof="{{proof}}">Investor H5 · архив М5 и H3 · {{proof}}</footer>
+</main>
+<script id="meta" type="application/json">{{meta|tojson}}</script>
+{% if embedded %}<script id="embedded" type="application/json">{{embedded|tojson}}</script>{% endif %}
+<script>{{script|safe}}</script></body></html>

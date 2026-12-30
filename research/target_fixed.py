@@ -25,7 +25,7 @@ def entries(days):
             for r in days for e in r["events"] if e["kind"]=="entry"]
 
 
-class Locked(Targets):
+class LockedEntries:
     """Берём уже исполненные входы контрольного журнала с их ценовым коридором и объёмом."""
     def __init__(self,v,tape,trial,control):
         super().__init__(v,tape,trial)
@@ -69,7 +69,11 @@ class Locked(Targets):
         self.pending.clear()
 
 
-def run(verify=False):
+class Locked(LockedEntries, Targets):
+    pass
+
+
+def run(verify=False, *, prepare=prepare, account_type=Locked, models=MODELS, home=HOME):
     root,archive=fractal_report.read()
     v=prepare()
     out=[]
@@ -81,9 +85,9 @@ def run(verify=False):
             if digest(raw)!=archive["results"][control.key]["proof"]:
                 raise ValueError("Неверный контроль H3")
             fixed=entries(raw["days"])
-            for rule in MODELS:
+            for rule in models:
                 t=Test("all",fee,version=rule)
-                account=Locked(v,tape,t,raw["days"])
+                account=account_type(v,tape,t,raw["days"])
                 days=[account.tick(*a) for a in v.schedule(t)]
                 if fixed!=entries(days) or any(r["margin_call"] for r in days):
                     raise ValueError("Изменился вход или потребовалась маржа "+t.key)
@@ -106,7 +110,7 @@ def run(verify=False):
                         new=trade["pnl"],delta=trade["pnl"]-original["pnl"]))
                 print(t.key,len(values),flush=True)
     body=encode(plain(out))
-    path=HOME/"locked.json"
+    path=home/"locked.json"
     if not verify:
         save(path,body)
     if body!=path.read_bytes():

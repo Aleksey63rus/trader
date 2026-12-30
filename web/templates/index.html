@@ -146,6 +146,18 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.adaptive %}
+      <div class="section">
+        <a href="/adaptive">Выбор стопа до входа в сделку</a>
+        <p class="muted">H5-А · Сравнение правил, машинного обучения и гибридного выбора на одинаковых входах.</p>
+      </div>
+      {% endif %}
+      {% if request and request.app.state.protect %}
+      <div class="section">
+        <a href="/protect">Защита прибыли и повторный вход</a>
+        <p class="muted">H5 · Сопровождение после 1R, динамические цели и сравнение семи бумаг с исторической тридцаткой.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.targets %}
       <div class="section">
         <a href="/targets">Свечной график сделок и тейк-профиты</a>

@@ -42,8 +42,11 @@ class Structural(Managed):
         if entry:
             self.started[p.source] = d+" "+part["time"]
 
+    def stop_frame(self):
+        return FRAME.get(self.rule)
+
     def scheduled(self, d, p):
-        frame = FRAME.get(self.rule)
+        frame = self.stop_frame()
         if not frame or self.rule == "turn" and p.source not in self.tighten:
             return ()
         return self.v.levels[p.symbol, frame].get((d, p.side), ())
