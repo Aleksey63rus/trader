@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · H7 · Отбор сделок</title><link rel="icon" href="data:,">
+<style>{{style|safe}}</style></head><body>
+<header><div><a class="brand" href="{{'#' if offline else '/'}}">INVESTOR &nbsp; / &nbsp; H7</a>
+<nav><a href="#portfolio">Капитал</a><a href="#stop">Стоп</a><a href="#queue">Заявки</a><a href="#priority">Выбор сделки</a><a href="#pullback">Откат</a>
+<a href="#regimes">Режимы</a><a href="#paper">Новые дни</a>
+{% if not offline %}<a class="go" href="/management">H6</a>{% endif %}</nav></div></header>
+<main>
+<div class="lead"><small>Исследование · Московская биржа · 2017–2026</small>
+<h1>Как распределить капитал между сигналами</h1>
+<p>Основная сборка H7 прошла 2 из 20 проверок. Сочетание баллов и выхода по IMOEX найдено позже, на уже изученной истории. Оба варианта остаются в виртуальном наблюдении.</p></div>
+<section id="portfolio">
+<div class="row"><h2>Счёт с повторным вложением</h2><span class="tag">Старт 100 000 ₽</span></div>
+<div class="filters">
+<label>Вариант<select id="method"></select></label>
+<label>Период<select id="period"><option value="C">2024–2026</option><option value="all">2017–2026</option><option value="A">2017–2020</option><option value="B">2021–2023</option><option>2022</option></select></label>
+<label>Тариф<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Стороны<select id="side"><option value="both">Long + Short</option><option value="long">Только Long</option><option value="short">Только Short</option></select></label></div>
+<div id="stats" class="stats" aria-live="polite"></div>
+<div id="legend" class="key"></div>
+<svg id="equity" role="img" aria-label="Динамика капитала в рублях"></svg>
+<div id="read"></div><input id="session" type="range" min="0" value="0" aria-label="Сессия">
+<p id="spec" class="note"></p><p id="funds"></p>
+<details><summary>Сравнить все доступные варианты</summary>
+<div class="scroll" id="compare"></div></details>
+<p class="muted">Доходность накопленная. Начальный стоп 4% от исполнения. В 10 часов места и деньги занимают все поданные заявки. В 11 часов проверяем исполнение. После отказа замены нет. Отдельные счета Long и Short стартуют каждый со 100 000 ₽. Их проценты нельзя складывать.</p>
+</section>
+<section id="stop"><small>Первоначальная защита · 207 сделок · Баллы и выход по IMOEX</small>
+<h2>Где стоит стоп сразу после входа</h2>
+<p>У всех четырёх стратегий действует одна формула. Для Long берём 96% цены входа и округляем вниз к шагу бумаги. Для Short берём 104% и округляем вверх. Проверка начинается в час входа. Биржевых заявок Investor не выставляет.</p>
+<div class="pair"><label>Стратегия и направление<select id="stopGroup"></select></label>
+<label>Бумага и дата входа<select id="stopTrade"></select></label></div>
+<div class="stats" id="stopStats" aria-live="polite"></div>
+<p id="stopCalc"></p><p id="stopExit" class="note"></p>
+<p class="muted">Отдельный счёт «Инвестор» за 2024–2026 годы. В этом варианте исходный стоп сохраняется до закрытия. Другие условия могут завершить сделку раньше. При срабатывании стопа исполнение возможно со следующего доступного часа и зависит от объёма. Убыток может превысить расчётный риск.</p>
+</section>
+<section id="queue"><small>Разбор дня · Баллы и выход по IMOEX · дополнительный расчёт</small>
+<h2>Какие заявки дошли до сделки</h2>
+<p>Полная очередь за 2024–2026 годы на отдельном счёте «Инвестор». Три места по 20%. Выбор бумаги отфильтрует дни, сохранив всех её конкурентов.</p>
+<div class="pair"><label>Бумага<select id="symbol"></select></label><label>День заявки<select id="orderDay"></select></label></div>
+<p id="booking"></p><div id="batch" class="scroll"></div>
+<div class="actions"><button id="showFill" class="primary">Перейти к исполнению в 11:00</button></div>
+<div id="closed" hidden><div id="settled" class="scroll"></div><p class="note" id="bookingResult"></p></div>
+</section>
+<section id="priority">
+<small>01 &nbsp; / &nbsp; Проверка на одних и тех же местах H6</small>
+<h2>Кому отдать свободное место</h2>
+<p>В 61 из 279 дней с предложениями в 2024–2026 годах был выбор. В 113 все места заняты, ещё в 105 порядок не влиял на состав. В этом опыте доступны только состоявшиеся входы H6. В верхнем расчёте участвует полная очередь.</p>
+<div class="pair"><label>День входа<select id="contest"></select></label><label>Приоритет<select id="order"></select></label></div>
+<p id="places"></p><div class="scroll" id="offers"></div>
+<div class="actions"><button id="before">← Раньше</button><button id="reveal" class="primary">Показать результат</button><button id="after">Позже →</button></div>
+<p id="verdict" class="note"></p><p id="rankTest"></p>
+<details><summary>Как начисляются баллы</summary><p>На закрытии сигнала учитываются сила к IMOEX (до 35 баллов), структура (20), направление индекса (15), импульс (15) и штраф за частые разрывы (до 15). Для шорта знаки направлений меняются. В смешанном варианте половину веса получает сглаженный результат до начала года. Баллы показывают порядок выбора. Вероятность прибыли здесь не оценивалась.</p></details>
+</section>
+<section id="pullback"><small>02 &nbsp; / &nbsp; Long и Short · откат или разворот</small>
+<h2>Что стоило ожидание подтверждения</h2>
+<div class="pair"><label>Как изменился результат<select id="kind"><option value="any">Все задержанные выходы</option><option value="gain">Выше</option><option value="loss">Ниже</option><option value="long">Long</option><option value="short">Short</option></select></label>
+<label>Сигнал и дата<select id="ticket"></select></label></div>
+<p id="warning"></p><div class="scroll" id="outcomes"></div><p id="difference" class="note"></p>
+<details><summary>Решения по закрытым дням</summary><div class="scroll" id="events"></div></details>
+<p>После движения на 1R сравниваем первую отдачу 30% с ожиданием встречной структуры или двух откатов подряд с подтверждением по рынку либо относительной слабости. Действующий стоп проверяется первым. R равен риску от входа до начального стопа, без издержек.</p>
+<p>В 2024–2026 из 592 входов предупреждений было 159. Запоздалый выход улучшил 65 сделок, ухудшил 75. Новый экстремум за время удержания отмечен в 64 случаях. Остальные 19 предупреждений не задержали выход.</p></section>
+<section id="regimes"><small>03 &nbsp; / &nbsp; Стратегии и рынок</small><h2>Как меняется средний результат одной сделки</h2>
+<div class="pair"><label>Состояние IMOEX<select id="state"></select></label><label>Срез общих входов<select id="window"></select></label></div>
+<div class="scroll" id="matrix"></div><p>За 20 изменений IMOEX границы роста и снижения составляют ±3% логарифмически. Стресс имеет приоритет, если падение превысило 8% или дневная волатильность выше 3%. Прочерк означает отсутствие сделок. Группы до 20 входов отмечены отдельно.</p>
+<p>Показаны общие исполнения H6. В столбце «Раздельно» покупки ждут подтверждения, шорты переносят защиту к входу после 1R.</p></section>
+<section id="robust"><small>04 &nbsp; / &nbsp; Дополнительный расчёт после просмотра результатов</small>
+<h2>Баллы и выход по IMOEX</h2><div class="scroll" id="stress"></div>
+<p>В обоих сравнениях меняется очерёдность заявок на счёте «Инвестор» при одинаковом выходе по IMOEX. Весь портфель пересчитывается заново. На полном сроке исключение PLZL меняет знак преимущества. Доля случайных очередей с лучшим результатом не учитывает перебор вариантов.</p>
+<p>Расходы заданы для учебной модели. Заём 14% годовых, права до налогов. Наличие акций в займе, личные комиссии и точное исполнение не подтверждены. Суммы с расчётной датой внутри паузы 2022 года доступны к первой следующей сессии.</p></section>
+<section id="paper"><h2>Виртуальные счета после регистрации</h2><p id="status"></p><div id="watch" class="scroll"></div>
+<p>Семь бумаг, первый закрытый снимок и срок до 09:00 МСК. Просроченные сигналы не открывают позиции. Новые выплаты и изменения расписания требуют проверки.</p>
+{% if offline %}<p>Здесь сохранено состояние на момент выгрузки.</p>{% else %}<a href="/selection/forward">Открыть журнал в JSON</a>{% endif %}</section>
+{% if not offline %}<section id="files"><h2>Таблицы для сверки</h2>
+<p>Капитал по всем 480 счетам. Проводки по 84 совмещённым счетам, включая дополнительный вариант с баллами и IMOEX за весь срок и за 2024–2026 годы.</p>
+<nav>{% for name,title in files.items() %}<a download="{{name}}" href="/selection/files/{{name}}?version={{proof}}">{{title}} · {{data.sizes[name]}}</a>{% endfor %}</nav></section>{% endif %}
+<footer>H7 · 30.12.2026 · {{proof}}</footer></main>
+<script id="data" type="application/json">{{data|tojson}}</script>
+<script id="paperData" type="application/json">{{forward|tojson}}</script>
+<script>{{script|safe}}</script></body></html>

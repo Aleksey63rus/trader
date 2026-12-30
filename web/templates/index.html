@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.selection %}
+      <div class="section">
+        <a href="/selection">Выбор сделок и распределение капитала</a>
+        <p class="muted">H7 · Очередь до исполнения, разбор откатов, режим рынка и семь виртуальных счетов.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.management %}
       <div class="section">
         <a href="/management">Сопровождение открытой позиции</a>

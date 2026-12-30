@@ -1,0 +1,15 @@
+.filters,.pair,details{margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{min-width:0}
+h2:not(:first-child){margin-top:7px}
+.tag{font-size:14px;color:var(--sub)}
+#equity{height:264px;margin:4px 0}
+#session{padding:0;margin:8px 0 14px;accent-color:var(--teal)}
+#legend b{display:inline-flex;align-items:center;gap:7px}
+#legend i{height:3px;width:20px;display:inline-block}
+#offers td:first-child{font-weight:680}
+summary{color:var(--teal);cursor:pointer;font-weight:630}
+.note{margin-top:16px}
+.start{text-align:left}
+@media(max-width:600px){.pair{grid-template-columns:1fr;gap:10px}.actions button{min-width:90px}
+.actions #reveal{flex-basis:100%;order:-1}#equity{height:217px}.key{font-size:12px}}
