@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.structure %}
+      <div class="section">
+        <a href="/structure">Индивидуальные стопы и ложный пробой</a>
+        <p class="muted">H8 · Пример GAZP, фракталы, повторный вход, отбор бумаг и сравнение с индексами.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.selection %}
       <div class="section">
         <a href="/selection">Выбор сделок и распределение капитала</a>
