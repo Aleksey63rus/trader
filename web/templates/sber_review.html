@@ -20,7 +20,7 @@ p strong{color:var(--text)}#picked{margin:4px 0;font-size:17px;overflow-wrap:any
 {% macro detail(x,label) -%}
 {% if selected.family=="H3" %}<a href="/fractals?model={{selected.rule}}&amp;trade={{x.source}}#detail">{{label}}</a>
 {% elif selected.family=="H2" %}<a href="/exits?rule={{selected.rule}}&amp;trade={{x.source}}#trade">{{label}}</a>
-{% else %}{{label}}{% endif %}
+{% else %}<a href="/targets?archive={{x.id}}#plot">{{label}}</a>{% endif %}
 {%- endmacro %}
 <body><header><div><a class="brand" href="/">INVESTOR &nbsp; / &nbsp; SBER</a>
 <nav><a href="/fractals">Фракталы H3</a><a href="#positions">Все сделки варианта</a>
@@ -28,7 +28,7 @@ p strong{color:var(--text)}#picked{margin:4px 0;font-size:17px;overflow-wrap:any
 <main>
 <div class="lead"><small>Дневной сигнал · исполнение по Москве · историческая симуляция</small>
 <h1>Как открывали и закрывали SBER</h1>
-<p>Здесь собраны случайные примеры с прибылью и убытком после расходов. Стоп-лосс может зафиксировать прибыль, если его перенесли вслед за ценой. На итог влияют также выплаты и частичные выходы. Фиксированной цели для всей позиции нет.</p></div>
+<p>Здесь собраны случайные примеры с прибылью и убытком после расходов до этапа H4. В этих расчётах нет фиксированной цели для всей позиции. Стоп-лосс может зафиксировать прибыль. На итог влияют также выплаты и частичные выходы. <a href="/targets">Сравнить с тейк-профитами H4</a></p></div>
 <section>
 <form id="filters" method="get">
 <label>Стратегия или вариант счёта<select name="code">{% for g in groups %}
@@ -52,6 +52,7 @@ p strong{color:var(--text)}#picked{margin:4px 0;font-size:17px;overflow-wrap:any
 {% if x.touch %}<p>Касание {{stamp(x.touch)}} при SL {{num(x.lastSL)}} ₽.</p>{% endif %}
 <p class="muted">По цене {{money(x.gross)}}, комиссии {{money(x.fees)}}, заём {{money(x.borrow)}}, выплаты {{money(x.income)}}.</p>
 {% if selected.family in ("H2","H3") %}<p>{{detail(x,"Сравнить лучший ход цены с результатом сделки")}}</p>{% endif %}
+<p><a class="action" href="/targets?archive={{x.id}}#plot">Открыть на свечах</a></p>
 <details open><summary>Стопы по времени · {{x.stops|length}}</summary><div class="scroll"><table>
 <thead><tr><th>SL</th><th>Время</th><th>Цена, ₽</th><th>Основание</th></tr></thead><tbody>
 {% for st in x.stops %}<tr><td>SL{{loop.index}}</td><td>{{stamp(st.at)}}</td><td>{{num(st.price)}}</td>
@@ -69,12 +70,12 @@ p strong{color:var(--text)}#picked{margin:4px 0;font-size:17px;overflow-wrap:any
 <p>Open и Close — средневзвешенные цены исполнения. Для шорта это продажа и последующий выкуп. Все уровни с датами и биржевые свечи доступны в книге.</p>
 <div class="scroll"><table><thead><tr><th>Вход</th><th>Сторона</th><th>Open, ₽</th><th>Выход</th><th>Close, ₽</th><th>SL1</th><th>SL2</th><th>SL3</th><th>Последний SL</th><th>Причина</th><th>Итог, ₽</th></tr></thead><tbody>
 {% for x in trades %}<tr {% if x.id in examples %}class="active"{% endif %}>
-<td>{{detail(x,stamp(x.entry))}}{{" *" if x.extra else ""}}</td><td>{{"Лонг" if x.side>0 else "Шорт"}}</td><td>{{num(x.open)}}</td>
+<td><a href="/targets?archive={{x.id}}#plot">{{stamp(x.entry)}}</a>{{" *" if x.extra else ""}}</td><td>{{"Лонг" if x.side>0 else "Шорт"}}</td><td>{{num(x.open)}}</td>
 <td>{{stamp(x.exit)}}</td><td>{{num(x.close)}}</td>
 {% for i in range(3) %}<td>{{num(x.stops[i].price) if x.stops|length>i else "—"}}</td>{% endfor %}
 <td>{{num(x.lastSL)}}</td><td>{{"Стоп-лосс" if x.code=="SL" else x.code}}</td><td class="{{'good' if x.net>0 else 'bad'}}">{{money(x.net)}}</td></tr>
 {% endfor %}</tbody></table></div>
-<p class="muted">Цветом выделены примеры выше. Звёздочка отмечает отдельный старт в 2022 году. У разных вариантов могут совпадать входы. Их результаты нельзя складывать.</p>
+<p class="muted">Нажмите на дату входа, чтобы открыть сделку на свечах. Цветом выделены примеры выше. Звёздочка отмечает отдельный старт в 2022 году. У разных вариантов могут совпадать входы. Их результаты нельзя складывать.</p>
 <div class="actions">{% if excel %}<a class="action primary" href="/fractals/sber/files/Investor_SBER.xlsx">Excel со всеми примерами</a>{% endif %}
 <a class="action" href="/fractals/sber/files/sber.csv">SBER · CSV</a><a class="action" href="/fractals/sber/files/stops.csv">Стопы · CSV</a>
 <a class="action" href="/fractals/sber/files/seven.csv">Все семь бумаг · CSV</a></div></section>

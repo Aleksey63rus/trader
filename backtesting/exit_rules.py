@@ -77,6 +77,7 @@ class Tracker:
 
 class Managed(Account):
     entry_start,entry_end="10:01","10:15"
+    has_targets=False
 
     def cover(self,d):
         return cover_time(d)
@@ -137,6 +138,7 @@ class Managed(Account):
         atr=self.v.atr.get((s,d))
         changes=iter(self.scheduled(d,p))
         change=next(changes,None)
+        targets=self.has_targets
         for bar in self.rows(s,d):
             tag=bar[0]
             while change and change[0]<=tag:
@@ -172,12 +174,18 @@ class Managed(Account):
                     return
                 continue
             tracker=self.track.get(s)
+            if targets and not why and not entered and self.requested.get(p.source):
+                self.reduce(d,p,bar)
+                if not p.quantity:
+                    return
             if tracker and tracker.partial and not why and (D(str(bar[1]))-p.stop)*p.side>0:
                 tracker.partial-=self.sell(d,p,bar,tracker.partial,"Часть")
             if (short and bar[2]>=float(p.stop)) or (not short and bar[3]<=float(p.stop)):
                 why=self.exit[s]="Защита"
                 count=0
                 continue
+            if targets and not why and not entered and self.cross(d,p,bar):
+                count=0
             if tracker and not why and not entered and self.advance(p,tracker,bar,atr):
                 self.log.append(dict(kind="move",source=p.source,day=d,symbol=s,time=tag,
                                      stop=str(p.stop),best=str(tracker.best),entry=str(tracker.price)))

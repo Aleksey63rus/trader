@@ -69,6 +69,7 @@ from web.routers.pa_moex import router as pa_moex_router
 from web.routers.horizon import router as horizon_router
 from web.routers.exits import router as exits_router
 from web.routers.fractals import router as fractals_router
+from web.routers.targets import router as targets_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -194,6 +195,8 @@ app.include_router(exits_router)
 app.state.exits = True
 app.include_router(fractals_router)
 app.state.fractals = True
+app.include_router(targets_router)
+app.state.targets = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

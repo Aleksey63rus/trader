@@ -1,0 +1,33 @@
+main,header>div{width:min(1310px,95%)}
+.lead{padding:22px 0 18px}
+.lead h1{font-size:clamp(25px,3vw,34px)}
+#samples button{flex:none;font-size:13px;padding:7px 13px}
+button[aria-pressed="true"]{background:var(--navy);color:white;border-color:var(--navy)}
+.filters{grid-template-columns:1.65fr .85fr .72fr 1fr 1.52fr;gap:12px}
+.filters label,.selectors label{min-width:0}
+#headline{margin-top:19px;border-top:1px solid var(--edge);padding-top:15px}
+#pnl{font-size:23px}
+.stats{margin:12px 0 17px}
+.stats b{font-size:clamp(17px,1.65vw,23px)}
+.tools{padding:8px 0;border-top:1px solid var(--edge);gap:6px}
+.tools button{font-size:13px;min-width:36px;padding:5px 9px}
+.check{display:flex;align-items:center;font-weight:500}
+.check input{width:auto;accent-color:var(--teal)}
+#readout{min-height:25px;font-variant-numeric:tabular-nums}
+#graph{height:clamp(320px,40vh,480px);width:100%;display:block;background:#fff;cursor:crosshair;touch-action:pan-y}
+#graph text{font:12px system-ui;fill:#42616e}
+#graph .tag{font-weight:670;font-size:11px}
+#pan{accent-color:var(--teal);height:14px}
+.enter{color:#007a64}.guard{color:#c7493b}.limit{color:#925507}.out{color:#4c42a1}.peak{color:#0860ac}.pivot{color:#875396}
+.key{margin:10px 0 13px}
+#message{padding:24px;background:var(--faint);border-radius:6px}
+#money{line-height:1.7}
+h3{margin-top:20px}
+.selectors{display:flex;gap:9px;flex-wrap:wrap}
+.scroll{margin-top:12px;max-height:520px}
+#events th:nth-child(2),#events td:nth-child(2),#events td:last-child,#events th:last-child{text-align:left}
+#events td:last-child{white-space:normal;min-width:265px}
+#events td button{white-space:nowrap}
+#route a{margin-right:12px}
+@media(max-width:970px){.filters{grid-template-columns:repeat(3,1fr)}.filters label:last-child{grid-column:span 2}}
+@media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters label:first-child,.filters label:last-child{grid-column:1/-1}#samples{flex-wrap:nowrap;overflow:auto;padding-bottom:4px}#samples button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}#graph text{font-size:10px}.tools button{min-width:29px;padding:5px 7px}#readout{font-size:12px;min-height:36px}#headline h2{font-size:17px}.tools{gap:8px}#pnl{font-size:19px}.lead{padding:15px 0 10px}.selectors{gap:6px}.selectors label{flex:1}}

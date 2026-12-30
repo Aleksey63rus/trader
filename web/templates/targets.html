@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · Выход из позиции</title>
+<style>{{style|safe}}</style></head>
+<body>
+<header><div><a class="brand" href="{{'#' if embedded else '/'}}">INVESTOR &nbsp; / &nbsp; H4</a>
+<nav><a href="#plot">График</a><a href="#timeline">Исполнения</a><a href="#post">После стопа</a><a href="#compare">Стратегии</a>
+{% if not embedded %}<a href="#files">CSV</a><a class="go" href="/fractals/sber">Журнал SBER</a>{% endif %}
+</nav></div></header>
+<main>
+<div class="lead"><small>Мосбиржа · историческая симуляция · 01.02.2017 — 26.12.2026</small>
+<h1>Выход из позиции</h1>
+<div class="actions" id="samples">
+<button data-rule="pieces" data-source="SBER/2019-01-09">Три продажи SBER</button>
+<button data-rule="pieces" data-source="SBER/2025-02-06">Две цели за минуту</button>
+<button data-rule="fib1618" data-source="SBER/2019-06-03">Цель Фибоначчи</button>
+<button data-rule="mix" data-source="SBER/2021-08-03">Смена интервала</button>
+<button data-rule="again" data-source="SBER/2017-12-11">Повторный вход</button>
+<button data-rule="pieces" data-source="SBER/2021-12-08">Шорт SBER</button>
+</div></div>
+<section id="plot">
+<div class="filters">
+<label>Правило выхода<select id="rule">{% for id,name in meta.labels %}<option value="{{id}}">{{name}}</option>{% endfor %}<option value="legacy">Архив SBER · H3 и ранее</option></select></label>
+<label>Модель расходов<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Акция<select id="ticker">{% for s in meta.symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label id="variantWrap" hidden>Счёт архива<select id="variant"></select></label>
+<label>Отбор<select id="focus"><option value="">Все сделки</option><option value="up">Прибыль</option><option value="loss">Убыток</option><option value="sl">Стоп-лосс</option><option value="part">Частичный выход</option><option value="hit">Тейк-профит</option><option value="short">Шорты</option><option value="child">Повторные входы</option></select></label>
+<label>Вход по дате<select id="trade"></select></label>
+</div>
+<p id="message" role="status" hidden></p>
+<div id="card" hidden>
+<div class="row" id="headline"><h2 id="heading"></h2><b id="pnl"></b></div>
+<div class="stats" id="numbers"></div>
+<div class="row tools"><div id="frames" role="group" aria-label="Интервал свечей"><button value="24" aria-pressed="true">1Д</button><button value="8">8Ч</button><button value="4">4Ч</button><button value="2">2Ч</button></div>
+<label class="check"><input type="checkbox" id="future">После выхода</label>
+<div><button id="less" aria-label="Уменьшить масштаб">−</button><button id="all">Вся сделка</button><button id="more" aria-label="Увеличить масштаб">+</button></div></div>
+<div id="readout" class="muted" aria-live="off"></div>
+<svg id="graph" role="img" aria-label="Свечи, исполнения, SL и цели" tabindex="0"></svg>
+<input type="range" id="pan" min="0" max="0" value="0" aria-label="Сдвиг окна свечей" hidden>
+<div class="key"><span class="enter">■ Вход</span><span class="limit">◆ Цель и фиксация части</span><span class="guard">━ Стоп</span><span class="out">■ Выход</span><span class="peak">● Лучший ход</span><span class="pivot">◇ Фрактал</span></div>
+<p id="why" class="note"></p>
+<p id="money" class="muted"></p><p id="route" hidden></p>
+<p class="muted" id="context"></p>
+</div></section>
+<section id="timeline" hidden><h2>От входа до последнего исполнения</h2>
+<p>Цены в рублях, время московское. Нажмите на время события, чтобы увидеть соответствующую свечу.</p>
+<div class="scroll" id="events"></div><div id="following" hidden><h3>После этого стопа</h3><div id="futureTable" class="scroll"></div></div>
+</section>
+<section id="post"><div class="row"><h2>Что произошло после стопа</h2>
+<div class="selectors"><label>Акции на общем счёте<select id="subset"><option value="">Все семь</option>{% for s in meta.symbols %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Направление<select id="direction"><option value="both">Все позиции</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label></div></div>
+<p id="postTitle"></p><div id="postStats" class="scroll"></div>
+<p class="muted">Отсчёт от последней цены исполнения. Для шорта снижение цены считается движением в пользу позиции. Новая вершина или впадина внутри окна и результат на закрытии последнего дня измеряются отдельно. Цены без дивидендов.</p>
+<p id="retryInfo" class="note"></p></section>
+<section id="compare">
+<div class="row"><h2>Портфель из семи акций</h2>
+<div class="selectors">
+<label>Расходы<select id="cost"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Период<select id="period"><option value="all">Весь срок</option><option value="A">До 2022</option><option value="B">С 2022</option><option value="2022">2022</option><option value="index">С августа 2020</option></select></label>
+<label>Счёт<select id="side"><option value="both">Обе стороны</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label></div></div>
+<p>Старт 100 000 ₽. Доходность накопленная до налога, просадка по закрытиям дня. Нажатие на правило открывает его сделки за полный срок на смешанном счёте.</p>
+<div id="accounts" class="scroll"></div>
+<p class="muted">Два варианта повторного входа сравниваются с тем же правилом без повтора. Остальные сравниваются с дневным контролем. Интервал 95% относится к средней дневной разнице, приведённой к 252 дням.</p>
+<h3>Если сохранить исходные сделки и размеры</h3><p>Разница с контролем в рублях за весь срок. Деньги не вкладываются повторно, месячная плата не перераспределяется.</p>
+<div id="fixed" class="scroll"></div>
+<p class="note">История уже использована при разработке. Критерий устойчивости не выполнен. Личный тариф, стоимость и доступность займа не подтверждены. Сигналы на реальные сделки не передаются.</p>
+</section>
+{% if not embedded %}<section id="files"><h2>Таблицы для проверки</h2><nav>
+{% for file,name in files.items() %}<a download="{{file}}" href="/targets/files/{{file}}?edition={{proof}}">{{name}} · {{meta.sizes[file]}}</a>{% endfor %}
+</nav></section>{% endif %}
+<footer>Котировки TQBR · архив М5 и часы H3 · {{proof}}</footer>
+</main>
+<script type="application/json" id="meta">{{meta|tojson}}</script>
+{% if embedded %}<script type="application/json" id="embedded">{{embedded|tojson}}</script>{% endif %}
+<script>{{script|safe}}</script>
+</body></html>

@@ -48,13 +48,16 @@ class Structural(Managed):
             return ()
         return self.v.levels[p.symbol, frame].get((d, p.side), ())
 
+    def paired(self):
+        return self.rule in PAIR
+
     def apply_change(self, d, p, tag, event):
         if event.known <= self.started[p.source] or self.rule == "fib" and not event.zone:
             return False
         if event.known > d+" "+tag or event.side != p.side:
             raise ValueError("Слишком ранний перенос или неверное направление")
         old = p.stop
-        if not lift(p, event.stop(p.tick, self.rule in PAIR)):
+        if not lift(p, event.stop(p.tick, self.paired())):
             return False
         self.log.append(dict(kind="move", source=p.source, symbol=p.symbol, day=d, time=tag,
             side=p.side, entry=str(self.track[p.symbol].price), stop=str(p.stop), before=str(old),

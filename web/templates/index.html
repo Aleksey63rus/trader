@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.targets %}
+      <div class="section">
+        <a href="/targets">Свечной график сделок и тейк-профиты</a>
+        <p class="muted">Фиксация по частям, адаптивный стоп, движение после выхода и повторные входы на семи акциях.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.fractals %}
       <div class="section">
         <a href="/fractals/sber">Проверка сделок SBER</a>
