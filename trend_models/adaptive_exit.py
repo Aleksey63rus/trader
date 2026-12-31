@@ -124,14 +124,17 @@ class AdaptiveExitEngine:
                 result.append(x[name])
         return result
 
-    def choose(self,day,x):
+    def ranked(self,day,x):
         if self.last>=day:
             raise ValueError("Будущее или пересечение границы обучения")
         v=np.array(self.vector(x),float)
         if not np.isfinite(v).all():
             raise ValueError("Неизвестные признаки")
         distance=np.square(self.x-np.clip((v-self.mean)/self.scale,-4,4)).sum(axis=1)
-        ix=np.argsort(distance,kind="stable")[:self.k]
+        return np.argsort(distance,kind="stable")
+
+    def choose(self,day,x):
+        ix=self.ranked(day,x)[:self.k]
         u,r=self.u[ix],self.r[ix]
         rule=rules(x)
         # Стоп выбирается только по исходному сопровождению.

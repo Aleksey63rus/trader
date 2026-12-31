@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.adapt %}
+      <div class="section">
+        <a href="/adapt">Адаптивная защита и выбор выхода</a>
+        <p class="muted">H9 · План до входа, срок возврата, индивидуальные стопы и конкуренция за капитал.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.structure %}
       <div class="section">
         <a href="/structure">Индивидуальные стопы и ложный пробой</a>

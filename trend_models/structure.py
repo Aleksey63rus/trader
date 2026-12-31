@@ -124,12 +124,12 @@ def allocation(c,dd,dynamic):
     return label,long,short,cap*k,.01*k
 
 
-def budget(c,config,opening,nav,free,dd):
+def budget(c,config,opening,nav,free,dd,*,protection=None,limits=None):
     """Уровни и размер по худшей цене в коридоре. Никакого будущего high/low."""
     side = c["side"]
-    sl,reason = level(c,config)
+    sl,reason = protection if protection is not None else level(c,config)
     tick,lot = D(str(c["tick"])),c["lot"]
-    mode,long,short,cap,risk = allocation(c,dd,config.dynamic)
+    mode,long,short,cap,risk = limits if limits is not None else allocation(c,dd,config.dynamic)
     trigger = None
     if c["owner"]=="sweep":
         trigger = snap(D(str(c["threshold"]))+side*tick,tick,-side)

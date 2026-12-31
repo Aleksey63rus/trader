@@ -26,7 +26,8 @@ def execute(c,b,bars,fee,instant=False):
         for i,row in enumerate(bars):
             tag,op,high,low,_ = row
             touch = high>=b["trigger"] if buy else low<=b["trigger"]
-            wrong = low<=b["sl"] if buy else high>=b["sl"]
+            guard = c.get("invalidation",b["sl"])
+            wrong = low<=guard if buy else high>=guard
             if wrong and not (touch and instant):
                 return None,"Обе границы" if touch else "Отмена до входа",tag
             if touch:
@@ -113,7 +114,7 @@ def path(c,days,stream,fee,frame=8):
                             peak=round(p+side*best,8),mfe=round(best,8),mae=round(adverse,8),
                             changes=changes,fills=fills)
                 continue
-            if c["owner"]=="sweep" and stamp>start:
+            if frame and (c["owner"]=="sweep" or c.get("follow")) and stamp>start:
                 for sign,active,known,price,center in row["events"][str(frame)]:
                     if sign==side and active<=tag and start<known<=stamp and center>=start:
                         sl = snap(D(str(price))*D(str(ratio))-2*side*D(str(tick)),tick,side)
@@ -170,7 +171,8 @@ class Market:
         self.memo = {}
 
     def simulate(self,c,fee,frame):
-        key = (c["id"],c["px"],c["quantity"],c["sl"],c["tag"],fee,frame if c["owner"]=="sweep" else 0)
+        key = (c["id"],c["px"],c["quantity"],c["sl"],c["tag"],fee,
+               frame if c["owner"]=="sweep" or c.get("follow") else 0)
         if key not in self.memo:
             dates = self.calendar[self.number[c["start"]]:self.number[c["end"]]+1]
             self.memo[key] = path(c,dates,self.tape[c["symbol"]],fee,frame)
@@ -243,7 +245,7 @@ def batch(market,items,held,config,nav,cash,dd):
     return result
 
 
-def account(market,cases,days,config,tariff,keep=False):
+def account(market,cases,days,config,tariff,keep=False,*,planner=batch):
     orders = defaultdict(list)
     for c in cases:
         orders[c["start"]].append(c)
@@ -260,7 +262,7 @@ def account(market,cases,days,config,tariff,keep=False):
         interest += earned
         free += earned+receive(due,d)
         buffer = 299 if tariff=="trader" and d[:7] not in monthly else 0
-        planned = batch(market,orders[d],held,config,nav,max(0.,free-buffer),1-nav/peak)
+        planned = planner(market,orders[d],held,config,nav,max(0.,free-buffer),1-nav/peak)
         for rank,(c,b,points) in enumerate(planned,1):
             order,action,hit = None,b["why"],""
             if b["n"]:
@@ -274,14 +276,17 @@ def account(market,cases,days,config,tariff,keep=False):
                     requested=b["n"],sl=b["sl"],rule=b["rule"],threshold=b["trigger"],trigger_hour=hit,
                     budget=round(b["risk"],5),nav=nav,qty=order["quantity"] if order else 0,
                     lo=b["lo"],hi=b["hi"],parent=c.get("parent","")))
+                if "initial" in c:
+                    decisions[-1].update(initial=c["initial"],frame=c["follow"],
+                                         booked=round(c["booked"],6),unit=b["unit"])
             if not order:
                 continue
-            outcome = market.simulate(order,tariff,config.fb)
+            outcome = market.simulate(order,tariff,order.get("follow",config.fb))
             reserve = round(order["px"]*order["quantity"]+order["fee"],6)
             held[c["issuer"]] = dict(order=order,result=outcome,reserve=reserve,age=0)
             watch.pop(c["issuer"],None)
             free -= reserve
-        if len(held)>3 or free<-.01:
+        if len(held)>getattr(config,"slots",3) or free<-.01:
             raise ValueError("Сверх лимита")
         sides = Counter()
         for p in held.values():
@@ -311,6 +316,8 @@ def account(market,cases,days,config,tariff,keep=False):
                 price=q["px"],rule=q["rule"],risk=round(q["risk"],6),parent=q.get("parent",""),
                 idea=round(q["idea"],5),exit_price=t["price"],release=settlement[d],
                 **{k:t[k] for k in ("exit","net","r","reason","sl","last","peak","mfe","mae","fee","rights","borrow")}))
+            if "initial" in q:
+                trades[-1].update(initial=q["initial"],frame=q["follow"],moves=len(t["changes"])-1)
             if keep:
                 changes.extend(dict(id=q["id"],active=stamp,level=sl,known=known,center=center)
                                for stamp,sl,known,center in t["changes"])

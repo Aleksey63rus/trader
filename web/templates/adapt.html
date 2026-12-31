@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investor · H9 · Адаптивный выход</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<header><div>
+  <a class="brand" href="{% if offline %}#portfolio{% else %}/{% endif %}">INVESTOR &nbsp; / &nbsp; H9</a>
+  <nav><a href="#portfolio">Капитал</a><a href="#plan">План сделки</a><a href="#pairs">Равные входы</a><a href="#sweep">Ложный пробой</a><a href="#mix">Очередь</a><a href="#files">Данные</a></nav>
+</div></header>
+<main>
+<div class="lead">
+  <small>Историческая проверка &nbsp; / &nbsp; Мосбиржа &nbsp; / &nbsp; 01.02.2017 — 25.12.2026</small>
+  <h1>Выбор защиты до открытия позиции</h1>
+  <p>Модель выбирает первый стоп, затем период фракталов. Проверьте решение на отдельном сигнале и посмотрите, как оно меняет результат всего портфеля.</p>
+</div>
+<section id="portfolio">
+  <div class="row"><h2>Капитал и просадка</h2><span class="badge">Старт 100 000 ₽</span></div>
+  <div class="filters">
+    <label>Вариант<select id="method"></select></label>
+    <label>Период<select id="period"></select></label>
+    <label>Учебный тариф<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+    <label>Состав<select id="side"><option value="both">Обе стороны</option><option value="long">Покупки</option><option value="short">Шорты</option></select></label>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="row"><div class="key" id="legend"></div><label>Третья линия<select id="bench"></select></label></div>
+  <svg id="equity" role="img" aria-label="Кривые капитала, тысячи рублей"></svg>
+  <p id="read"></p>
+  <p class="note" id="balances"></p>
+  <p id="load"></p>
+  <details><summary>Сравнить варианты, затраты и рыночные ориентиры</summary>
+    <p>Нажмите название строки, чтобы показать её на графике. Обе стороны используют один счёт. Отдельно рассчитанные покупки и шорты начинают со своего капитала, их проценты не складываются. На графике каждая линия начинается с первой оценки дня.</p>
+    <div class="scroll" id="compare"></div><div class="scroll" id="references"></div>
+    <p>«Инвестор» учитывает 0% при покупке и 0,30% при продаже. «Трейдер» учитывает по 0,06% с каждой стороны и 299 ₽ за месяц со сделкой. Заём условно 14% годовых. Налоги и фактическая доступность займа не моделируются. Доход на свободные средства по индексу RUONIA начислен только в специально помеченных сценариях. Для MCFTR за 24.03.2022 на графике сохранена предыдущая отметка из-за пропуска в архиве.</p>
+  </details>
+</section>
+<section id="plan">
+  <small>01 &nbsp; / &nbsp; Один сигнал · часовая модель</small><h2>Сначала решение, затем результат</h2>
+  <div class="chooser">
+    <label>Стратегия<select id="owner"></select></label>
+    <label>Акция<select id="symbol"></select></label>
+    <label>Дата сигнала<select id="signal"></select></label>
+  </div>
+  <div class="actions"><button id="gazp">GAZP · 24.08.2026</button><button id="sber">SBER · 07.02.2024</button><button id="ozon">OZON · 18.08.2026</button></div>
+  <div class="stats" id="signalStats"></div>
+  <p id="state"></p><p class="note" id="selection"></p>
+  <div id="levels" class="scroll"></div>
+  <div class="actions"><button class="primary" id="reveal" aria-expanded="false">Показать исполнение и альтернативы</button></div>
+  <div hidden id="answer"><p id="actual"></p><p id="reason"></p><div id="alternatives" class="scroll"></div></div>
+  <details><summary>Как определялись стоп и период</summary>
+    <p>Перед каждой попыткой сравниваются похожие завершённые сигналы той же стратегии и стороны. До 40 соседей с разными датами, минимум 25. Сначала сравниваются три начальные защиты без переносов. На втором шаге проверяются пять способов сопровождения выбранного SL. Смена базового решения требует средней прибавки полезности за вычетом одной стандартной ошибки выше 0,05. Это оценка по аналогам, без гарантии будущего результата.</p>
+    <p>Исходный выбор при стрессе или ATR от 4% — 4Ч, при сильном попутном тренде — неделя, при слабом ADX или встречной структуре — 8Ч, иначе день. Перенос допускается после закрытия двух свечей справа, только в сторону сокращения риска. Даже на недельном сопровождении обязательны срок стратегии, выход по сигналу или режиму рынка.</p>
+    <p>В 2017–2020 используется исходное правило. С 2021 берутся только наблюдения с завершённым до года решения горизонтом. Основная модель для 2024–2026 зафиксирована на конце 2023 года. Все эти годы уже изучались в предыдущих опытах.</p>
+  </details>
+</section>
+<section id="pairs">
+  <small>02 &nbsp; / &nbsp; 1 637 парных входов · 26 192 исхода</small><h2>Что изменилось при равном размере позиции</h2>
+  <div class="chooser">
+    <label>Группа<select id="group"></select></label><label>Период<select id="window"></select></label>
+    <label>Сравнить H9 с<select id="against"><option value="rule">Правилом рынка</option><option value="static">SL без переносов</option><option value="pct">Стопом 4%</option></select></label>
+  </div>
+  <p id="uncertainty" class="note"></p>
+  <div class="scroll" id="pairGrid"></div>
+  <p>У 4 221 предложения нет общего исполнения для всех четырёх стопов. Для портфеля решение рассчитывается на всех 5 858 предложениях. В таблице одна сделка имеет одинаковые вход и количество акций во всех вариантах. 1R соответствует начальному риску конкретного стопа до расходов. Строки с разными стопами могут иметь разный риск в рублях.</p>
+</section>
+<section id="sweep">
+  <small>03 &nbsp; / &nbsp; Семь акций · минутное исполнение</small><h2>Сколько ждать возврата за уровень</h2>
+  <div class="filters">
+    <label>Условие<select id="condition"></select></label>
+    <label>Возврат<select id="lag"><option value="0">В день прокола</option><option value="1">На второй день</option><option value="2">На третий день</option></select></label>
+    <label>Сторона<select id="direction"><option value="0">Обе</option><option value="1">Покупки</option><option value="-1">Шорты</option></select></label>
+    <label>Дата сигнала<select id="sample"><option value="all">2017–2026</option><option value="C">2024–2026</option><option>2022</option></select></label>
+  </div>
+  <div class="stats" id="counts"></div>
+  <div class="scroll" id="filters"></div>
+  <p>Порог на один шаг за краем свечи возврата. Первый SL на два шага за худшей ценой всей попытки. Расчёт на одинаковых входах с полным сроком в 40 сессий, включая ранние выходы. В последней строке показано исходное правило периода без обучения. Условия «Цена за порогом» и «Цена вернулась» известны только после исполнения и служат для проверки чувствительности.</p>
+  <div class="chooser"><label>Проверить сигнал<select id="ticket"></select></label><button id="august">Пример GAZP</button><button id="wave">Волны 5 / 3</button></div>
+  <p id="setup"></p><p id="evidence" class="note"></p><div class="scroll" id="minute"></div>
+  <p>Для RSI используется соотношение положительных и всех абсолютных изменений за 14 сессий. Дивергенция сравнивает экстремум попытки с опорой. Геометрия волн 0–4 и прокол точки 3 не подтверждают завершение волны 5. Подгруппы малы и могут пересекаться.</p>
+</section>
+<section id="mix">
+  <small>04 &nbsp; / &nbsp; Общая очередь · Инвестор</small><div class="row"><h2>Что меняет добавление ложного пробоя</h2>
+    <label>Сравнение<select id="mixPeriod"><option value="C">2024–2026</option><option value="all">2017–2026</option></select></label></div>
+  <div class="scroll" id="composition"></div><p id="bridge" class="note"></p>
+  <div class="scroll" id="budgets"></div>
+  <p>В основной версии до пяти мест по 18%, до двух бумаг на отрасль. На вход до 1% капитала, суммарный первоначальный риск новых и открытых сделок при подаче ограничен 3%. В стресс или при просадке от 8% новые лимиты уменьшаются вдвое, при просадке от 15% вчетверо. Потери при разрыве цены могут быть больше. Прибыль на свободный остаток в этой таблице не начисляется.</p>
+  <p id="drop"></p>
+  <details><summary>Проверка замены H7 и H8 и устойчивость по годам</summary><div id="tests" class="scroll"></div><div id="stress" class="scroll"></div>
+  <p>Для замены требуется более высокая доходность при просадке не выше контрольной в двух окнах и на двух тарифах. Отдельный запуск каждого года начинается со 100 000 ₽ и учитывает только полностью умещающиеся в этот год сигналы. Годовые результаты не суммируются.</p></details>
+</section>
+<section id="files"><small>05 &nbsp; / &nbsp; Материалы приёмки</small><h2>Таблицы расчёта</h2>
+{% if offline %}<p>Все таблицы доступны в соседнем архиве H9_CSV.zip. Отчёт открывается без сервера.</p>
+{% else %}<nav>{% for name,label in files.items() %}<a href="/adapt/files/{{ name }}?version={{ proof }}">{{ label }} · {{ data.sizes[name] }}</a>{% endfor %}</nav>{% endif %}
+</section>
+<footer>Исследовательская симуляция. Заявки брокеру не направляются. Контрольная сумма {{ proof }}</footer>
+</main>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body></html>
