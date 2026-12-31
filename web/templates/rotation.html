@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · H10 · Тренд и разворот</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<header><div>
+<a class="brand" href="{% if offline %}#chart{% else %}/{% endif %}">INVESTOR &nbsp; / &nbsp; H10</a>
+<nav><a href="#chart">OZON</a><a href="#portfolio">Состав стратегий</a><a href="#turn">Перевороты</a><a href="#signal">Price Action</a><a href="#files">Таблицы</a></nav>
+</div></header>
+<main>
+<div class="lead"><small>Московская биржа &nbsp; / &nbsp; 01.02.2017 – 25.12.2026</small>
+<h1>Тренд, ложный пробой и разворот</h1>
+<p>Price Action улучшил отбор локальных пробоев. Для автоматического переворота результаты неоднозначны. Четыре исходные стратегии остаются в расчёте. Сигналы брокеру не передаются.</p></div>
+<section id="chart"><div class="row"><div><small>01 &nbsp; / &nbsp; OZON · 1Д · ZigZag 3 / 7</small><h2>Что было известно на закрытии</h2></div>
+<label>Этап движения<select id="event"></select></label></div>
+<div class="key" id="quote" aria-live="polite"></div>
+<svg role="img" aria-label="Свечи OZON и подтверждённые точки ZigZag до выбранной даты" id="candles"></svg>
+<div class="timeline"><button id="prev" aria-label="На сессию назад">←</button><input id="date" type="range" min="6" aria-label="Последний доступный день"><button id="next" aria-label="На сессию вперёд">→</button></div>
+<p class="muted">Золотая линия соединяет известные вершины и впадины. Кружок отмечает центр нового узла, который подтвердился только сегодня. Бирюзовая линия показывает опору от 20 июля после её подтверждения.</p>
+<p id="verdict" class="note"></p>
+<details open><summary>Сигналы и исполнение</summary>
+<div class="scroll" id="minute"></div>
+<p>3 сентября возврат подтвердили CPPR и бар силы. Стоп за минимумом всей попытки оказался слишком широким. 11 сентября подтверждение PA относится к предыдущему возврату, на свече повторного теста нового паттерна нет.</p>
+<p id="example"></p></details>
+</section>
+<section id="portfolio"><small>02 &nbsp; / &nbsp; Отбор стратегий</small><h2>Как изменится портфель, если убрать одну стратегию</h2>
+<div class="filters"><label>Правила счёта<select id="base"><option value="H9">H9 · адаптивная защита</option><option value="H7">H7 · контроль 4%</option></select></label>
+<label>Период<select id="period"></select></label><label>Условный тариф<select id="fee"></select></label>
+<label>Состав для сравнения<select id="basket"></select></label></div>
+<div class="stats" id="stats"></div>
+<p class="muted">Доходность за период, просадка по итогам дня. Вклад равен разнице доходностей с участником и без него при новом расчёте очереди. Для ложного пробоя сравниваются пять стратегий с четырьмя.</p>
+<div id="drop" class="scroll"></div><p id="model" class="note"></p>
+<details><summary>Все сочетания и результаты отдельных стратегий</summary><div class="scroll" id="sets"></div></details>
+</section>
+<section id="turn"><small>03 &nbsp; / &nbsp; Сделка после закрытия</small><h2>Удержать, выйти или перевернуться</h2>
+<p>Сначала закрываем исходную позицию. Попытка обратного входа возможна со следующей сессии после полного выхода. Стоп, лимит риска и условия шорта проверяются заново. На повторном тесте OZON в сентябре самостоятельный вход прошёл только при расширении ценового коридора.</p>
+<div class="filters"><label>Вариант<select id="plan"></select></label><label>Период<select id="term"></select></label><label>Тариф<select id="cost"></select></label><label>Показать<select id="mode"><option value="filled">Исполненные перевороты</option><option value="all">Все закрытия по развороту</option></select></label></div>
+<div class="stats" id="rot"></div><p id="flipdetail" class="note"></p>
+<div class="scroll" id="flips"></div>
+<details open><summary>27 вариантов на одинаковых датах</summary><div class="scroll" id="variants"></div></details>
+<p class="muted">У вариантов с ±1% после активации допустима и более выгодная цена. Эта дополнительная проверка проведена после разбора OZON. Основные результаты получены на часовом исполнении.</p>
+</section>
+<section id="signal"><small>04 &nbsp; / &nbsp; Проверка фильтра</small><h2>Что добавляет Price Action</h2>
+<div class="row"><p>Локальный пробой H9 и крупная опора ZigZag рассчитываются отдельно.</p>
+<label>Окно проверки<select id="span"><option value="C">2024–2026</option><option value="all">2017–2026</option></select></label></div>
+<div class="scroll" id="filters"></div>
+<p class="note" id="control"></p>
+<h3>Закрытие за крупным уровнем после прокола</h3>
+<p>Отдельные входы при свободном счёте. Процент относится к позиции. Группы различаются составом, день прокола считается первым.</p>
+<div class="scroll" id="lags"></div></section>
+<section id="files"><small>05 &nbsp; / &nbsp; Приёмка</small><h2>Данные и ограничения</h2>
+<p>Старт 100 000 ₽. Комиссии «Инвестора» 0% при покупке и 0,30% при продаже. «Трейдер» 0,06% с каждой стороны и 299 ₽ в активный месяц. Заём условно 14% годовых. Без налогов и дохода на остаток. Историческая доступность шортов не гарантирована.</p>
+<p>2022 год включён. По восьми событиям AGRO и FIVE нет полного горизонта исполнения. Доступен отдельный пересчёт без обоих эмитентов. Наблюдения прошлых этапов использовались повторно.</p>
+{% if offline %}<p>Все 18 таблиц находятся рядом в архиве H10_CSV.zip.</p>{% else %}<nav>{% for name,label in files.items() %}<a href="/rotation/files/{{ name }}?version={{ proof }}">{{ label }} · {{ data.sizes[name] }}</a>{% endfor %}</nav>{% endif %}
+</section>
+<footer>Исследование H10 · {{ proof }}</footer>
+</main>
+<script id="data" type="application/json">{{ data|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body>
+</html>

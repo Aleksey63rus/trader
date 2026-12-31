@@ -61,7 +61,7 @@ def friction(op,tick,lot,fee,buy):
     return float(px),float(charge(px,lot,terms))/lot
 
 
-def path(c,days,stream,fee,frame=8):
+def path(c,days,stream,fee,frame=8,*,turns=None):
     """Одна сделка. На счёт передаются только текущая оценка и созревшие исполнения."""
     p,n,side,s,tick,lot = (c[k] for k in ("px","quantity","side","symbol","tick","lot"))
     start,stop = c["start"]+" "+c["tag"],c["sl"]
@@ -69,7 +69,7 @@ def path(c,days,stream,fee,frame=8):
     costs,live = c["fee"],n
     best = adverse = borrow = gross = turnover = rights = 0.
     marks,changes,fills = [],[],[]
-    pending = None
+    pending = turn_day = None
     close = p
     for i,d in enumerate(days):
         row = stream.get(d)
@@ -112,7 +112,7 @@ def path(c,days,stream,fee,frame=8):
                             last=stop,fee=round(costs,5),net=round(net,5),r=round(net/c["risk"],7),
                             borrow=round(borrow,5),rights=round(rights,5),marks=marks,
                             peak=round(p+side*best,8),mfe=round(best,8),mae=round(adverse,8),
-                            changes=changes,fills=fills)
+                            changes=changes,fills=fills,**({"turn_day":turn_day} if turn_day else {}))
                 continue
             if frame and (c["owner"]=="sweep" or c.get("follow")) and stamp>start:
                 for sign,active,known,price,center in row["events"][str(frame)]:
@@ -134,6 +134,9 @@ def path(c,days,stream,fee,frame=8):
                 pending = "Сигнал"
             elif c["owner"]!="sweep" and side*row["market"]<-.03:
                 pending = "Режим"
+            elif turns and turns.get(d)==-side:
+                # Сигнал известен на закрытии. Исполнение не раньше следующей сессии.
+                pending,turn_day = "Разворот",d
     raise ValueError("Неполный выход "+c["id"]+" "+str((days[-1],pending,live)))
 
 
@@ -245,7 +248,7 @@ def batch(market,items,held,config,nav,cash,dd):
     return result
 
 
-def account(market,cases,days,config,tariff,keep=False,*,planner=batch):
+def account(market,cases,days,config,tariff,keep=False,*,planner=batch,after_close=None):
     orders = defaultdict(list)
     for c in cases:
         orders[c["start"]].append(c)
@@ -256,7 +259,7 @@ def account(market,cases,days,config,tariff,keep=False,*,planner=batch):
     closed = withheld = fees = interest = dd = 0.
     curve,ledger,trades,decisions,changes = [],[],[],[],[]
     reasons = Counter()
-    retries = sent = eligible = 0
+    reversals = retries = sent = eligible = 0
     for j,d in enumerate(days):
         earned = round(free*market.rates[d],2) if config.carry and j else 0.
         interest += earned
@@ -321,6 +324,14 @@ def account(market,cases,days,config,tariff,keep=False,*,planner=batch):
             if keep:
                 changes.extend(dict(id=q["id"],active=stamp,level=sl,known=known,center=center)
                                for stamp,sl,known,center in t["changes"])
+            if after_close and t["reason"]=="Разворот" and j+1<len(days):
+                reverse = after_close(q,trades[-1],days[j+1],t["turn_day"],t["fills"])
+                if reverse:
+                    if (reverse["start"]!=days[j+1] or reverse["issuer"]!=issuer
+                            or reverse["side"]!=-q["side"] or reverse["day"]>=days[j+1]):
+                        raise ValueError("Нарушен порядок переворота")
+                    orders[days[j+1]].append(reverse)
+                    reversals += 1
             if (config.retry and not q.get("parent") and q["owner"] in ("average","channel")
                     and t["reason"]=="SL"):
                 left = q["idea"]-max(0.,-t["net"])
@@ -349,7 +360,7 @@ def account(market,cases,days,config,tariff,keep=False,*,planner=batch):
             due=round(sum(due.values()),2),rights=round(withheld,2),reserved=round(reserved,2),
             floating=round(active,2),draw=round((1-nav/peak)*100,5),long=round(sides[1]/start*100,5),
             short=round(sides[-1]/start*100,5),free_pct=round(free/nav*100,5),opened=len(held)))
-    if held or len(trades)!=reasons["Вход"] or sum(reasons.values())!=len(cases)+retries:
+    if held or len(trades)!=reasons["Вход"] or sum(reasons.values())!=len(cases)+retries+reversals:
         raise ValueError("Незавершённый портфель")
     return dict(curve=curve,ledger=ledger,trades=trades,decisions=decisions,changes=changes,
                 nav=round(nav,2),pct=round((nav-100000)/1000,5),dd=round(dd*100,5),monthly=fees,

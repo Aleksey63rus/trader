@@ -137,7 +137,13 @@ def budget(c,config,opening,nav,free,dd,*,protection=None,limits=None):
     ref = D(str(opening or 0))
     hi,lo = ref*D("1.01"),ref*D(".99")
     if trigger:
-        if side>0:
+        # Дополнительный опыт H10 после активации. Нельзя исполнить за стопом.
+        if c.get("both_prices") and sl is not None:
+            if side>0:
+                lo = max(lo,min(ref,D(str(sl))+tick))
+            else:
+                hi = min(hi,max(ref,D(str(sl))-tick))
+        elif side>0:
             lo = ref
         else:
             hi = ref

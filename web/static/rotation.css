@@ -1,0 +1,17 @@
+#quote{margin:14px 0 6px;min-height:27px}
+#quote b{font-size:16px;color:var(--navy)}
+#candles{background:#f8fbfb;border-radius:8px;height:clamp(290px,39vh,447px)}
+.timeline{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:15px;margin-top:9px}
+.timeline input{accent-color:var(--teal);cursor:pointer}
+.timeline button{padding:5px 12px}
+.filters{margin-top:18px;grid-template-columns:1.4fr 1fr 1fr 1.55fr}
+#turn .filters{grid-template-columns:1.65fr .9fr .9fr 1.45fr}
+details,h3{margin-top:18px}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+#files nav{gap:8px}
+.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:white;max-width:275px;white-space:normal;min-width:115px}
+.scroll th:first-child{z-index:2}
+.scroll tr.active td:first-child{background:#dff4ed}
+#flips:empty{margin:0}
+#verdict{min-height:67px}
+@media(max-width:810px){.filters,#turn .filters{grid-template-columns:1fr 1fr}.scroll td:first-child{max-width:140px}#chart label{width:100%}.stats b{font-size:19px}.stats span{overflow-wrap:anywhere}.scroll td,.scroll th{padding:8px;font-size:13px}}

@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.rotation %}
+      <div class="section">
+        <a href="/rotation">ZigZag, ложный пробой и разворот</a>
+        <p class="muted">H10 · Разбор OZON по дням, фильтр Price Action и вклад каждой стратегии в портфель.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.adapt %}
       <div class="section">
         <a href="/adapt">Адаптивная защита и выбор выхода</a>
