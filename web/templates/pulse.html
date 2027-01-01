@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · H12 · Объём у уровня</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="{{ '#start' if offline else '/' }}">INVESTOR <span>H12</span></a>
+<nav><a href="#volume">Объём</a><a href="#alerts">Разворот</a><a href="#funds">Счета</a><a href="#stops">Стопы</a><a href="#selection">Стратегии</a><a href="#files">Выгрузки</a></nav>
+</div></header>
+<main class="wrap" id="start">
+<div class="pre">АКЦИИ МОСБИРЖИ &nbsp; / &nbsp; ИССЛЕДОВАНИЕ ДО 25.12.2026</div>
+<h1>Объём у уровня и смена тренда</h1>
+<div class="lead"><p>За 2024–2026 годы H12 дал +19,46% с просадкой 10,21%. Исключение покупок Price Action из H9 дало +35,27% при 6,25%. На полном периоде результат этого изменения зависит от тарифа.</p>
+<strong>0 из 12 условий замены<br><small>Рабочие правила H7 сохранены</small></strong></div>
+<section id="volume">
+<div class="row"><div><p class="cap">01 &nbsp; / &nbsp; ПЕРВОЕ ДОСТИЖЕНИЕ УРОВНЯ</p><h2>Когда появилась реакция цены</h2></div>
+<div class="tools"><label>Акция<select id="symbol"></select></label>
+<label>Эпизод<select id="event"></select></label></div></div>
+<div class="links"><button id="sber">SBER · 19.06.2026</button><button id="ozon">OZON · 03.09.2026</button><button id="disagreement">Пример расхождения входов</button></div>
+<div class="split">
+<div><div class="quote" id="quote"></div><div id="hist"></div><small>Длина полосы пропорциональна объёму относительно той же минуты или интервала в 20 предшествующих сессиях. Зелёный цвет означает закрытие по направлению возврата.</small></div>
+<aside><h3>Заявка после сигнала</h3><div id="orderInfo"></div></aside>
+</div>
+<div class="scroll" id="bars"></div><p id="note"></p>
+<details><summary>Охват по интервалам и качество исполнения</summary>
+<p>Использованы полные части основной сессии между 10:00 и 18:00 МСК с учётом коротких дней. Аномалия начинается с 2×. Пропуски не подменяются нулями. Источники — 21 локальная база и 42 контрольных отрезка ISS. Набор доступных интервалов меняется по акциям. Локальный поиск за 2026 год использует экстремум 60 сессий и не входит в портфель.</p>
+<div class="scroll" id="coverage"></div><div id="matchInfo"></div>
+<p>Каждая пробойная заявка отдельно проверена на пустом счёте «Инвестор» в одинаковые часы. Вход возможен только в следующий доступный интервал. Портфели ниже исполнялись по часовым правилам H11. Уровень стопа может отличаться от цены исполнения.</p>
+</details>
+</section>
+<section id="same">
+<p class="cap">КОНТРОЛЬ &nbsp; / &nbsp; 431 ВОЗВРАТ ПО 11 БУМАГАМ</p>
+<h2>Как сравнить интервалы на одних событиях</h2>
+<p>Оставлены только возвраты с базой объёма на всех четырёх интервалах. Фильтр требует объёма от 2× и закрытия по направлению возврата на первом достигшем уровня баре. Входы и выходы остаются часовыми. Все строки рассчитаны для общего счёта, доход указан за период.</p>
+<div class="scroll"><table><thead><tr><th>Фильтр</th><th>Сделок¹</th><th>Инвестор 2024–2026</th><th>Трейдер 2024–2026</th><th>Инвестор 2017–2026</th><th>Трейдер 2017–2026</th></tr></thead>
+<tbody>
+<tr><td>Без фильтра</td><td>27</td><td>+3,54%</td><td>−3,24%</td><td>+8,00%</td><td>−11,30%</td></tr>
+<tr><td>1М</td><td>12</td><td>+1,23%</td><td>−2,25%</td><td>−2,09%</td><td>−9,06%</td></tr>
+<tr><td>5М</td><td>6</td><td>−0,55%</td><td>−2,47%</td><td>−4,38%</td><td>−10,47%</td></tr>
+<tr class="pick"><td>15М</td><td>8</td><td>+2,53%</td><td>+0,36%</td><td>+4,89%</td><td>−2,27%</td></tr>
+<tr><td>1Ч</td><td>5</td><td>−2,18%</td><td>−3,55%</td><td>−4,04%</td><td>−8,03%</td></tr>
+</tbody></table></div>
+<small>¹ Общий счёт «Инвестор» за 2024–2026. У 15М лучший результат среди фильтров на «Инвесторе», но в этом окне всего восемь сделок. Для отдельного правила данных недостаточно.</small>
+{% if offline %}<p><a href="H12_intervals.csv" download>Все 90 сравнений на одинаковых событиях</a></p>{% endif %}
+</section>
+<section id="alerts">
+<div class="row"><div><p class="cap">02 &nbsp; / &nbsp; НАПРАВЛЕНИЕ НА 20-Й СЕССИИ</p><h2>Насколько надёжно предупреждение</h2></div>
+<div class="tools"><label>Сигнал<select id="stage"><option value="t2">Через две сессии</option><option value="t">В день возврата</option></select></label></div></div>
+<div class="tiles" id="quality"></div><p id="calibration"></p><div class="scroll" id="groups"></div>
+<p>Один балл даёт каждый признак — предупреждение за краем встречной свечи, Price Action, совпадение 4Ч или 8Ч с возвратом и возврат на второй или более поздней свече. Удержание добавляет два балла только через две сессии. Успех означает совпадение обеих пар экстремумов D1 с направлением возврата на t+20. В число неподтверждённых входят смешанные случаи.</p>
+<details><summary>Проверка по годам и направлениям</summary><div class="scroll" id="years"></div><p>Brier измеряет среднюю квадратичную ошибку прогноза. Меньше означает точнее. База сравнения — частота всех исходов, известных до начала года. На каждую дату берутся только уже созревшие прошлые окна. История ранее изучалась.</p></details>
+</section>
+<section id="funds">
+<p class="cap">03 &nbsp; / &nbsp; СТАРТ КАЖДОГО СЧЁТА 100 000 ₽</p><h2>Доходность и просадка</h2>
+<div class="tools">
+<label>Период<select id="period"><option value="C">2024–2026</option><option value="all">2017–2026</option><option value="2022">2022</option><option value="A">2017–2020</option><option value="B">2021–2023</option></select></label>
+<label>Тариф<select id="tariff"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Направление<select id="side"><option value="both">Общий счёт</option><option value="long">Long</option><option value="short">Short</option></select></label>
+<label>Варианты<select id="set"><option value="core">Ключевые</option><option value="return">Пробой и PA</option><option value="volume">Объём</option><option value="stop">Защита и состав</option><option value="all">Все 47</option></select></label>
+</div>
+<div class="tiles" id="metrics"></div><div id="chart"></div>
+<div class="scroll" id="accounts"></div><p>Доход указан за период с учётом модельных расходов. Отдельные счета Long и Short не складываются. Для проверки объёма 15М использованы только бумаги с локальной историей.</p>
+<details><summary>Условия и проверки замены H7, H9 и H11</summary>
+<p>«Инвестор» — 0% покупка, 0,30% продажа. «Трейдер» — 0,06% за сторону и 299 ₽ за активный месяц. Условная ставка займа 14% годовых. Доступность займа по датам не подтверждена. Учтены объём, проскальзывание, расчёты, корпоративные права и ограничения H10. Включён 2022 год. Для восьми событий AGRO и FIVE нет полного горизонта.</p>
+<div class="scroll" id="verdict"></div></details>
+</section>
+<section id="stops">
+<p class="cap">04 &nbsp; / &nbsp; ОДИНАКОВЫЕ ВХОДЫ H9</p><h2>Какая часть движения осталась в сделке</h2>
+<div class="tools"><label>Период<select id="window"><option value="C">2024–2026</option><option value="all">2017–2026</option></select></label><label>Тариф<select id="cost"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label><label>Группа<select id="part"></select></label></div>
+<div class="scroll" id="pairs"></div>
+<p>Дата, количество, цена и первый стоп сохранены. Разница относительно H9 дана в рублях до абонплаты без повторного использования денег. Доля хода учитывает убытки и количество акций до издержек. Максимальный благоприятный ход оценивается до собственного выхода каждого варианта.</p>
+<details open><summary>Разбор сделки H12 · общий счёт «Инвестор» за 2024–2026</summary>
+<div class="tools"><label>Сделка<select id="trade"></select></label></div>
+<div id="tradeData"></div><div class="scroll" id="moves"></div></details>
+</section>
+<section id="selection">
+<p class="cap">05 &nbsp; / &nbsp; 31 СОЧЕТАНИЕ ПЯТИ КОМПОНЕНТОВ H9</p><h2>Что даёт каждая стратегия</h2>
+<div class="tools"><label>Период<select id="yearsMix"><option value="C">2024–2026</option><option value="all">2017–2026</option></select></label><label>Тариф<select id="feeMix"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label></div>
+<div id="contribution"></div><div class="scroll" id="effects"></div>
+<p>Вклад Шепли усредняет изменение результата при добавлении компонента во все возможные составы с учётом порядка включения. Последний столбец дохода сравнивает полную очередь с очередью без компонента. Изменения даны в процентных пунктах. Положительное изменение просадки означает рост риска.</p>
+<details><summary>Как менялся состав при ежегодном выборе</summary><div class="scroll" id="annual"></div></details>
+</section>
+<section id="files"><p class="cap">06 &nbsp; / &nbsp; 510 СВЕРОК С H11</p><h2>Материалы проверки</h2>
+{% if offline %}<a href="H12_CSV.zip" download>Открыть соседний архив H12_CSV.zip</a>{% endif %}
+<div class="files">{% for name,title in files.items() %}<div>{% if offline %}<b>{{ title }}</b>{% else %}<a href="/pulse/files/{{ name }}?version={{ proof }}" download>{{ title }}</a>{% endif %}<small>{{ name }} · {{ data.sizes[name] }} строк</small></div>{% endfor %}</div></section>
+<footer>Investor H12 · {{ proof }}</footer>
+</main>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body></html>

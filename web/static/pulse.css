@@ -1,0 +1,21 @@
+.split{margin:22px 0;grid-template-columns:minmax(0,1.7fr) minmax(265px,1fr)}
+select{max-width:100%}
+#hist{margin:12px 0}
+#hist>div,.band{display:grid;grid-template-columns:64px minmax(80px,1fr) 86px;align-items:center;gap:10px;margin:13px 0}
+#hist b:last-child,.band b:last-child{text-align:right}
+.track{background:#edf3f5;height:18px;border-radius:3px;overflow:hidden;position:relative}
+.track i{display:block;height:100%;border-radius:3px;background:#5373ad}
+.track .yes{background:#007963}
+.track .negative{background:#c15439}
+.band{grid-template-columns:minmax(125px,210px) minmax(70px,1fr) 66px;margin:12px 0}
+.band .track:after{content:"";position:absolute;top:0;left:50%;background:#6b7f87;width:1px;bottom:0}
+#contribution,#chart,.tools,.scroll{margin:12px 0}
+#chart:empty{display:none}
+#chart span{display:inline-block;margin:0 20px 6px 0;font-size:13px;font-weight:650}
+#tradeData p,#note,details p,#orderInfo p{margin:10px 0}
+#note{color:#5a4850;font-size:14px}
+#hist b{font-weight:650}
+#orderInfo p{line-height:1.5}
+#event{max-width:250px}
+@media(max-width:870px){.split{grid-template-columns:1fr}.band{grid-template-columns:125px minmax(60px,1fr) 56px;font-size:12px}}
+@media(max-width:640px){label,.tools,.row>*{max-width:100%}.tools{align-items:stretch}#hist>div{grid-template-columns:44px minmax(50px,1fr) 68px}.track{height:14px}.band{gap:6px}#event{max-width:225px}.tiles b{overflow-wrap:anywhere}#trade{width:100%}}

@@ -82,10 +82,13 @@ class Transition(Rotation):
         self.evidence = {}
         self.filled = []
 
+    def extension(self, c):
+        return Extension(c["side"],c["px"])
+
     def simulate(self, c, fee, frame):
         self.filled.append(c)
         days = self.calendar[self.number[c["start"]]:self.number[c.get("through",c["end"])]+1]
-        gate = Extension(c["side"],c["px"]) if self.gate and frame else None
+        gate = self.extension(c) if self.gate and frame else None
         result = path(c,days,self.tape[c["symbol"]],fee,frame,turns=self.turns[c["symbol"]],
                       extension=gate,early=self.early)
         if gate:

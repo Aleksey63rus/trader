@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.pulse %}
+      <div class="section">
+        <a href="/pulse">Объём у уровня и смена тренда</a>
+        <p class="muted">H12 · Минуты и часы, ложные пробои, сопровождение и вклад стратегий.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.transition %}
       <div class="section">
         <a href="/transition">Смена тренда и управление выходом</a>
