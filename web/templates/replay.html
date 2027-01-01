@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · H13 · Исполнение по минутам</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<header><div class="wrap"><a href="{{ '#start' if offline else '/' }}" class="brand">INVESTOR <span>H13</span></a>
+<nav aria-label="Разделы"><a href="#funds">Портфель</a><a href="#orders">Заявки</a><a href="#trade">Сделка</a><a href="#stops">Стопы</a><a href="#levels">Пробой и разворот</a><a href="#files">Выгрузки</a></nav>
+</div></header>
+<main class="wrap" id="start">
+<div class="pre">АКЦИИ МОСБИРЖИ &nbsp; / &nbsp; 01.02.2017 – 25.12.2026 &nbsp; / &nbsp; МОДЕЛЬНЫЕ СЧЕТА</div>
+<h1>Как исполнение меняет результат сделки</h1>
+<div class="lead"><p>В 2024–2026 годах на «Инвесторе» при входе строго в 11:00 исключение покупок Price Action повысило доход с 5,04% до 12,54%. При ожидании до 15 минут разница составила 10,43 процентного пункта.</p>
+<strong>6 из 8 сравнений в пользу отключения<br><small>Для замены нужны все восемь и новые даты</small></strong></div>
+
+<section id="funds">
+<div class="row"><div><p class="cap">01 &nbsp; / &nbsp; ПЕРЕСЧЁТ СЧЁТА ОТ 100 000 ₽</p><h2>Оставить ли покупки Price Action</h2></div>
+<div class="tools"><label>Период<select id="period"><option value="C">2024–2026</option><option value="all">2017–2026</option><option value="2022">2022</option></select></label>
+<label>Условный тариф<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Вход и выход<select id="mode"><option value="mm">По минутам</option><option value="hh">По часам</option></select></label></div></div>
+<div class="tiles" id="summary"></div>
+<div class="split"><div><div class="legend"><span>H9 полностью</span><span>Без покупок PA</span></div><div id="curve"></div></div>
+<aside><h3>Срок заявки</h3><div id="timing"></div><small>Одна попытка на открытии 11:00 или повтор каждую доступную минуту до первого исполнения. Цена и размер ограничены исходным планом. Повторные попытки проверены после основной серии.</small></aside></div>
+<p>Общий счёт с переоценкой в конце дня. Доход за весь выбранный период после расчётных расходов. Кнопки периода и тарифа также меняют разделы 04 и 05. Сделки и контроль заявок в разделах 02 и 03 зафиксированы для проверки.</p>
+<div id="matrix" class="scroll"></div>
+<details><summary>Покупки и шорты по отдельности, результаты по годам</summary>
+<p>Каждый счёт начинает со 100 000 ₽. Очереди и размеры позиций меняются при освобождении капитала. Отдельные результаты не складываются. В годовых строках берутся только планы с полным горизонтом внутри года.</p>
+<div id="bySide" class="scroll"></div><br><div id="byYear" class="scroll"></div></details>
+<details><summary>Как читать результаты и расходы</summary>
+<p>В режиме 1М для каждого возможного исполнения нужны сверенные минуты. Сессии, в которых нет заявки и даже касание SL невозможно, проверяются по часовым экстремумам. На двух контрольных счетах результат сверили по каждой доступной минуте. Смешанные режимы нужны для оценки отдельных эффектов. Цена и объём целого часа могут быть недоступны в его первую минуту.</p>
+<p>«Инвестор» — покупка 0%, продажа 0,30%. «Трейдер» — 0,06% за сторону и 299 ₽ в месяц с исполнениями. Заём условно 14% годовых, фактические условия БКС и доступность бумаг не подтверждены. Налоги и доход на остаток не включены. Данные уже исследовались. Сканер и семь счетов H7 работают по прежним правилам.</p></details>
+</section>
+
+<section id="orders">
+<p class="cap">02 &nbsp; / &nbsp; H9 · ИНВЕСТОР · 2024–2026</p><h2>Почему одна и та же заявка даёт разные входы</h2>
+<p>У 119 из 354 заявок часового портфеля изменился факт исполнения. В 109 случаях цена после проскальзывания вышла за диапазон первой минуты, в пяти отсутствовала свеча 11:00, ещё в пяти не хватало объёма на лот. При новом расчёте портфеля деньги переходят к другим заявкам.</p>
+<div class="tools"><label>Фильтр<select id="difference"><option value="diff">Только расхождения</option><option value="same">Оба входа</option><option value="every">Все заявки</option></select></label><label>Код<select id="orderSymbol"></select></label><span id="nOrders"></span></div>
+<div id="ordersList" class="scroll compact"></div></section>
+
+<section id="trade">
+<div class="row"><div><p class="cap">03 &nbsp; / &nbsp; H9 · ИНВЕСТОР · 1М · 2024–2026</p><h2>От первого стопа до последнего исполнения</h2></div>
+<div class="tools"><label>Акция<select id="symbol"></select></label><label>Вход, МСК<select id="position"></select></label></div></div>
+<div class="links"><button id="example">SBER · доля хода</button><button id="risk">TATN · риск сверх бюджета</button><button id="partial">Выход частями</button></div>
+<div id="stats" class="tiles"></div>
+<div class="split"><div><div class="row"><h3 id="minuteTitle"></h3><div class="links"><button id="showEntry">Вход</button><button id="showStop">Касание или выход</button></div></div>
+<div id="chart"></div><small>Вертикальная черта показывает минимум и максимум минуты, точка — открытие. Пунктир отмечает активный SL, если он в видимом диапазоне. Нажмите на минуту для просмотра цен.</small>
+<div id="quote" class="quote" aria-live="polite"></div></div>
+<aside id="story"></aside></div>
+<h3>История защиты</h3><div class="scroll" id="steps"></div>
+<p id="after"></p>
+<details><summary>Что происходило за пять сессий после выхода</summary>
+<p>По 207 сделкам H9. Считаем первое дневное закрытие на расстоянии хотя бы 1 R от цены выхода. Столбец «Отдано» показывает недополученную часть положительного хода до расходов в рублях. К убыткам эту сумму не прибавляем. Если в последующих сессиях произошёл разрыв или изменились права на бумагу, результат отмечен как непроверенный.</p>
+<div id="afterStats" class="scroll"></div></details>
+<h3>Тот же вход с другими выходами</h3><div class="scroll" id="options"></div>
+<details><summary>Все исполнения на выходе и цены по минутам</summary>
+<div id="fills" class="scroll"></div><p>Участки около входа, касания защиты и выхода. Время обозначает начало свечи. Окончательное исполнение учитывается после её завершения.</p><div id="tape" class="scroll compact"></div></details>
+</section>
+
+<section id="stops">
+<p class="cap">04 &nbsp; / &nbsp; ПЕРВОНАЧАЛЬНЫЙ РИСК И СОПРОВОЖДЕНИЕ</p><h2>Сколько даёт перенос стопа</h2>
+<div class="tools"><b class="context"></b><label>Состав<select id="basket"><option value="base">Полный H9</option><option value="noPL">Без покупок PA</option></select></label>
+<label>Сравнить входы<select id="slice"><option value="both">Все сделки</option><option value="long">Long</option><option value="short">Short</option><option value="channel">Канал</option><option value="average">Средние</option><option value="pa_turn">Price Action</option><option value="pullback">Отбой</option></select></label></div>
+<p>Строгий вход и выход по минутам. Фиксированы начальная цена, объём и SL. Суммы без повторного начисления месячной платы. 1 R — расстояние от цены входа до начального SL. После достижения 1 R новые уровни вступают в силу со следующей сессии.</p>
+<div id="matched" class="scroll"></div><p id="riskNote"></p>
+<details><summary>Полный пересчёт очереди H9 при смене защиты</summary><div id="rerun" class="scroll"></div></details>
+</section>
+
+<section id="levels">
+<p class="cap">05 &nbsp; / &nbsp; ZIGZAG · ОБЪЁМ · PRICE ACTION</p><h2>Возврат за уровень и смена позиции</h2>
+<div class="tools"><b class="context"></b><button class="jump">Изменить условия</button></div>
+<p>Сравнение на 431 возврате с доступными данными по четырём интервалам. Для фильтра 15М нужны объём от двух средних за тот же интервал предыдущих 20 сессий и закрытие по направлению возврата. Дневное подтверждение обязательно. Резерв получает только свободное место после основных сигналов.</p>
+<div id="filters" class="scroll"></div>
+<div class="tools"><h3>Предупреждения о развороте</h3></div>
+<p>Проверено 1 147 возвратов против дневного направления. На 594 появилась допустимая заявка после двух закрытий, у 266 набралось от четырёх баллов. Сначала позиция должна полностью закрыться. Новая заявка рассматривается только со следующей сессии.</p>
+<div id="reversals" class="scroll"></div>
+<details><summary>Цепочки выхода и переворота на минутах</summary><div id="sequences" class="scroll compact"></div></details>
+<details><summary>Что подтвердилось на 20-й сессии</summary><p>Сопоставимая отдельная выборка H12 с 2021 года. Отмеченные частоты не используются как прогноз сделок.</p><div class="scroll" id="quality"></div></details>
+</section>
+<section id="files"><p class="cap">06 &nbsp; / &nbsp; АРХИВ ПРОВЕРКИ</p><h2>Новые даты и материалы для сверки</h2>
+<p>За 28–30 декабря 2026 года сверены 90 дневных свечей по 30 бумагам и индекс IMOEX. Единственный кандидат на продажу MTSS от 28 декабря остался в обеих версиях. Для оценки результата прошли лишь две сессии. Эти наблюдения не включены в доходность.</p>
+<p>Для двух серий использованы 2 261 298 уникальных минутных записей за 4 805 сессий отдельных инструментов по 50 кодам TQBR. Архив охватывает необходимые даты. Восемь прежних пробелов AGRO и FIVE перечислены отдельно. 2022 год сохранён.</p>
+{% if offline %}<a href="H13_CSV.zip" download>Открыть соседний архив H13_CSV.zip</a>{% endif %}
+<div class="files">{% for name,title in files.items() %}<div>{% if offline %}<b>{{ title }}</b>{% else %}<a href="/replay/files/{{ name }}?version={{ proof }}" download>{{ title }}</a>{% endif %}<small>{{ name }} · {{ data.sizes[name] }} строк</small></div>{% endfor %}</div></section>
+<footer>Investor H13 · {{ proof }}</footer>
+</main>
+<script type="application/json" id="data">{{ data|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body></html>

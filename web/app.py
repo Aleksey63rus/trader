@@ -79,6 +79,7 @@ from web.routers.adapt import router as adapt_router
 from web.routers.rotation import router as rotation_router
 from web.routers.transition import router as transition_router
 from web.routers.pulse import router as pulse_router
+from web.routers.replay import router as replay_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -222,6 +223,8 @@ app.include_router(rotation_router)
 app.state.rotation = True
 app.include_router(transition_router)
 app.include_router(pulse_router)
+app.include_router(replay_router)
+app.state.replay = True
 app.state.transition = True
 app.state.pulse = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")

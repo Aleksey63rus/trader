@@ -1,0 +1,20 @@
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-weight:600;font-size:14px;align-items:center;margin:3px 0 6px}
+.legend:before{content:"тыс. ₽";color:var(--muted);font-size:12px}
+.legend span:before{content:"";display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px;background:#4c66b0}
+.legend span+span:before{background:#00826c}
+#curve,#chart,.split>div,aside,.tools{min-width:0}
+svg text{font:12px "Segoe UI",sans-serif;fill:var(--muted)}
+#chart g{cursor:crosshair}
+#chart g:hover rect,#chart g:focus rect{fill:#23947a}
+#trade>h3,details .scroll,#timing,.compact,#reversals{margin:14px 0 9px}
+#timing th,#timing td{padding:9px 6px}
+#timing{background:white}
+#funds .split{grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr)}
+#orderSymbol{min-width:91px}
+.context{color:var(--teal);font-size:14px}
+.compact{max-height:330px}
+#quote{padding-top:10px;min-height:44px}
+#nOrders,.scroll p{font-size:14px;color:var(--muted);padding:8px}
+#trade .tiles>div:last-child{background:var(--mint)}
+@media(max-width:960px){#funds .split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#timeTable td:first-child,#timeTable th:first-child{min-width:58px}.legend{font-size:12px;gap:8px}.wrap{overflow-wrap:anywhere}#quote{font-size:12px}.links button{font-size:12px}.tools{flex-wrap:wrap}#trade label:last-child{max-width:100%}#trade .tools{width:100%}.links{margin:9px 0}.tiles b{font-size:16px}.tiles>div{min-width:0}#trade td:first-child{min-width:105px}}
