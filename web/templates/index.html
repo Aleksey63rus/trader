@@ -146,6 +146,12 @@
 
     <section class="sections" aria-label="Разделы программы">
       <h2>Разделы</h2>
+      {% if request and request.app.state.transition %}
+      <div class="section">
+        <a href="/transition">Смена тренда и управление выходом</a>
+        <p class="muted">H11 · Четыре интервала, возврат за уровень, объём, защита и сравнение Long и Short.</p>
+      </div>
+      {% endif %}
       {% if request and request.app.state.rotation %}
       <div class="section">
         <a href="/rotation">ZigZag, ложный пробой и разворот</a>

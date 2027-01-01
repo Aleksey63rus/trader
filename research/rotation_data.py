@@ -34,11 +34,11 @@ def segments(stream,days,keys):
         yield group
 
 
-def order(m,raw,index,s,history,signal):
+def order(m,raw,index,s,history,signal,*,original_end=None):
     d = history[-1]
     row = m.tape[s][d]
     j = m.number[d]
-    start,end = m.calendar[j+1],m.calendar[j+41]
+    start,end = m.calendar[j+1],original_end or m.calendar[j+41]
     terms = m.tape[s][start]
     lot,tick = terms["terms"]
     side = signal["side"]

@@ -61,7 +61,7 @@ def friction(op,tick,lot,fee,buy):
     return float(px),float(charge(px,lot,terms))/lot
 
 
-def path(c,days,stream,fee,frame=8,*,turns=None):
+def path(c,days,stream,fee,frame=8,*,turns=None,extension=None,early=False):
     """Одна сделка. На счёт передаются только текущая оценка и созревшие исполнения."""
     p,n,side,s,tick,lot = (c[k] for k in ("px","quantity","side","symbol","tick","lot"))
     start,stop = c["start"]+" "+c["tag"],c["sl"]
@@ -115,15 +115,25 @@ def path(c,days,stream,fee,frame=8,*,turns=None):
                             changes=changes,fills=fills,**({"turn_day":turn_day} if turn_day else {}))
                 continue
             if frame and (c["owner"]=="sweep" or c.get("follow")) and stamp>start:
+                if extension is not None:
+                    activated = extension.activate(stamp,stop)
+                    if activated:
+                        stop,known,center = activated
+                        changes.append([stamp,stop,known,center])
                 for sign,active,known,price,center in row["events"][str(frame)]:
                     if sign==side and active<=tag and start<known<=stamp and center>=start:
                         sl = snap(D(str(price))*D(str(ratio))-2*side*D(str(tick)),tick,side)
                         if (sl-stop)*side>1e-8 and sl>0:
-                            stop = sl
-                            changes.append([stamp,sl,known,center])
+                            if extension is None:
+                                stop = sl
+                                changes.append([stamp,sl,known,center])
+                            else:
+                                extension.offer(sl,known,center)
             if ((lo if side>0 else hi)*ratio-stop)*side<=1e-8:
                 pending = "SL"
                 continue
+            if extension is not None:
+                extension.complete(stamp,hi*ratio,lo*ratio)
             if stamp>start:
                 best = max(best,side*((hi if side>0 else lo)*ratio-p))
                 adverse = max(adverse,side*(p-(lo if side>0 else hi)*ratio))
@@ -134,6 +144,8 @@ def path(c,days,stream,fee,frame=8,*,turns=None):
                 pending = "Сигнал"
             elif c["owner"]!="sweep" and side*row["market"]<-.03:
                 pending = "Режим"
+            elif early and i==2 and best<abs(p-c["sl"]) and (close-p)*side<0:
+                pending = "Нет импульса"
             elif turns and turns.get(d)==-side:
                 # Сигнал известен на закрытии. Исполнение не раньше следующей сессии.
                 pending,turn_day = "Разворот",d

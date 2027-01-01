@@ -77,6 +77,7 @@ from web.routers.selection import router as selection_router
 from web.routers.structure import router as structure_router
 from web.routers.adapt import router as adapt_router
 from web.routers.rotation import router as rotation_router
+from web.routers.transition import router as transition_router
 from analysis.contour import ACTIVE_SYMBOLS, FROZEN_DETAIL, FROZEN_SYMBOLS, is_frozen, is_stored
 
 _INSTRUMENT_CACHE: dict = {"key": None, "rows": None}
@@ -218,6 +219,8 @@ app.include_router(adapt_router)
 app.state.adapt = True
 app.include_router(rotation_router)
 app.state.rotation = True
+app.include_router(transition_router)
+app.state.transition = True
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

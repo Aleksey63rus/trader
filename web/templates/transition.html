@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor · H11 · Смена тренда</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="{{ '#start' if offline else '/' }}">INVESTOR <span>H11</span></a>
+<nav><a href="#trend">График</a><a href="#portfolio">Счета</a><a href="#exit">Выходы</a><a href="#trade">Сделки</a><a href="#sources">Выгрузки</a></nav>
+</div></header>
+<main class="wrap" id="start">
+<div class="pre">АКЦИИ МОСБИРЖИ &nbsp; / &nbsp; ИССЛЕДОВАНИЕ ДО 25.12.2026</div>
+<h1>Смена тренда и выход из позиции</h1>
+<div class="lead"><p>За 2024–2026 годы H11 опередил H9 на 17,47 ₽ при старте со 100 000 ₽. Максимальная просадка выросла с 9,61% до 10,69%. Условный тариф «Инвестор», обе стороны.</p>
+<strong>Пройдена 1 проверка из 8<br><small>Правила H7 сохранены</small></strong></div>
+
+<section id="trend">
+<div class="row"><div><p class="cap">01 &nbsp; / &nbsp; ПО СОСТОЯНИЮ НА ЗАКРЫТИЕ</p><h2>Четыре масштаба движения</h2></div>
+<div class="tools"><label>Акция<select id="symbol"></select></label><label>Дата сессии<select id="day"></select></label>
+<button id="prev" aria-label="Предыдущая сессия">←</button><button id="next" aria-label="Следующая сессия">→</button></div></div>
+<div id="frames"></div>
+<div class="split">
+<div>
+<div class="quote" id="quote"></div>
+<svg id="price" role="img" aria-label="Дневные свечи и относительный объём за выбранный период"></svg>
+<input type="range" id="slider" min="0" step="1" aria-label="Сдвинуть дату анализа">
+<div class="links" id="dates"></div>
+<small>Фиолетовый пунктир соединяет подтверждённые узлы ZigZag. Наведите на точку, чтобы увидеть дату подтверждения. Для перевеса нужны хотя бы два совпадающих направления и меньше встречных. Прочерк означает нехватку истории.</small>
+</div>
+<aside><h3 id="watchTitle">На закрытии</h3><div id="watch" aria-live="polite"></div></aside>
+</div>
+<details open><summary>OZON · что скрыл дневной объём</summary>
+<p>Строка показывает первую минуту достижения или выхода за уровень в основной сессии. Если касание было только утром, оно отмечено отдельно. Объём сравнивается с той же минутой и фазой 20 предыдущих сессий. Нажмите на дату, чтобы увидеть дневной график.</p>
+<div class="scroll" id="minute"></div>
+<p>Минутные наблюдения отобраны по событиям на одном графике. Они иллюстрируют возможное расхождение масштабов. На входы портфеля влияли только доступные на момент решения признаки.</p></details>
+<details><summary>Как читать состояния</summary><p>Вверх или вниз означают совпадение направления двух последних вершин и двух впадин ZigZag 3 / 7. Для подтверждения нужны три закрытые свечи справа. Смешанная структура означает расхождение или равенство. Прочерк означает недостаток опор. Для недели указана дата доступности после воскресенья. Для 4Ч и 8Ч указано закрытие последнего полного блока. Линии на графике относятся к последним известным вершине и впадине. Предупреждение не является заявкой.</p></details>
+</section>
+
+<section id="signals">
+<div class="row"><div><p class="cap">ЛОЖНЫЙ ПРОБОЙ &nbsp; / &nbsp; 819 ВОЗВРАТОВ ПРОТИВ ТРЕНДА</p><h2>Что стало с трендом через 20 сессий</h2></div>
+<div class="tools"><label>Выборка<select id="cohort"><option value="all">Все возвраты</option><option value="up">Вверх</option><option value="down">Вниз</option><option value="early">2017–2023</option><option value="late">2024–2026</option></select></label></div></div>
+<p id="rates"></p>
+<div id="observations" class="scroll"></div>
+<p>Группы пересекаются. Смена означает, что на 20-й сессии обе пары дневных экстремумов направлены в сторону возврата. Удержание видно только после двух следующих закрытий. Высокий объём начинается с 1,5 среднего за 20 предыдущих сессий. Частота смены тренда и прибыльность сделок измеряются отдельно.</p>
+</section>
+<section id="portfolio">
+<p class="cap">02 &nbsp; / &nbsp; ФИНАНСОВОЕ СРАВНЕНИЕ</p>
+<h2>Каким был результат портфеля</h2>
+<div class="tools">
+<label>Период<select id="period"><option value="C">2024–2026</option><option value="all">2017–2026</option><option value="A">2017–2020</option><option value="B">2021–2023</option><option value="2022">2022</option></select></label>
+<label>Тариф<select id="fee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Направление<select id="side"><option value="both">Общий счёт</option><option value="long">Только Long</option><option value="short">Только Short</option></select></label>
+<label>Группа<select id="models"><option value="key">Основные</option><option value="trend">Четыре интервала</option><option value="risk">Запас и выходы</option><option value="return">Возврат и объём</option><option value="test">Тест и переворот</option><option value="all">Все варианты</option></select></label>
+</div>
+<div class="tiles" id="metric"></div>
+<div id="performance"></div>
+<div class="scroll" id="accounts"></div>
+<p id="comparison"></p>
+<details><summary>Правила сравнения и издержки</summary>
+<p>У каждого счёта 100 000 ₽ в начале. Доход за период после издержек. Просадка измерена по дневной переоценке. Раздельные Long и Short имеют собственный капитал, их доходности не складываются. Переворот доступен только на общем счёте. Основной H11 меняет очерёдность на 10 баллов при согласии интервалов и на −10 при известном запасе ниже 3R. Стоп переносится за фрактал 8Ч после нового экстремума.</p>
+<p>Условные тарифы. «Инвестор» 0% при покупке и 0,30% при продаже. «Трейдер» 0,06% за сторону и 299 ₽ за активный месяц. Заём 14% годовых. Включены модель проскальзывания, объём, права, сроки расчётов и ограничения шортов H10. Фактическая доступность займа не проверялась. Восемь окон AGRO и FIVE не завершены. 2022 год включён.</p>
+<div class="scroll" id="verdict"></div></details>
+</section>
+<section id="exit">
+<div class="row"><div><p class="cap">03 &nbsp; / &nbsp; ОДИНАКОВЫЕ ВХОДЫ H9</p><h2>Что изменил только выход</h2></div>
+<div class="tools"><label>Период<select id="matchPeriod"><option value="C">2024–2026</option><option value="all">2017–2026</option></select></label>
+<label>Тариф<select id="matchFee"><option value="investor">Инвестор</option><option value="trader">Трейдер</option></select></label>
+<label>Срез<select id="matchSide"></select></label></div></div>
+<div id="pairInfo"></div><div id="pairs" class="scroll"></div>
+<p>Для каждого входа зафиксированы цена, время, количество акций и первоначальный стоп. Разница в рублях рассчитана относительно выхода H9, без перераспределения капитала и повторного начисления абонплаты. Контроль «без переноса» сохраняет защиту и выходы стратегии. MFE означает максимальный благоприятный ход до выхода в оценке H9. Доля хода учитывает убытки и считается до расходов.</p>
+</section>
+
+<section id="trade">
+<p class="cap">04 &nbsp; / &nbsp; H11 · ОБЩИЙ СЧЁТ · ИНВЕСТОР · 2017–2026</p>
+<h2>Проверка сделки и переносов стопа</h2>
+<div class="tools"><label>Бумага<select id="stock"></select></label><label>Сторона<select id="tradeSide"><option value="0">Обе</option><option value="1">Long</option><option value="-1">Short</option></select></label><label>Сделка<select id="order"></select></label></div>
+<div class="links"><button id="ozonTrade">OZON · вход 23.09.2026</button><button id="goSignal">Показать день сигнала на графике</button></div>
+<div id="tradeData"></div><div id="moves" class="scroll"></div>
+<p>В модели касание стопа ставит сделку в очередь на выход. Исполнение идёт с первого подходящего следующего часа с учётом доступного объёма и проскальзывания. Цена может отличаться от уровня SL в обе стороны.</p>
+</section>
+
+<section id="sources"><p class="cap">05 &nbsp; / &nbsp; ПРОВЕРКА ИСТОЧНИКОВ</p>
+<h2>Данные для приёмки</h2>
+<p>Сверены 96 контрольных расчётов. Архив H1–H10 уже изучался. Порог замены требует превосходства по доходу без роста просадки во всех восьми сравнениях. Полученные частоты и результаты не прогнозируют будущую доходность.</p>
+{% if offline %}<a class="download" href="H11_CSV.zip" download>Открыть соседний архив H11_CSV.zip</a>{% endif %}
+<div class="files">{% for file, title in files.items() %}<div>
+{% if offline %}<b>{{ title }}</b>{% else %}<a href="/transition/files/{{ file }}?version={{ proof }}" download>{{ title }}</a>{% endif %}
+<small>{{ file }} · {{ data.sizes[file] }} строк</small>
+</div>{% endfor %}</div>
+</section>
+<footer>Investor H11 · контрольная сумма выпуска {{ proof }}</footer>
+</main>
+<script id="data" type="application/json">{{ data|tojson }}</script>
+<script>{{ script|safe }}</script>
+</body></html>
